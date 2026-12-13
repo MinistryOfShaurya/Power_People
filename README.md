@@ -158,6 +158,7 @@ Power_People/
 ## Data Sources
 
 All inputs are public. [`data_raw/README.md`](data_raw/README.md) lists each source with publisher, content, folder, address and licence.
+**Users are responsible for complying with the terms of use for each data source they access.**
 
 - Utilities, prices and plants: EIA-861, EIA-860 and EIA-923 (PUDL, Catalyst Cooperative), HIFLD retail service territories, NREL utility rates by ZIP code (OpenEI, 2023), eGRID
 - Wholesale prices: NYISO, ISO-NE and MISO day-ahead prices at generator nodes and load zones, 2022 and 2023 (SPP, CAISO and ERCOT files downloaded but not used)
