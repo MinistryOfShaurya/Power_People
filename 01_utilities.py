@@ -97,7 +97,7 @@ O = O.groupby(['utility_id_eia', 'year'])[['net_generation_mwh', 'wholesale_powe
 O['own_gen_share'] = (O.net_generation_mwh.fillna(0) / O.total_sources_mwh.where(O.total_sources_mwh > 0)).clip(0, 1)
 U = U.merge(O, on=['utility_id_eia', 'year'], how='left')
 
-# reliability (IEEE standard where reported), minutes without power per customer a year
+# reliability: SAIDI (IEEE standard where reported), minutes per customer a year
 R = pq('core_eia861__yearly_reliability', ['utility_id_eia', 'state', 'report_date', 'standard', 'saidi_w_major_event_days_minutes',
                                            'saidi_wo_major_event_days_minutes', 'customers'])
 R = R.sort_values('standard').drop_duplicates(['utility_id_eia', 'state', 'year'])          # 'ieee_standard' sorts first

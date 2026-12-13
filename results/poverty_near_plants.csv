@@ -1,9 +1,11 @@
 unit,term,outcome,controls,weights,coef,se,p,n,treated
-tract,within 5 km of a plant,"tract median household income, log x 100",state,households,-12.72727538621537,2.220780401375765,5.714097387468425e-07,82917,13540
-tract,within 5 km of a plant,"tract median household income, log x 100",state and density,households,-12.196598282693351,2.3416177777481977,3.6025944770704247e-06,82917,13540
-tract,within 5 km of a plant,"tract poverty rate, points",state,households,3.9923624217497373,0.43919532760954755,3.5992764492158404e-12,83364,13540
-tract,within 5 km of a plant,"tract poverty rate, points",state and density,households,3.2703963390750617,0.46359660991355117,4.933088539855018e-09,83364,13540
-county,county hosts a plant,"county income, log x 100",state,households,3.2554585567122327,2.4119073040282135,0.18330084963249874,3140,1483
-county,county hosts a plant,"county income, log x 100",state,each county counts once,5.52629695994214,1.0203586663681563,1.8313364250562274e-06,3140,1483
-county,county hosts a plant,"county income, log x 100",state and density,households,-3.2072706801001396,1.9017737152469336,0.09806451930078082,3140,1483
-county,county hosts a plant,"county income, log x 100",state and density,each county counts once,0.41886389465249707,1.0288498346471302,0.685693942160865,3140,1483
+tract,residents within 5 km of a plant,"tract median household income, log x 100",state,people,-16.097326865783373,2.5587061814502903,7.704258463796615e-08,82917,52.75623781743654
+tract,residents within 5 km of a plant,"tract median household income, log x 100",state and density,people,-15.407032677232097,2.777578643530913,1.0974428079746779e-06,82917,52.75623781743654
+tract,residents within 5 km of a plant,"tract poverty rate, points",state,people,4.746763052754585,0.6345436146704508,1.0654036585348735e-09,83364,52.75623781743654
+tract,residents within 5 km of a plant,"tract poverty rate, points",state and density,people,3.9204449445041423,0.6452445466654009,1.6681025627266612e-07,83364,52.75623781743654
+tract,residents within 5 km of a plant,"people of colour, points",state,people,12.699914192503748,1.197743437869643,2.1590979850252282e-14,83364,52.75623781743654
+tract,residents within 5 km of a plant,"people of colour, points",state and density,people,5.945274626023428,0.8580553055442844,7.75635950506125e-09,83364,52.75623781743654
+county,county hosts a plant,"county income, log x 100",state,households,3.2554585567122327,2.4119073040282135,0.18330084963249874,3140,1483.0
+county,county hosts a plant,"county income, log x 100",state,each county counts once,5.52629695994214,1.0203586663681563,1.8313364250562274e-06,3140,1483.0
+county,county hosts a plant,"county income, log x 100",state and density,households,-3.2072706801001396,1.9017737152469336,0.09806451930078082,3140,1483.0
+county,county hosts a plant,"county income, log x 100",state and density,each county counts once,0.41886389465249707,1.0288498346471302,0.685693942160865,3140,1483.0

@@ -5,12 +5,14 @@ Event study: residential price of the host utility around plant openings and ret
 Host  = utility serving the tract nearest the plant (other definitions below)
 Event = 100 MW+ opened, or retired, at one plant in one year
 Window -4 to +6 years, controls = utilities of the same state with no event in the window
-Stacked design (utility + state-by-year effects, clustered by utility) + Callaway and Sant'Anna, not-yet-treated controls
+Stacked design (utility + state-by-year effects, corrective weights, clustered by utility)
+    + Callaway and Sant'Anna, not-yet-treated controls from all states or from the same census division
 Dose form: price change per log point of 1 + kW per residential customer of the host
 mde_80 = smallest change detected at 5% four times in five (2.8 s.e.)
 
 Output: results/event_study_paths.csv   coefficient by year relative to the event
         results/event_study_pooled.csv  average change after the event
+        results/event_study_sample.csv  panel coverage, hosts by group of events and their overlap
 """
 import numpy as np, pandas as pd
 from common import *
@@ -29,6 +31,7 @@ for c, k in [('res_price', 'lp'), ('res_bill', 'lb'), ('res_use', 'lu'), ('com_p
 T['us'] = us(T); T['cshare'] = T.customers_est / T.groupby(['fips', 'year']).customers_est.transform('sum')
 cust = U[U.year == 2010].set_index('us').res_customers
 U['cust_2010'] = U.us.map(cust)                    # weight for household estimates = residential customers in 2010
+DIV = U.drop_duplicates('us').set_index('us').state.map(STATE_DIVISION)
 print('utilities in the panel', U.us.nunique(), '| share of residential customers', round(U[U.year == YEAR].res_customers.sum() /
       pd.read_csv(os.path.join(PROC, 'utility_year.csv')).query('year == @YEAR').res_customers.sum(), 3))
 
@@ -54,7 +57,8 @@ def hosts(e, how='tract', share=0.10):
         return e.merge(U[['us', 'utility_id_eia', 'state']].drop_duplicates(), left_on=['utility_id_eia_host', 'state'], right_on=['utility_id_eia', 'state'])
 
 
-def run(label, event, y='lp', mw=100, groups=None, own=None, kind=None, how='tract', share=0.10, rel_size=None, cs=True, w=None, per_kw=False):
+def run(label, event, y='lp', mw=100, groups=None, own=None, kind=None, how='tract', share=0.10, rel_size=None, cs=True, w=None, per_kw=False,
+        corrective=True, ref=-1, lead=0, trend=False, division=False):
     e = E[(E.event == event) & (E.mw >= mw)]
     if groups: e = e[e.group.isin(groups)]
     m = hosts(e, how, share)
@@ -72,12 +76,16 @@ def run(label, event, y='lp', mw=100, groups=None, own=None, kind=None, how='tra
     dose = None
     if per_kw:                                        # log(1 + kW of the first event per residential customer of the host)
         dose = np.log1p(1000 * m[m.year == m.us.map(first)].groupby('us').mw.sum() / cust.reindex(first.index))
-    ev, po, nt, nc, _ = did.stacked(Uk, first, anyev[['us', 'year']], y, pre=PRE, post=POST, g_from=G0, g_to=G1, w=w, dose=dose)
-    ev = ev.assign(design='stacked'); pooled = [dict(design='stacked', coef=po.coef.iat[0], se=po.se.iat[0], p=po.p.iat[0], treated=nt, controls=nc)]
+    ev, po, nt, nc, _ = did.stacked(Uk, first, anyev[['us', 'year']], y, pre=PRE, post=POST, g_from=G0, g_to=G1, w=w, dose=dose, corrective=corrective, ref=ref,
+                                    lead=lead, trend=trend)
+    ev = ev.assign(design='stacked'); pooled = [dict(design='stacked', coef=po.loc['post', 'coef'], se=po.loc['post', 'se'], p=po.loc['post', 'p'], treated=nt, controls=nc)]
     if cs:
         c, n1, n0 = did.cs(Uk[['us', 'year', y]], first, y, first_any=first_any, pre=PRE, post=POST, g_from=G0, g_to=G1)
         pooled.append(dict(design='group-time', coef=c.coef.iloc[-1], se=c.se.iloc[-1], p=np.nan, treated=n1, controls=n0))
         ev = pd.concat([ev, c.iloc[:-1].assign(design='group-time')])
+    if division:                                      # group-time with controls of the same census division
+        c, n1, n0 = did.cs(Uk[['us', 'year', y]], first, y, first_any=first_any, pre=PRE, post=POST, g_from=G0, g_to=G1, region=DIV)
+        pooled.append(dict(design='group-time, controls of the same census division', coef=c.coef.iloc[-1], se=c.se.iloc[-1], p=np.nan, treated=n1, controls=n0))
     tag = dict(label=label, event=event, outcome=y)
     return ev.assign(**tag), pd.DataFrame(pooled).assign(**tag)
 
@@ -86,9 +94,9 @@ OUTC = {'lp': 'log residential price', 'lb': 'log residential bill', 'lu': 'log 
         'li': 'log industrial price'}
 SPECS = []
 for event in ['opening', 'retirement']:
-    SPECS += [dict(label='all plants', event=event),
-              dict(label='plant run by the host utility', event=event, own=True),
-              dict(label='plant run by another company', event=event, own=False),
+    SPECS += [dict(label='all plants', event=event, division=True),
+              dict(label='plant operated by the host utility', event=event, own=True, division=True),
+              dict(label='plant operated by another company', event=event, own=False, division=True),
               dict(label='fossil', event=event, groups=['fossil']),
               dict(label='300 MW or more', event=event, mw=300),
               dict(label='hosts are the utilities with a tenth of the county or more', event=event, how='county', cs=False),
@@ -100,19 +108,42 @@ for event in ['opening', 'retirement']:
               dict(label='below 1 kW per customer', event=event, rel_size=(0, 1), cs=False),
               dict(label='1 kW per customer or more', event=event, rel_size=(1, np.inf), cs=False)]
     for y in ['lb', 'lu', 'lc', 'li']: SPECS.append(dict(label='all plants', event=event, y=y, cs=False))
+    for lab, own in [('all plants', None), ('plant operated by the host utility', True), ('plant operated by another company', False)]:
+        SPECS += [dict(label=lab + '; controls not reweighted', event=event, own=own, corrective=False, cs=False),
+                  dict(label=lab + '; measured against years -4 and -3', event=event, own=own, ref=-3, lead=2, cs=False),
+                  dict(label=lab + '; linear trend of the hosts', event=event, own=own, trend=True, cs=False)]
 SPECS += [dict(label='all plants, weighted by customers', event='opening', w='cust_2010', cs=False),
-          dict(label='plant run by the host utility, weighted by customers', event='opening', own=True, w='cust_2010', cs=False),
+          dict(label='plant operated by the host utility, weighted by customers', event='opening', own=True, w='cust_2010', cs=False),
           dict(label='all plants, weighted by customers', event='retirement', w='cust_2010', cs=False),
           dict(label='wind and solar', event='opening', groups=['wind', 'solar']),
-          dict(label='plant run by the host utility', event='opening', own=True, y='lb', cs=False),
-          dict(label='plant run by the host utility', event='opening', own=True, y='lc', cs=False),
-          dict(label='plant run by the host utility', event='opening', own=True, y='li', cs=False),
-          dict(label='plant run by the host utility, fossil', event='opening', own=True, groups=['fossil'], cs=False),
-          dict(label='plant run by the host utility, wind and solar', event='opening', own=True, groups=['wind', 'solar'], cs=False),
+          dict(label='plant operated by the host utility', event='opening', own=True, y='lb', cs=False),
+          dict(label='plant operated by the host utility', event='opening', own=True, y='lc', cs=False),
+          dict(label='plant operated by the host utility', event='opening', own=True, y='li', cs=False),
+          dict(label='plant operated by the host utility, fossil', event='opening', own=True, groups=['fossil'], cs=False),
+          dict(label='plant operated by the host utility, wind and solar', event='opening', own=True, groups=['wind', 'solar'], cs=False),
           dict(label='all plants, per log of 1 + kW per customer', event='opening', per_kw=True, cs=False),
-          dict(label='plant run by the host utility, per log of 1 + kW per customer', event='opening', own=True, per_kw=True, cs=False),
+          dict(label='plant operated by the host utility, per log of 1 + kW per customer', event='opening', own=True, per_kw=True, cs=False),
           dict(label='host owns the lines the plant connects to, per log of 1 + kW per customer', event='opening', how='grid', per_kw=True, cs=False),
           dict(label='all plants, per log of 1 + kW per customer', event='retirement', per_kw=True, cs=False)]
+
+# ---- who is in the panel and how the groups of events overlap ----
+allc = pd.read_csv(os.path.join(PROC, 'utility_year.csv')).query('year == @YEAR').res_customers.sum()
+rows = [{'event': '', 'what': 'utility-states reporting every year 2001-2024', 'value': U.us.nunique()},
+        {'event': '', 'what': 'their share of residential customers in 2022', 'value': U[U.year == YEAR].res_customers.sum() / allc}]
+for event in ['opening', 'retirement']:
+    f = {}
+    for lab, own in [('any plant', None), ('plant operated by the host utility', True), ('plant operated by another company', False)]:
+        m = hosts(E[(E.event == event) & (E.mw >= 100)]); m = m[m.us.isin(set(U.us))]
+        if own is not None: m = m[(m.operator == m.utility_id_eia_host) == own]
+        g = m.groupby('us').year.min(); g = g[g.between(G0, G1)]; f[lab] = g
+        again = m.merge(g.rename('g'), left_on='us', right_index=True); again = again[(again.year > again.g) & (again.year <= again.g + POST)]
+        rows += [{'event': event, 'what': f'hosts with a first event in {G0}-{G1}: ' + lab, 'value': len(g)},
+                 {'event': event, 'what': f'of those, hosts with another event of this group within {POST} years: ' + lab, 'value': again.us.nunique()}]
+    both = f['plant operated by the host utility'].index.intersection(f['plant operated by another company'].index)
+    either = f['plant operated by the host utility'].index.union(f['plant operated by another company'].index)
+    rows += [{'event': event, 'what': 'hosts in both groups (a plant of their own and a plant of another company)', 'value': len(both)},
+             {'event': event, 'what': f'hosts in either group whose first event with any plant came before {G0}', 'value': len(either.difference(f['any plant'].index))}]
+pd.DataFrame(rows).to_csv(os.path.join(OUT, 'event_study_sample.csv'), index=False)
 
 paths, pooled = [], []
 for s in SPECS:

@@ -31,6 +31,13 @@ STATE_FIPS = {'01': 'AL', '02': 'AK', '04': 'AZ', '05': 'AR', '06': 'CA', '08': 
               '49': 'UT', '50': 'VT', '51': 'VA', '53': 'WA', '54': 'WV', '55': 'WI', '56': 'WY'}
 
 
+DIVISION = {'New England': ['CT', 'ME', 'MA', 'NH', 'RI', 'VT'], 'Middle Atlantic': ['NJ', 'NY', 'PA'], 'East North Central': ['IL', 'IN', 'MI', 'OH', 'WI'],
+            'West North Central': ['IA', 'KS', 'MN', 'MO', 'NE', 'ND', 'SD'], 'South Atlantic': ['DE', 'DC', 'FL', 'GA', 'MD', 'NC', 'SC', 'VA', 'WV'],
+            'East South Central': ['AL', 'KY', 'MS', 'TN'], 'West South Central': ['AR', 'LA', 'OK', 'TX'],
+            'Mountain': ['AZ', 'CO', 'ID', 'MT', 'NV', 'NM', 'UT', 'WY'], 'Pacific': ['AK', 'CA', 'HI', 'OR', 'WA']}       # census divisions
+STATE_DIVISION = {s: k for k, v in DIVISION.items() for s in v}
+
+
 def pq(name, columns=None):
     """A PUDL table, with the report year as an integer column."""
     d = pd.read_parquet(os.path.join(PUDL, name + '.parquet'), columns=columns)
@@ -94,9 +101,10 @@ def demean(M, fes, w, tol=1e-9, itmax=500):
     return M
 
 
-def fe_ols(d, y, x, fe=(), w=None, cluster=None):
+def fe_ols(d, y, x, fe=(), w=None, cluster=None, arrays=False):
     """Weighted least squares of y on x, fixed effects absorbed, s.e. clustered on `cluster`
-    returns coef, se, t, p (n, clusters, within R2 in .attrs)"""
+    returns coef, se, t, p (n, clusters, within R2 in .attrs)
+    arrays -> the arrays of the fit also go in .attrs, for inference.py"""
     from scipy import stats
     cols = [y] + list(x) + list(fe) + ([w] if w else []) + ([cluster] if cluster else [])
     d = d[list(dict.fromkeys(cols))].replace([np.inf, -np.inf], np.nan).dropna()
@@ -122,6 +130,7 @@ def fe_ols(d, y, x, fe=(), w=None, cluster=None):
     dv = np.diag(V); se = np.sqrt(np.where(dv > 0, dv, np.nan)); t = b / se
     out = pd.DataFrame({'coef': b, 'se': se, 't': t, 'p': 2 * stats.t.sf(np.abs(t), dof)}, index=list(x))
     out.attrs.update(n=n, clusters=G, r2_within=1 - (e @ e) / (Yw @ Yw))
+    if arrays: out.attrs.update(Xw=Xw, e=e, XtXi=XtX, g=g if cluster else None, rows=d.index.to_numpy(), w=ww, V=V)
     return out
 
 
@@ -145,6 +154,8 @@ def blocks2020():
     block code, pop, housing units, internal point. Pipe-delimited, POP100 HU100 INTPTLAT INTPTLON
     in a row, their places found from the first file"""
     import zipfile, csv, re
+    cache = os.path.join(PROC, 'blocks_2020.parquet')           # written on the first call, read afterwards
+    if os.path.exists(cache): return pd.read_parquet(cache)
     files = sorted(glob.glob(os.path.join(RAW, 'census', 'pl2020', '*2020.pl.zip')))
     assert files, 'no redistricting files: run 00_download.py blocks'
     # headers are Latin-1 (Piñon, Cañon City are not valid UTF-8)
@@ -165,7 +176,9 @@ def blocks2020():
                                  'lat': d[lat].astype(float).to_numpy(), 'lon': d[lat + 1].astype(float).to_numpy()}))
     d = pd.concat(out, ignore_index=True)
     d['state_fips'] = d.block.str[:2]; d['tract_geoid'] = d.block.str[:11]
-    return d[d.state_fips.isin(STATE_FIPS) & (d['pop'] > 0)].reset_index(drop=True)
+    d = d[d.state_fips.isin(STATE_FIPS) & (d['pop'] > 0)].reset_index(drop=True)
+    d.to_parquet(cache, index=False)
+    return d
 
 
 def boundaries(level, conus=True):

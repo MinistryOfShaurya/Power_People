@@ -1,0 +1,19 @@
+event,what,value
+,utility-states reporting every year 2001-2024,1274.0
+,their share of residential customers in 2022,0.8848814623316674
+opening,hosts with a first event in 2005-2018: any plant,170.0
+opening,"of those, hosts with another event of this group within 6 years: any plant",70.0
+opening,hosts with a first event in 2005-2018: plant operated by the host utility,41.0
+opening,"of those, hosts with another event of this group within 6 years: plant operated by the host utility",13.0
+opening,hosts with a first event in 2005-2018: plant operated by another company,154.0
+opening,"of those, hosts with another event of this group within 6 years: plant operated by another company",64.0
+opening,hosts in both groups (a plant of their own and a plant of another company),8.0
+opening,hosts in either group whose first event with any plant came before 2005,17.0
+retirement,hosts with a first event in 2005-2018: any plant,101.0
+retirement,"of those, hosts with another event of this group within 6 years: any plant",40.0
+retirement,hosts with a first event in 2005-2018: plant operated by the host utility,44.0
+retirement,"of those, hosts with another event of this group within 6 years: plant operated by the host utility",20.0
+retirement,hosts with a first event in 2005-2018: plant operated by another company,83.0
+retirement,"of those, hosts with another event of this group within 6 years: plant operated by another company",30.0
+retirement,hosts in both groups (a plant of their own and a plant of another company),14.0
+retirement,hosts in either group whose first event with any plant came before 2005,12.0

@@ -65,7 +65,7 @@ H = pd.read_csv(os.path.join(PROC, 'plant_utility.csv')).set_index('plant_id').h
 t['near_host_utility'] = t.near_plant_id.map(H)
 t['near_same_utility'] = (t.near_host_utility == t.utility_id_eia).astype(float).where(t.utility_id_eia.notna())    # plant inside the territory of the tract's utility
 t['near_run_by_own_utility'] = (t.near_utility_id_eia == t.utility_id_eia).astype(float).where(t.utility_id_eia.notna())
-t['d_own'] = np.nan                               # km to the nearest plant run by the tract's own utility
+t['d_own'] = np.nan                               # km to the nearest plant operated by the tract's own utility
 big = P[(P.cap_mw >= 25) & P.utility_id_eia.notna()]
 for u, p in big.groupby('utility_id_eia'):
     m = t.utility_id_eia == u
@@ -88,4 +88,4 @@ t.to_parquet(os.path.join(PROC, 'tracts.parquet'), index=False)
 w = t['pop']
 print('people (million) by band:', (t.groupby('band')['pop'].sum() / 1e6).round(1).reindex(BAND_LABEL).to_dict())
 print('with a utility price:', round(100 * w[t.res_price.notna()].sum() / w.sum(), 1), '% of people | nearest plant in the territory of the own utility:',
-      round(100 * wmean(t.near_same_utility, w), 1), '% | run by the own utility:', round(100 * wmean(t.near_run_by_own_utility, w), 1), '%')
+      round(100 * wmean(t.near_same_utility, w), 1), '% | operated by the own utility:', round(100 * wmean(t.near_run_by_own_utility, w), 1), '%')

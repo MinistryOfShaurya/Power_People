@@ -10,8 +10,8 @@ Groups: fleet operating, opened in the window (all + by kind), closed in the win
 Sites placed only at a county centre left out (mostly units retired before 2005)
 Anyone within 5 km also counted from block-group centres (2000 for 1990 and 2000, 2010, 2020) and 2020 blocks (12c_blocks.py)
 
-Output: results/placement_gaps.csv    gaps in poverty, income, people of colour by census year, group and kind
-        results/placement_sites.csv   sites, capacity, people within 5 km by census year, group and kind
+Output: results/siting_gaps.csv    gaps in poverty, income, people of colour by census year, group and kind
+        results/siting_sites.csv   sites, capacity, people within 5 km by census year, group and kind
 """
 import numpy as np, pandas as pd
 from common import *
@@ -106,8 +106,8 @@ for y, src in CENSUS.items():
     print(y, 'done')
 
 G_ = pd.DataFrame(gaps); P_ = pd.DataFrame(sites)
-G_.to_csv(os.path.join(OUT, 'placement_gaps.csv'), index=False)
-P_.to_csv(os.path.join(OUT, 'placement_sites.csv'), index=False)
+G_.to_csv(os.path.join(OUT, 'siting_gaps.csv'), index=False)
+P_.to_csv(os.path.join(OUT, 'siting_sites.csv'), index=False)
 pd.set_option('display.width', 220)
 print(P_[['census_year', 'group', 'kind', 'sites', 'gw', 'share_with_people', 'share_with_people_bg', 'people_within_5km_m', 'people_within_5km_bg_m']].round(3).to_string(index=False))
 print(G_[G_.outcome.str.startswith('poverty')][['census_year', 'group', 'kind', 'coef', 'se', 'tracts_near']].round(2).to_string(index=False))

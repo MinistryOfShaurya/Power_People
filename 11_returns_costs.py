@@ -10,7 +10,7 @@ Costs  : PM2.5, NO2, diesel PM at the tract (EJScreen 2024), NOx and SO2 emitted
 
 Output: data_processed/county_finance.csv    county: property tax, all taxes, people, capacity by kind
         data_processed/tract_costs.csv       tract: air measures and emissions within 10 km
-        results/host_county_taxes.csv        property tax on capacity (per resident), all counties and without Texas
+        results/host_county_taxes.csv        property tax on capacity (per resident, and in levels with people held constant), all counties and without Texas
         results/host_county_groups.csv       counties by capacity per resident: taxes, income, bills
         results/host_county_tax_panel.csv    the same in 2012, 2017, 2022 with county and state-by-year effects
         results/costs_by_band.csv            air, emissions, outages by distance band
@@ -62,6 +62,16 @@ for smp, d in [('all counties', D0), ('without Texas', D0[D0.state != '48'])]:
                     for x in xs:
                         rows.append({'sample': smp, 'outcome': yl, 'capacity': xl, 'term': x, 'controls': cl, 'weights': wl, 'usd_per_kw': r.loc[x, 'coef'],
                                      'se': r.loc[x, 'se'], 'p': r.loc[x, 'p'], 'counties': r.attrs['n']})
+# the same in levels: property tax (USD) on capacity (kW) with people held constant, no ratio to people on either side
+D0 = D0.assign(cap_kw=1000 * D0.cap_mw, **{'kwl_' + k[3:]: 1000 * D0['mw_' + k[3:]] for k in KW})
+KWL = ['kwl_' + k[3:] for k in KW]
+for smp, d in [('all counties', D0), ('without Texas', D0[D0.state != '48'])]:
+    for xs, xl in [(['cap_kw'], 'all capacity'), (KWL, 'by kind')]:
+        for ctl, cl in [(['people'], 'state and people'), (['people', 'li', 'ld', 'lh'], 'state, people, income, density and home value')]:
+            r = fe_ols(d, 'property_tax', xs + ctl, fe=['state'], cluster='state')
+            for x in xs:
+                rows.append({'sample': smp, 'outcome': 'property tax in levels, USD', 'capacity': xl, 'term': x.replace('cap_kw', 'kw_all').replace('kwl_', 'kw_'), 'controls': cl,
+                             'weights': 'each county counts once', 'usd_per_kw': r.loc[x, 'coef'], 'se': r.loc[x, 'se'], 'p': r.loc[x, 'p'], 'counties': r.attrs['n']})
 X = pd.DataFrame(rows); X.to_csv(os.path.join(OUT, 'host_county_taxes.csv'), index=False)
 
 C['group'] = np.select([C.kw_all == 0, C.kw_all < 1, C.kw_all < 5, C.kw_all < 20], ['no plant', 'under 1 kW per resident', '1 to 5 kW', '5 to 20 kW'], '20 kW or more')
@@ -135,6 +145,14 @@ for smp, d in [('all counties', Pn), ('without Texas', Pn[Pn.state != '48'])]:
                     rows.append({'sample': smp, 'outcome': yl, 'capacity': xl, 'term': x, 'weights': wl, 'coef': sc * r.loc[x, 'coef'], 'se': sc * r.loc[x, 'se'],
                                  'p': r.loc[x, 'p'], 'counties': d.fips.nunique(), 'county_years': r.attrs['n'],
                                  'counties_with_change': int((d.groupby('fips')[x].nunique() > 1).sum())})
+Pn = Pn.assign(cap_kw=1000 * Pn.cap_mw, **{'kwl_' + k[3:]: 1000 * Pn['mw_' + k[3:]] for k in KW})
+for smp, d in [('all counties', Pn), ('without Texas', Pn[Pn.state != '48'])]:            # levels, people held constant
+    for xs, xl in [(['cap_kw'], 'all capacity'), (KWL, 'by kind')]:
+        r = fe_ols(d, 'property_tax_real', xs + ['people'], fe=['fips', 'state_year'], cluster='state')
+        for x in xs:
+            rows.append({'sample': smp, 'outcome': 'property tax in levels with people held constant, 2022 USD', 'capacity': xl,
+                         'term': x.replace('cap_kw', 'kw_all').replace('kwl_', 'kw_'), 'weights': 'each county counts once', 'coef': r.loc[x, 'coef'], 'se': r.loc[x, 'se'],
+                         'p': r.loc[x, 'p'], 'counties': d.fips.nunique(), 'county_years': r.attrs['n'], 'counties_with_change': int((d.groupby('fips')[x].nunique() > 1).sum())})
 XP = pd.DataFrame(rows); XP.to_csv(os.path.join(OUT, 'host_county_tax_panel.csv'), index=False)
 
 # ---- costs: air at the tract, emissions nearby, outages ----
@@ -153,8 +171,8 @@ t['co2_kt_10km'] = (radius_sum(tr, Eg.PLCO2AN.fillna(0).clip(lower=0), t.lat, t.
 t[['geoid', 'pm25', 'no2', 'diesel_pm', 'ozone', 'toxic_air', 'traffic', 'nox_so2_tons_10km', 'co2_kt_10km']].to_csv(os.path.join(PROC, 'tract_costs.csv'), index=False)
 
 MEAS = {'pm25': 'fine particles, ug/m3', 'no2': 'nitrogen dioxide, ppb', 'diesel_pm': 'diesel particles, ug/m3', 'ozone': 'ozone, ppb',
-        'nox_so2_tons_10km': 'NOx and SO2 emitted within 10 km, tons a year', 'saidi_no_med': 'minutes without power a year, major events left out',
-        'saidi_all': 'minutes without power a year, all events'}
+        'nox_so2_tons_10km': 'NOx and SO2 emitted within 10 km, tons a year', 'saidi_no_med': 'SAIDI, minutes a year, major events left out',
+        'saidi_all': 'SAIDI, minutes a year, all events'}
 t['state'] = t.state_fips; t['ld'] = np.log(t.pop_density_km2.clip(lower=0.1)); t['li'] = np.log(t.med_hh_income)
 t['lt'] = np.log1p(t.traffic)                                    # EJScreen traffic proximity = daily vehicles on nearby major roads / distance
 # negative control: hydro, wind, solar (burn nothing), all and in tracts with no fossil plant within 10 km
@@ -170,7 +188,7 @@ for col, lab in [('d25', '25 MW or more'), ('d_fossil', 'fossil'), ('d_clean', '
     for m, ml in MEAS.items():
         for ctl, cl in [([], 'state'), (['ld', 'li'], 'state, density and income'), (['ld', 'li', 'lt'], 'state, density, income and traffic')]:
             d = pd.concat([t[[m, 'pop', 'state', 'county_fips', 'ld', 'li', 'lt']], D], axis=1)[t[col].notna()]
-            r = fe_ols(d, m, list(D.columns) + ctl, fe=['state'], w='pop', cluster='county_fips')
+            r = fe_ols(d, m, list(D.columns) + ctl, fe=['state'], w='pop', cluster='state')
             for k in BAND_LABEL[:-1]:
                 grad.append({'plants': lab, 'measure': ml, 'controls': cl, 'band': k, 'coef': r.loc['b_' + k, 'coef'], 'se': r.loc['b_' + k, 'se'], 'p': r.loc['b_' + k, 'p'],
                              'mean_beyond_25km': wmean(t[m][b == BAND_LABEL[-1]], t['pop'][b == BAND_LABEL[-1]]), 'n': r.attrs['n']})

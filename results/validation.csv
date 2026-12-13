@@ -34,10 +34,10 @@ bills,"ACS bill over EIA-861 bill, all households",1.2741329557350294,0.8,1.4,Tr
 bills,correlation of the ACS bill with the LEAD bill across tracts,0.7176555259778251,0.5,1.0,True
 regression,largest gap between the routine and least squares with dummies,1.3027773304585821e-15,0.0,1e-08,True
 regression,largest relative gap between clustered standard errors of the routine and of statsmodels,1.3358203432289883e-12,0.0,1e-06,True
-placebo,"openings, all plants: mean of estimates with random hosts, %",0.018882902447035395,-0.5,0.5,True
-placebo,"openings, all plants: spread of estimates with random hosts over the reported standard error",0.8671524237891798,0.5,2.0,True
-placebo,"openings, plant run by the host utility: mean of estimates with random hosts, %",0.0020976760092982828,-0.5,0.5,True
-placebo,"openings, plant run by the host utility: spread of estimates with random hosts over the reported standard error",0.7089629850078212,0.5,2.0,True
+placebo,"openings, all plants: mean of estimates with random hosts, %",0.019583887653864884,-0.5,0.5,True
+placebo,"openings, all plants: spread of estimates with random hosts over the reported standard error",0.8638690941206485,0.5,2.0,True
+placebo,"openings, plant operated by the host utility: mean of estimates with random hosts, %",0.0036225398131151648,-0.5,0.5,True
+placebo,"openings, plant operated by the host utility: spread of estimates with random hosts over the reported standard error",0.714104983707742,0.5,2.0,True
 history,"1990: people in tracts, million",248.709873,246.0,251.0,True
 history,1990: share of people in tracts with a centre,0.9995302397987232,0.995,1.0,True
 history,"1990: poverty rate, weighted by people",0.13262184874223765,0.125,0.137,True
@@ -54,3 +54,12 @@ blocks,"2000: people in block groups with a centre, million",281.421906,281.0,28
 blocks,"2010: people in block groups with a centre, million",308.745538,308.4,309.1,True
 blocks,"2020: people in block groups with a centre, million",331.449281,331.0,331.9,True
 blocks,"2020: people in census blocks, million",331.449281,331.0,331.9,True
+blocks,"tracts matched to census blocks, share",0.9998803985121575,0.995,1.0,True
+blocks,largest gap of the band shares of a tract from one,2.220446049250313e-16,0.0,1e-09,True
+blocks,"people in the blocks of the matched tracts, million",331.364233,329.0,331.9,True
+counties,"capacity operating at the end of 2024, GW",1326.4670999999998,1250.0,1400.0,True
+counties,curves end at all residents and all capacity,0.999999999999997,0.999999,1.000001,True
+counties,"share of residents holding 25% < 50% < 75% of capacity, every year",1.0,1.0,1.0,True
+bills,"bill decomposition, 0-2 km: parts add to the change in the difference",1.5596357538782968e-11,0.0,1e-06,True
+simulation,stacked design: estimate minus the true mean effect (true 0.033),-0.0006909017321722402,-0.004,0.004,True
+simulation,group-time estimator: estimate minus the true mean effect,-0.0026873790374257016,-0.006,0.006,True

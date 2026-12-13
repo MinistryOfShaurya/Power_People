@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Check of the tract -> utility placement against the utilities listed for each ZIP code
+Check of the tract -> utility allocation against the utilities listed for each ZIP code
 
 Input : NREL / OpenEI utility rates by ZIP code, 2023 (data_raw/openei_zip) + Census 2020 ZCTA-tract relationship file
 Placed with a listed utility = utility listed for a ZIP area overlapping the tract (strict: the ZIP area with most of the tract's land)
 Left out: tracts with no listed utility, households of the Texas retail providers (no ZIPs listed for competitive Texas)
-Also for the other placement runs (05_territories.py)
+Also for the other allocation runs (05_territories.py)
 Second tract price = mean price of the listed utilities, ZIP areas weighted by shared land, utilities equally
 
-Output: results/placement_validation.csv   share placed with a listed utility, by run, band, owner type and retail choice
+Output: results/allocation_validation.csv  share placed with a listed utility, by run, band, owner type and retail choice
         data_processed/tract_price_zip.csv  tract price from the ZIP list
 """
 import numpy as np, pandas as pd
@@ -53,6 +53,7 @@ def check(X, run):
     groups = [('all', X), ('within 5 km', X[X.d25 <= 5]), ('beyond 5 km', X[X.d25 > 5])]
     groups += [(k, X[X.band == k]) for k in BAND_LABEL]
     groups += [('placed with ' + KIND_LABEL.get(k, k), X[X.kind == k]) for k in ['iou', 'coop', 'public']]
+    groups += [(f'within {r} km, placed with ' + KIND_LABEL.get(k, k), X[(X.kind == k) & (X.d25 <= r)]) for r in (2, 5) for k in ['iou', 'coop', 'public']]
     groups += [('retail-choice states', X[X.choice_state == 1]), ('other states', X[X.choice_state == 0]),
                ('tracts where the list names two or more utilities', X[X.several_listed]),
                ('within 5 km, list names two or more utilities', X[(X.d25 <= 5) & X.several_listed])]
@@ -65,7 +66,7 @@ alt = os.path.join(PROC, 'tract_utility_shares_alt.parquet')
 if os.path.exists(alt):
     A = pd.read_parquet(alt).merge(X[['utility_id_eia', 'state', 'kind']].drop_duplicates(['utility_id_eia', 'state']), on=['utility_id_eia', 'state'], how='left')
     for k, d in A.groupby('run'): rows += check(d, k)
-V = pd.DataFrame(rows); V.to_csv(os.path.join(OUT, 'placement_validation.csv'), index=False)
+V = pd.DataFrame(rows); V.to_csv(os.path.join(OUT, 'allocation_validation.csv'), index=False)
 print(V[V.group.isin(['all', 'within 5 km', 'tracts where the list names two or more utilities'])].round(3).to_string(index=False))
 
 # ---- a second tract price from the list ----

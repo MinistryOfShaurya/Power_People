@@ -3,7 +3,6 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b6cb0?style=for-the-badge" alt="MIT License"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.13"></a>
-  <img src="https://img.shields.io/badge/census%20tracts-83%2C364-555555?style=for-the-badge" alt="83,364 census tracts">
 </p>
 
 <p align="center">
@@ -16,22 +15,23 @@
 
 ## Main Findings
 
-Plants = 25 MW or more, operating at the end of 2022 unless the row says otherwise.
+Plants = 25 MW or more, operating at the end of 2022 unless the row says otherwise. Price = average residential revenue per kWh of the utility. Log points = 100 x the log difference.
 
 | | Value | File |
 |---|---|---|
-| People within 5 km of a plant | 52.7 million (16%) | `results/band_profile.csv` |
-| Poverty rate within 5 km vs rest of the state, 1990 census and ACS 2019-2023 | +5.7 (s.e. 0.50) and +4.4 (s.e. 0.55) points | `results/placement_gaps.csv` |
-| Same, plants opened 1995-2004 and 2015-2024 | +5.9 (s.e. 1.37) and +1.0 (s.e. 0.47) points | `results/placement_gaps.csv` |
-| Residential price within 2 km and beyond 25 km | 20.2 and 14.4 cents/kWh | `results/band_profile.csv` |
-| Share of that gap between states | 95% | `results/gap_decomposition.csv` |
-| Price within 2 km vs beyond 25 km, same state, density and income | +0.1% (s.e. 1.8) | `results/price_gradient.csv` |
-| Reported bill within 2 km vs beyond 25 km, same state, housing and climate | +0.4% (s.e. 0.9) | `results/bill_gradient.csv` |
-| Host utility price after a plant of 100 MW or more opens | +0.2% (s.e. 0.7) | `results/event_study_pooled.csv` |
-| Property tax per kW of capacity in the county, 2012-2022 panel | 3.5 USD a year (s.e. 1.3) | `results/host_county_tax_panel.csv` |
-| Same, without Texas | 1.6 USD a year (s.e. 1.1) | `results/host_county_tax_panel.csv` |
-| NO2 within 2 km vs beyond 25 km, same state, density, income and traffic | +0.96 ppb (s.e. 0.32) | `results/costs_gradient.csv` |
-| Credit of 25% of the bill within 5 km: households reached, added to every other bill in the country | 20.3 million, 4.2% | `results/credit_flat.csv` |
+| Share of US residents in the counties that hold 40% of capacity, 1990 and 2024 | 2.3% and 3.0% | `results/host_concentration.csv` |
+| New capacity opened in counties poorer than their state, 1985-1994 and 2015-2024 | 42% and 57% | `results/host_dynamics.csv` |
+| Poverty rate within 5 km of operating plants minus the rest of the state, 1990 census and ACS 2019-2023 | 5.7 (s.e. 0.5) and 4.4 (s.e. 0.5) points | `results/siting_gaps.csv` |
+| Same, plants opened 2015-2024 | 1.0 (s.e. 0.5) points | `results/siting_gaps.csv` |
+| Residential price within 2 km and beyond 25 km of a plant | 20.1 and 14.4 cents/kWh | `results/band_profile.csv` |
+| Share of the price difference that lies between states | 95% | `results/gap_decomposition.csv` |
+| Price within 2 km minus beyond 25 km, same state, density and income, 2022 | +0.1 (s.e. 2.7) log points | `results/price_gradient.csv` |
+| Same, mean of 2001-2024 | +2.0 (s.e. 1.9) log points | `results/gradient_periods.csv` |
+| Same, investor-owned utilities and public power, 2022 | +4.1 (s.e. 2.7) and -6.6 (s.e. 3.7) log points | `results/price_gradient.csv` |
+| Same within counties, 2022 | -3.8 (s.e. 1.3) log points | `results/price_gradient.csv` |
+| Reported bill within 2 km minus beyond 25 km, same state, housing and climate | +0.4 (s.e. 1.1) log points | `results/bill_gradient.csv` |
+| Host utility price after a plant of 100 MW or more opens | +0.1 (s.e. 0.7) log points | `results/event_study_pooled.csv` |
+| Credit of 25% of the bill within 2 km: households reached, cost a year, added to other bills | 4.0 million, 1.6 billion USD, 0.7% | `results/credit_flat.csv` |
 
 ## 1. System Requirements
 
@@ -64,7 +64,7 @@ pip install -r requirements.txt
 Nothing to run for a quick look: the tables are in `results/` and the figures in `figures/`. To rerun one step on the stored tables:
 
 ```bash
-python 12_credit.py        # a few seconds, needs data_processed/tracts.parquet
+python 12_credit.py        # a few seconds, reads data_processed/tracts.parquet, tract_block_bands.parquet and plants.csv (all in the repository)
 ```
 
 ## 4. Instructions for Use
@@ -90,66 +90,69 @@ Scripts are numbered in run order. Each starts with a short header listing its o
 | `04_tracts_lead.py` | LEAD tract table: spending and income by income band | `data_processed/lead_tract.csv`, `lead_tract_cells.parquet` |
 | `05_territories.py` | which utility serves each tract (county lists + mapped territories), plus runs with other costs and ties reversed | `data_processed/tract_utility.csv`, `tract_utility_shares.parquet`, `tract_utility_shares_alt.parquet`, `plant_utility.csv`, `results/territory_check.csv` |
 | `06_tracts.py` | tract table: distances to plants, prices, bills | `data_processed/tracts.parquet` |
-| `06b_territory_check.py` | placement vs the utilities listed for each ZIP code (NREL) | `results/placement_validation.csv`, `data_processed/tract_price_zip.csv` |
+| `06b_territory_check.py` | allocation of tracts to utilities vs the utilities listed for each ZIP code (NREL) | `results/allocation_validation.csv`, `data_processed/tract_price_zip.csv` |
+| `06c_block_bands.py` | share of each tract's residents in each distance band, from 2020 census blocks | `data_processed/tract_block_bands.parquet`, `plant_blocks.csv` |
 
 #### Pipeline 2: Results
 
 | Script | What it does | Writes (in `results/`) |
 |---|---|---|
-| `07_gradients.py` | prices, bills and burden by distance band | `band_profile`, `price_gradient`, `bill_gradient`, `burden_gradient`, `burden_by_income`, `gap_decomposition`, `choice_variance`, `state_gradient`, `own_utility_gradient`, `gradient_by_year`, `county_price_spread`, `poverty_near_plants`, `poverty_by_state` |
+| `07_gradients.py` | prices, bills and burden by distance band, by ownership type and by year | `band_profile`, `band_profile_centres`, `price_gradient`, `price_inference`, `bill_gradient`, `bill_decomposition`, `burden_gradient`, `burden_by_income`, `gap_decomposition`, `choice_variance`, `state_gradient`, `own_utility_gradient`, `gradient_by_year`, `gradient_by_year_groups`, `gradient_periods`, `county_price_spread`, `poverty_near_plants`, `poverty_by_state` |
 | `08_hosting.py` | price and bill of utilities that host generation | `hosting_utilities`, `hosting_groups`, `hosting_cross_section`, `hosting_panel` |
-| `09_event_study.py` | utility price around plant openings and retirements | `event_study_paths`, `event_study_pooled` |
+| `09_event_study.py` | utility price around plant openings and retirements | `event_study_paths`, `event_study_pooled`, `event_study_sample` |
 | `10_wholesale.py` | day-ahead price at plant nodes vs load zone, matched vs unmatched plants | `node_basis_plants`, `node_basis_summary`, `node_basis_households`, `node_match` |
-| `11_returns_costs.py` | property tax of host counties (2022 and 2012-2022 panel), air, emissions and outages by band | `host_county_taxes`, `host_county_groups`, `host_county_tax_panel`, `costs_by_band`, `costs_gradient` |
-| `12_credit.py` | cost of a bill credit by distance and who gets it | `credit_flat`, `credit_recipients`, `credit_levy` |
-| `12b_placement.py` | poverty, income and people of colour within 5 km of plants operating, opened and closed, 1985-2024 | `placement_gaps`, `placement_sites` |
-| `12c_blocks.py` | people near plants from blocks and block groups vs tract centres | `blocks_bands`, `blocks_plants` |
+| `11_returns_costs.py` | property tax of host counties (2022 and 2012-2022 panel), air quality, emissions and SAIDI by band | `host_county_taxes`, `host_county_groups`, `host_county_tax_panel`, `costs_by_band`, `costs_gradient` |
+| `12_credit.py` | cost of a bill credit by distance and who gets it, levy on generation | `credit_flat`, `credit_recipients`, `credit_levy` |
+| `12b_siting.py` | poverty, income and people of colour within 5 km of plants operating, opened and closed, 1985-2024 | `siting_gaps`, `siting_sites` |
+| `12c_blocks.py` | residents near plants from blocks and block groups vs tract centres | `blocks_bands`, `blocks_plants` |
+| `12d_host_counties.py` | concentration of capacity among counties, 1990-2024, and the counties where new capacity opened | `host_concentration`, `host_lorenz`, `host_dynamics`, `host_profile` |
 
 #### Pipeline 3: Checks and figures
 
 | Script | What it does | Writes |
 |---|---|---|
 | `13_validation.py` | checks on the data and main results, one row each | `results/validation.csv`, `results/validation_placebo.csv` |
-| `14_figures.py` | paper Figures 1-7, S1, S2 and S7 | `figures/fig01` to `fig09`, `fig14` |
+| `14_figures.py` | paper Figures 1-7 and S1-S4 | `figures/fig01` to `fig07`, `figS1` to `figS4` |
 | `15_map_layers.py` | layers for the QGIS project: plants, tract centres, counties, states | `qgis/power_people.gpkg` |
-| `16_maps.py` | supplement maps: tract price, county capacity and property tax, node prices, bill credit | `figures/fig10` to `fig13` |
+| `16_maps.py` | supplement maps: tract price, county capacity and property tax, node prices, bill credit | `figures/figS5` to `figS8` |
 
-`common.py` = shared routines (distances, weighted stats, regression with absorbed fixed effects), `did.py` = event-study estimators, `figstyle.py` = figure style, `paths.py` = folders.
+`common.py` = shared routines (distances, weighted stats, regression with absorbed fixed effects), `inference.py` = wild cluster bootstrap, equivalence margin and spatial standard errors, `did.py` = event-study estimators, `figstyle.py` = figure style, `paths.py` = folders.
 
 ### Expected Run Time (Full Reproduction)
 
-About 20 minutes on a laptop once the raw files are in `data_raw/`, mostly the block counts (`12c_blocks.py`) and the 1,000 placebo draws (`13_validation.py`). Download time depends on the connection.
+About 30 minutes on a laptop once the raw files are in `data_raw/`, mostly the census blocks (`06c_block_bands.py`, `12c_blocks.py`) and the 1,000 placebo draws (`13_validation.py`). Download time depends on the connection.
 
 ### Figures in the paper
 
 | Figure | File | Tables behind it |
 |---|---|---|
-| 1 | `figures/fig01_who_lives_near.png` | `band_profile`; maps from `plants`, `tracts` |
-| 2 | `figures/fig14_placement.png` | `placement_sites`, `placement_gaps` |
-| 3 | `figures/fig02_price_by_distance.png` | `band_profile`, `price_gradient`, `state_gradient` |
-| 4 | `figures/fig03_bills_and_burden.png` | `band_profile`, `bill_gradient`, `burden_by_income` |
-| 5 | `figures/fig04_utilities_and_events.png` | `hosting_groups`, `event_study_paths` |
-| 6 | `figures/fig06_returns_and_costs.png` | `host_county_groups`, `host_county_taxes`, `costs_gradient` |
-| 7 | `figures/fig07_credit.png` | `credit_flat`, `credit_levy` |
-| S1 | `figures/fig08_map.png` | `state_gradient`, `poverty_by_state` |
-| S2 | `figures/fig09_by_year.png` | `gradient_by_year` |
-| S3 | `figures/fig10_price_map.png` | `tracts`, `plants` |
-| S4 | `figures/fig11_tax_map.png` | `county_finance` |
-| S5 | `figures/fig12_node_map.png` | `node_basis_plants` |
-| S6 | `figures/fig13_credit_map.png` | `tracts` (credit of 25% within 5 km, paid inside each utility) |
-| S7 | `figures/fig05_node_prices.png` | `node_basis_summary` |
+| 1 | `figures/fig01_capacity_by_county.png` | `host_lorenz`, `host_concentration`, `host_dynamics` |
+| 2 | `figures/fig02_residents_by_distance.png` | `band_profile`; maps from `plants`, `tracts`, `tract_block_bands` |
+| 3 | `figures/fig03_siting_since_1985.png` | `siting_sites`, `siting_gaps` |
+| 4 | `figures/fig04_price_by_distance.png` | `band_profile`, `price_gradient`, `gradient_by_year`, `gradient_by_year_groups` |
+| 5 | `figures/fig05_bills_and_burden.png` | `band_profile`, `bill_gradient`, `burden_by_income` |
+| 6 | `figures/fig06_plant_openings.png` | `hosting_groups`, `event_study_paths` |
+| 7 | `figures/fig07_bill_credit.png` | `credit_flat`, `credit_levy` |
+| S1 | `figures/figS1_state_maps.png` | `state_gradient`, `poverty_by_state` |
+| S2 | `figures/figS2_price_by_state_and_year.png` | `state_gradient`, `gradient_by_year` |
+| S3 | `figures/figS3_property_tax_and_air.png` | `host_county_groups`, `host_county_taxes`, `costs_gradient` |
+| S4 | `figures/figS4_node_prices.png` | `node_basis_summary` |
+| S5 | `figures/figS5_price_map.png` | `tracts`, `plants` |
+| S6 | `figures/figS6_tax_map.png` | `county_finance` |
+| S7 | `figures/figS7_node_map.png` | `node_basis_plants` |
+| S8 | `figures/figS8_credit_map.png` | `tracts`, `tract_block_bands` (credit of 25% within 5 km, paid inside each utility) |
 
 ## Directory Structure
 
 ```
 Power_People/
 ├── 00_download.py ... 16_maps.py scripts, in the order they run
-├── common.py, did.py, figstyle.py, paths.py
+├── common.py, inference.py, did.py, figstyle.py, paths.py
 ├── run_all.sh
 ├── requirements.txt
 ├── assets/            poster.png
 ├── data_raw/           raw files (README.md = sources, download_log.csv = files)
-├── data_processed/     tables built by scripts 01-06 and 10-11 (README.md)
+├── data_processed/     tables built by scripts 01-06c and 10-11 (README.md)
 ├── results/            result tables
 ├── figures/            figures as PNG
 └── qgis/               power_people.qgz (plants, tract centres by band, counties, states)
@@ -161,8 +164,10 @@ All inputs are public. [`data_raw/README.md`](data_raw/README.md) lists each sou
 **Users are responsible for complying with the terms of use for each data source they access.**
 
 - Utilities, prices and plants: EIA-861, EIA-860 and EIA-923 (PUDL, Catalyst Cooperative), HIFLD retail service territories, NREL utility rates by ZIP code (OpenEI, 2023), eGRID
-- Wholesale prices: NYISO, ISO-NE and MISO day-ahead prices at generator nodes and load zones, 2022 and 2023 (SPP, CAISO and ERCOT files downloaded but not used)
+- Wholesale prices: NYISO, ISO-NE and MISO day-ahead prices at generator nodes and load zones, 2022 and 2023
 - Households and places: ACS 2019-2023 tracts, 1990 STF3A, 2000 SF3 and ACS 2006-2010 tracts, DOE LEAD 2022, tract and block-group centres of population, 2020 blocks, ZCTA-tract relationship file, Censuses of Governments 2012, 2017, 2022 + county population estimates, EJScreen 2024, NOAA county degree days
+
+`00_download.py` also gets files that no script reads (SPP, CAISO and ERCOT prices, the EIA wholesale market files, LBNL solar values). They are marked in `data_raw/README.md`.
 
 ## License
 

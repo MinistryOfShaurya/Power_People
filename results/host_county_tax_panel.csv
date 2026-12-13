@@ -95,3 +95,15 @@ without Texas,"all local taxes per resident, 2022 USD",by kind,kw_nuclear,weight
 without Texas,"all local taxes per resident, 2022 USD",by kind,kw_hydro,weighted by people,55.50506513227218,17.356860263414006,0.0024783689109725802,2865,8592,558
 without Texas,"all local taxes per resident, 2022 USD",by kind,kw_wind,weighted by people,2.7491985542031587,1.2004390989421894,0.026545268261552735,2865,8592,417
 without Texas,"all local taxes per resident, 2022 USD",by kind,kw_solar,weighted by people,-43.470432862885126,26.76891453632719,0.11108281628507218,2865,8592,900
+all counties,"property tax in levels with people held constant, 2022 USD",all capacity,kw_all,each county counts once,-6.0887398435822275,9.833871688170733,0.5387387161250997,3112,9333,1656
+all counties,"property tax in levels with people held constant, 2022 USD",by kind,kw_fossil,each county counts once,-8.391759206122293,11.534090071662295,0.47041621167818687,3112,9333,789
+all counties,"property tax in levels with people held constant, 2022 USD",by kind,kw_nuclear,each county counts once,-13.480792989368291,117.34061884583558,0.909014741718794,3112,9333,10
+all counties,"property tax in levels with people held constant, 2022 USD",by kind,kw_hydro,each county counts once,-76.86298762981113,186.2731700820032,0.6817107707509249,3112,9333,99
+all counties,"property tax in levels with people held constant, 2022 USD",by kind,kw_wind,each county counts once,-33.45600876050895,47.13682791810019,0.4812845868594293,3112,9333,368
+all counties,"property tax in levels with people held constant, 2022 USD",by kind,kw_solar,each county counts once,15.008895115908004,133.96518834814725,0.9112622465735197,3112,9333,934
+without Texas,"property tax in levels with people held constant, 2022 USD",all capacity,kw_all,each county counts once,1.0208001054783034,11.233063486797167,0.9279784338984475,2865,8592,1514
+without Texas,"property tax in levels with people held constant, 2022 USD",by kind,kw_fossil,each county counts once,-7.879134069068911,11.726290027261458,0.5049239936315966,2865,8592,725
+without Texas,"property tax in levels with people held constant, 2022 USD",by kind,kw_nuclear,each county counts once,-47.28375902823497,132.72070601714915,0.7232363653629107,2865,8592,10
+without Texas,"property tax in levels with people held constant, 2022 USD",by kind,kw_hydro,each county counts once,15.956857477162366,163.2997894335636,0.9225740448030151,2865,8592,94
+without Texas,"property tax in levels with people held constant, 2022 USD",by kind,kw_wind,each county counts once,-56.54412127198178,73.10066522464203,0.44309365541565326,2865,8592,307
+without Texas,"property tax in levels with people held constant, 2022 USD",by kind,kw_solar,each county counts once,108.94178672018667,116.49029970678687,0.35446534126134344,2865,8592,883

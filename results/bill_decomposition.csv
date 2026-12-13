@@ -1,0 +1,33 @@
+band,part,log_points_x100
+0-2 km,difference with state effects only,-16.24951575149151
+0-2 km,density,-6.5069885419868285
+0-2 km,income,-0.2579134695971415
+0-2 km,type and size of home,-15.823230707938674
+0-2 km,renting,1.2515866574185388
+0-2 km,electric heating,2.1353370651956554
+0-2 km,climate,2.529198558060801
+0-2 km,difference with all of them held constant,0.4224946873717314
+2-5 km,difference with state effects only,-7.418904249219481
+2-5 km,density,-5.563537771886439
+2-5 km,income,-0.2091115733400014
+2-5 km,type and size of home,-6.36279964359332
+2-5 km,renting,0.7579714995324573
+2-5 km,electric heating,0.3976531683113668
+2-5 km,climate,2.263731441149509
+2-5 km,difference with all of them held constant,1.297188630671073
+5-10 km,difference with state effects only,-4.064888191056412
+5-10 km,density,-4.74305471093891
+5-10 km,income,-0.00872749682063402
+5-10 km,type and size of home,-3.0210844717590404
+5-10 km,renting,0.4511335933991706
+5-10 km,electric heating,-0.21153351973310633
+5-10 km,climate,1.943749825454067
+5-10 km,difference with all of them held constant,1.524628589362509
+10-25 km,difference with state effects only,-1.0036849013190046
+10-25 km,density,-2.9346832287310622
+10-25 km,income,0.33345563905539893
+10-25 km,type and size of home,-0.22598863447793066
+10-25 km,renting,0.10202462686053346
+10-25 km,electric heating,-0.2921051772049454
+10-25 km,climate,1.2024408577793335
+10-25 km,difference with all of them held constant,0.8111710154220301

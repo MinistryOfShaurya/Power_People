@@ -5,7 +5,7 @@ Which utility serves each tract
 Candidates = utilities listing the tract's county (EIA-861) + utilities whose mapped territory holds the tract centre
 Households shared among the candidates by a linear programme, state by state:
     households placed with each utility close to its reported customers, few placed outside a mapped territory
-Ties: cooperatives -> least dense tracts, city utilities -> densest
+Ties: cooperatives -> least dense tracts, municipal utilities -> densest
 Texas retail providers = one seller across the delivery-only areas
 Other runs: off_map lower and higher, ties reversed (checked in 06b_territory_check.py)
 
@@ -81,14 +81,14 @@ hh = t.set_index('geoid').households; dens = t.set_index('geoid').pop_density_km
 def allocate(c, off_map=0.5, eps=1e-3, flip=False):
     """Households of each tract-utility pair, one state
     cost: off_map per household placed outside a mapped territory, 1 per household of gap to reported customers
-    flip -> ties the other way (cooperatives to dense tracts, city utilities to sparse ones)"""
+    flip -> ties the other way (cooperatives to dense tracts, municipal utilities to sparse ones)"""
     keys, ki = np.unique(c.geoid.to_numpy(), return_inverse=True); us, ui = np.unique(c.utility_id_eia.to_numpy(), return_inverse=True)
     n, K, M = len(c), len(keys), len(us)
     h = hh.reindex(keys).to_numpy(float)
     cu = c.drop_duplicates('utility_id_eia').set_index('utility_id_eia').res_customers.reindex(us).to_numpy(float)
     cu = cu * h.sum() / cu.sum()                                     # customers scaled to the state's households
     r = c.geoid.map(dens).rank(pct=True).to_numpy()
-    pref = np.where(c.kind == 'coop', r, np.where(c.kind == 'public', 1 - r, 0.5))          # ties: cooperatives to sparse tracts, city utilities to dense ones
+    pref = np.where(c.kind == 'coop', r, np.where(c.kind == 'public', 1 - r, 0.5))          # ties: cooperatives to sparse tracts, municipal utilities to dense ones
     if flip: pref = 1 - pref
     cost = off_map * (~c.mapped.to_numpy()) + eps * pref
     A1 = sparse.csr_matrix((np.ones(n), (ki, np.arange(n))), shape=(K, n)); A2 = sparse.csr_matrix((np.ones(n), (ui, np.arange(n))), shape=(M, n))

@@ -12,7 +12,9 @@ One row per check: what, value, range, pass
     7  regression routine vs OLS with dummies, clustered s.e. vs statsmodels
     8  event study vs the same events given to random utilities of the same state (1,000 draws)
     9  tracts of earlier censuses: people, centres, poverty, states
-   10  block groups 2000, 2010, 2020 and blocks 2020: people vs published counts
+   10  block groups 2000, 2010, 2020 and blocks 2020: people vs published counts, band shares of tracts
+   11  concentration among counties, bill decomposition
+   12  event-study estimators on a simulated panel with a known effect
 Ranges are own tolerances, not external benchmarks
 
 Output: results/validation.csv, results/validation_placebo.csv
@@ -125,13 +127,13 @@ E = E[(E.mw >= 100) & E.fips.notna() & E.year.between(2002, 2024) & (E.event == 
 E['host'] = E.plant_id.map(HOST); E = E.dropna(subset=['host']); E['us'] = E.host.astype(int).astype(str) + '_' + E.state
 E = E[E.us.isin(set(V.us))].reset_index(drop=True)
 rng = np.random.default_rng(7); pool = V.drop_duplicates('us').groupby('state').us.apply(list).to_dict(); rows = []
-for label, own in [('openings, all plants', np.ones(len(E), bool)), ('openings, plant run by the host utility', (E.operator == E.host).to_numpy())]:
-    po = did.stacked(V, E[own].groupby('us').year.min(), E[['us', 'year']], 'lp')[1]; est, se = po.coef.iat[0], po.se.iat[0]
+for label, own in [('openings, all plants', np.ones(len(E), bool)), ('openings, plant operated by the host utility', (E.operator == E.host).to_numpy())]:
+    po = did.stacked(V, E[own].groupby('us').year.min(), E[['us', 'year']], 'lp')[1]; est, se = po.loc['post', 'coef'], po.loc['post', 'se']
     draws = []
     for _ in range(1000):                             # same events, each given to a random utility of the same state
         f = E[['state', 'year']].copy()
         f['us'] = [pool[s][rng.integers(len(pool[s]))] for s in f.state]
-        draws.append(did.stacked(V, f[own].groupby('us').year.min(), f[['us', 'year']], 'lp')[1].coef.iat[0])
+        draws.append(did.stacked(V, f[own].groupby('us').year.min(), f[['us', 'year']], 'lp')[1].loc['post', 'coef'])
     draws = np.array(draws); p = (np.abs(draws) >= abs(est)).mean()
     rows.append({'events': label, 'estimate_pct': 100 * est, 'se_pct': 100 * se, 'random_mean_pct': 100 * draws.mean(), 'random_sd_pct': 100 * draws.std(ddof=1),
                  'share_of_random_draws_as_large': p, 'draws': len(draws)})
@@ -152,6 +154,35 @@ for y, (lo, hi), (plo, phi) in [(1990, (246, 251), (0.125, 0.137)), (2000, (278,
 for y, (lo, hi) in [(2000, (281.0, 281.8)), (2010, (308.4, 309.1)), (2020, (331.0, 331.9))]:     # published: 281.4, 308.7 and 331.4 million
     check('blocks', f'{y}: people in block groups with a centre, million', blockgroups(y)['pop'].sum() / 1e6, lo, hi)
 check('blocks', '2020: people in census blocks, million', blocks2020()['pop'].sum() / 1e6, 331.0, 331.9)
+
+BB = pd.read_parquet(os.path.join(PROC, 'tract_block_bands.parquet'))
+sh = BB[[f'd25_{k}' for k in BAND_LABEL]].dropna()
+check('blocks', 'tracts matched to census blocks, share', len(sh) / len(BB), 0.995, 1.0)
+check('blocks', 'largest gap of the band shares of a tract from one', (sh.sum(axis=1) - 1).abs().max(), 0, 1e-9)
+check('blocks', 'people in the blocks of the matched tracts, million', BB.block_people.sum() / 1e6, 329.0, 331.9)
+
+# ---- 11. concentration among counties, bill decomposition ----
+HC = pd.read_csv(os.path.join(OUT, 'host_concentration.csv')); HL = pd.read_csv(os.path.join(OUT, 'host_lorenz.csv'))
+k = HC[(HC.measure == 'capacity') & (HC.kind == 'all')]
+check('counties', 'capacity operating at the end of 2024, GW', k[k.year == 2024].total.iat[0], 1250, 1400)
+check('counties', 'curves end at all residents and all capacity', HL[HL.people_share == 1].share_held.min(), 0.999999, 1.000001)
+check('counties', 'share of residents holding 25% < 50% < 75% of capacity, every year', float(((k.people_share_holding_25pct < k.people_share_holding_50pct) &
+                                                                                          (k.people_share_holding_50pct < k.people_share_holding_75pct)).mean()), 1, 1)
+BD = pd.read_csv(os.path.join(OUT, 'bill_decomposition.csv')); g = BD[BD.band == '0-2 km'].set_index('part').log_points_x100
+check('bills', 'bill decomposition, 0-2 km: parts add to the change in the difference', abs(g.iloc[0] - g.iloc[1:-1].sum() - g.iloc[-1]), 0, 1e-6)
+
+# ---- 12. event-study estimators on a simulated panel with a known effect ----
+# 600 units in 12 states, 150 treated in 2005-2018, effect grows with the year of the event (0.020 to 0.046), unit and state-year shocks
+rng = np.random.default_rng(11); n_u = 600; yrs = np.arange(2001, 2025)
+g = pd.Series(np.where(np.arange(n_u) < 150, rng.integers(2005, 2019, n_u), 0), index=np.arange(n_u).astype(str))
+sim = pd.DataFrame({'us': np.repeat(g.index, len(yrs)), 'year': np.tile(yrs, n_u)}); sim['state'] = (sim.us.astype(int) % 12).astype(str)
+gy = sim.us.map(g).to_numpy(); tau = np.where((gy > 0) & (sim.year >= gy), 0.02 + 0.002 * (gy - 2005), 0.0)
+shock = pd.Series(rng.normal(0, 0.01, 12 * len(yrs)), index=pd.MultiIndex.from_product([[str(i) for i in range(12)], yrs]))
+sim['y'] = np.repeat(rng.normal(0, 0.2, n_u), len(yrs)) + shock.reindex(pd.MultiIndex.from_frame(sim[['state', 'year']])).to_numpy() + rng.normal(0, 0.02, len(sim)) + tau
+first = g[g > 0]; truth = float((0.02 + 0.002 * (first - 2005)).mean()); ev = pd.DataFrame({'us': first.index, 'year': first.to_numpy()})
+est = did.stacked(sim, first, ev, 'y')[1].loc['post', 'coef']; cst = did.cs(sim[['us', 'year', 'y']], first, 'y', n_boot=20)[0].coef.iloc[-1]
+check('simulation', 'stacked design: estimate minus the true mean effect (true 0.033)', est - truth, -0.004, 0.004)
+check('simulation', 'group-time estimator: estimate minus the true mean effect', cst - truth, -0.006, 0.006)
 
 V = pd.DataFrame(R); V.to_csv(os.path.join(OUT, 'validation.csv'), index=False)
 print(f'{int(V.passed.sum())} of {len(V)} checks passed')

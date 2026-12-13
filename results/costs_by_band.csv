@@ -1,4 +1,4 @@
-plants,band,"fine particles, ug/m3","nitrogen dioxide, ppb","diesel particles, ug/m3","ozone, ppb","NOx and SO2 emitted within 10 km, tons a year","minutes without power a year, major events left out","minutes without power a year, all events"
+plants,band,"fine particles, ug/m3","nitrogen dioxide, ppb","diesel particles, ug/m3","ozone, ppb","NOx and SO2 emitted within 10 km, tons a year","SAIDI, minutes a year, major events left out","SAIDI, minutes a year, all events"
 25 MW or more,0-2 km,8.631763042994146,10.67527516320988,0.3161896874692506,63.884455372192384,828.9215817191316,106.55006611580181,237.64209915199217
 25 MW or more,2-5 km,9.020047864250905,9.692674644738847,0.2815006924981474,65.27517035818815,790.0261147934267,108.94137687000575,239.77816333794377
 25 MW or more,5-10 km,8.971162848264875,8.791144497333816,0.2389732772221811,64.9504571808355,579.4145506508626,113.6668364384188,274.5865222733368

@@ -2,6 +2,8 @@
 
 All inputs are public and kept as downloaded. `python 00_download.py` gets them again (skips files already here), `download_log.csv` lists every file with address, size and SHA-256. Folders marked "copied" come from the companion repository and are not in the download script.
 
+No script reads `wholesale/eia/`, `wholesale/spp/`, `wholesale/caiso/`, `wholesale/ercot/`, `lbnl/`, `zone_loads/` and `socio/`. They were collected early in the work and the analysis does not use them.
+
 ## Utilities, prices and plants
 
 | Source | Publisher | Content | Folder | Address | Licence |

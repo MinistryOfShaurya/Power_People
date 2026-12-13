@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full run, in order:   bash run_all.sh   (about 20 minutes once the raw files are in data_raw/)
+# Full run, in order:   bash run_all.sh   (about 30 minutes once the raw files are in data_raw/)
 # 00_download.py gets the raw files (about 20 GB), skips what is already there
 # Stops at the first script that fails
 set -euo pipefail
@@ -24,7 +24,8 @@ run 04_tracts_lead        # LEAD tract table
 run 03c_tracts_hist       # tracts of 1990, 2000 and ACS 2006-2010
 run 05_territories        # which utility serves each tract
 run 06_tracts             # tract table: distances, prices, bills
-run 06b_territory_check   # placement vs utility ZIP lists
+run 06b_territory_check   # allocation of tracts to utilities vs utility ZIP lists
+run 06c_block_bands       # share of each tract's residents in each distance band, from census blocks
 
 step "2. Results"
 run 07_gradients          # prices, bills and burden by distance band
@@ -33,8 +34,9 @@ run 09_event_study        # plant openings and retirements
 run 10_wholesale          # node vs load zone prices
 run 11_returns_costs      # property tax of host counties, air, emissions, outages
 run 12_credit             # a bill credit by distance
-run 12b_placement         # where plants opened and closed, and who lived near them
+run 12b_siting            # where plants opened and closed, and who lived near them
 run 12c_blocks            # people near plants from blocks and block groups
+run 12d_host_counties     # concentration of capacity among counties, where new capacity went
 
 step "3. Checks and figures"
 run 13_validation
