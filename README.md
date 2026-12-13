@@ -167,6 +167,10 @@ All inputs are public. [`data_raw/README.md`](data_raw/README.md) lists each sou
 - Wholesale prices: NYISO, ISO-NE and MISO day-ahead prices at generator nodes and load zones, 2022 and 2023
 - Households and places: ACS 2019-2023 tracts, 1990 STF3A, 2000 SF3 and ACS 2006-2010 tracts, DOE LEAD 2022, tract and block-group centres of population, 2020 blocks, ZCTA-tract relationship file, Censuses of Governments 2012, 2017, 2022 + county population estimates, EJScreen 2024, NOAA county degree days
 
+HIFLD Open has closed and EPA has removed EJScreen. `00_download.py` reads the last HIFLD territories from a public ArcGIS copy and EJScreen 2024 from Internet Archive copies of the EPA files.
+
+`data_processed/generators.csv` (EIA-860 units) is built by `01_build_plants.py` of the companion repository [Locational-dynamics-of-US-electricity-generation](https://github.com/MinistryOfShaurya/Locational-dynamics-of-US-electricity-generation).
+
 `00_download.py` also gets files that no script reads (SPP, CAISO and ERCOT prices, the EIA wholesale market files, LBNL solar values). They are marked in `data_raw/README.md`.
 
 ## License

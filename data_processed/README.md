@@ -4,7 +4,7 @@ Tables built by the scripts. Large ones are not in the repository, `bash run_all
 
 | File | Content | Built by |
 |---|---|---|
-| `generators.csv` | One row per generating unit of the US fleet: plant, coordinates, fuel, nameplate capacity, opening and retirement year | fleet build of the companion repository (plant locations) |
+| `generators.csv` | One row per generating unit of the US fleet: plant, coordinates, fuel, nameplate capacity, opening and retirement year | `01_build_plants.py` of the companion repository [Locational-dynamics-of-US-electricity-generation](https://github.com/MinistryOfShaurya/Locational-dynamics-of-US-electricity-generation), from EIA-860 |
 | `utility_year.csv` | Utility x state x year, 2001-2024: residential price, bill, use, customers, ownership type, own generation, SAIDI, and the price paid by customers with bundled service | `01_utilities.py` |
 | `state_choice.csv` | State x year: share of residential sales by retail suppliers and whether the state has retail choice | `01_utilities.py` |
 | `utility_county.parquet` | Utility x state x county x year, with the customers allocated to each county | `01_utilities.py` |
