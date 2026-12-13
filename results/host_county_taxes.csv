@@ -1,0 +1,73 @@
+sample,outcome,capacity,term,controls,weights,usd_per_kw,se,p,counties
+all counties,"property tax per resident, USD",all capacity,kw_all,state,each county counts once,5.973191759573421,1.2794711793257845,2.4683085453629925e-05,3112
+all counties,"property tax per resident, USD",all capacity,kw_all,state,weighted by people,-1.124748624335086,2.515198958514571,0.6567559725914993,3112
+all counties,"property tax per resident, USD",all capacity,kw_all,"state, income, density and home value",each county counts once,4.943452014357558,1.0062157524453266,1.0838234304423537e-05,3107
+all counties,"property tax per resident, USD",all capacity,kw_all,"state, income, density and home value",weighted by people,14.251295731700687,5.243882279390005,0.009117764104434168,3107
+all counties,"property tax per resident, USD",by kind,kw_fossil,state,each county counts once,2.2607492636810873,1.6585200256141555,0.17920740072275934,3112
+all counties,"property tax per resident, USD",by kind,kw_nuclear,state,each county counts once,9.193352586507642,3.030178092472069,0.003888973490331492,3112
+all counties,"property tax per resident, USD",by kind,kw_hydro,state,each county counts once,-0.33367198923760033,3.6899206203257204,0.9283234404773845,3112
+all counties,"property tax per resident, USD",by kind,kw_wind,state,each county counts once,7.5040610168372766,0.734926909882054,1.2744644267040717e-13,3112
+all counties,"property tax per resident, USD",by kind,kw_solar,state,each county counts once,29.595413474956718,6.09551732804951,1.3173608720046061e-05,3112
+all counties,"property tax per resident, USD",by kind,kw_fossil,state,weighted by people,-2.6102036666393564,1.9698554956861491,0.19142007454136575,3112
+all counties,"property tax per resident, USD",by kind,kw_nuclear,state,weighted by people,6.6063784156330545,4.52324695532051,0.1506570989207356,3112
+all counties,"property tax per resident, USD",by kind,kw_hydro,state,weighted by people,-15.948876483575445,9.793056366387146,0.10994649075224848,3112
+all counties,"property tax per resident, USD",by kind,kw_wind,state,weighted by people,6.052940973457445,1.7934227201564221,0.0014688420485846115,3112
+all counties,"property tax per resident, USD",by kind,kw_solar,state,weighted by people,-20.45807057440668,38.333820985773364,0.5960244520385601,3112
+all counties,"property tax per resident, USD",by kind,kw_fossil,"state, income, density and home value",each county counts once,1.1384186117194852,1.0733021323700886,0.29414821280415004,3107
+all counties,"property tax per resident, USD",by kind,kw_nuclear,"state, income, density and home value",each county counts once,8.758473169500089,3.0206384760718312,0.005621062381670646,3107
+all counties,"property tax per resident, USD",by kind,kw_hydro,"state, income, density and home value",each county counts once,-0.5033527540479052,3.2107685707288245,0.8760835287634953,3107
+all counties,"property tax per resident, USD",by kind,kw_wind,"state, income, density and home value",each county counts once,6.4217210094587855,1.0821283696955453,3.1579906156811293e-07,3107
+all counties,"property tax per resident, USD",by kind,kw_solar,"state, income, density and home value",each county counts once,29.96153530316836,3.716854050484702,1.7813651301512576e-10,3107
+all counties,"property tax per resident, USD",by kind,kw_fossil,"state, income, density and home value",weighted by people,8.802323079485014,4.182159652414241,0.04057532969416818,3107
+all counties,"property tax per resident, USD",by kind,kw_nuclear,"state, income, density and home value",weighted by people,15.675356435817859,5.017678810898889,0.00302294676114055,3107
+all counties,"property tax per resident, USD",by kind,kw_hydro,"state, income, density and home value",weighted by people,7.554404425511574,4.742543295679582,0.11774703021233522,3107
+all counties,"property tax per resident, USD",by kind,kw_wind,"state, income, density and home value",weighted by people,23.55911677851146,7.48298284266896,0.002822240029399843,3107
+all counties,"property tax per resident, USD",by kind,kw_solar,"state, income, density and home value",weighted by people,63.78436673528314,29.931247179470546,0.03823594528434236,3107
+all counties,"all local taxes per resident, USD",all capacity,kw_all,state,each county counts once,5.643283232012177,1.3591407257937842,0.00013425685208060705,3112
+all counties,"all local taxes per resident, USD",all capacity,kw_all,state,weighted by people,-7.559877810101266,4.986119879480174,0.13603126099710083,3112
+all counties,"all local taxes per resident, USD",all capacity,kw_all,"state, income, density and home value",each county counts once,5.597084521169155,1.1798274383474106,1.9166694528455217e-05,3107
+all counties,"all local taxes per resident, USD",all capacity,kw_all,"state, income, density and home value",weighted by people,25.297176550001,13.022191418974707,0.05794082467301117,3107
+all counties,"all local taxes per resident, USD",by kind,kw_fossil,state,each county counts once,2.1431708459166203,1.9067393366823548,0.2666038737501634,3112
+all counties,"all local taxes per resident, USD",by kind,kw_nuclear,state,each county counts once,8.468443907225685,3.1851642002775886,0.010626232667212111,3112
+all counties,"all local taxes per resident, USD",by kind,kw_hydro,state,each county counts once,-0.821985316346332,4.515615808900841,0.8563244163344084,3112
+all counties,"all local taxes per resident, USD",by kind,kw_wind,state,each county counts once,7.172544687097786,0.9861954862978947,2.8090657178028744e-09,3112
+all counties,"all local taxes per resident, USD",by kind,kw_solar,state,each county counts once,28.510780061858224,7.380136471043973,0.00033507370869220314,3112
+all counties,"all local taxes per resident, USD",by kind,kw_fossil,state,weighted by people,-7.892798704802696,3.835243051236113,0.04504560148104528,3112
+all counties,"all local taxes per resident, USD",by kind,kw_nuclear,state,weighted by people,-0.9320344414986053,7.754043000797985,0.9048265947716467,3112
+all counties,"all local taxes per resident, USD",by kind,kw_hydro,state,weighted by people,-32.78308384158145,18.168275568688642,0.07744261427283804,3112
+all counties,"all local taxes per resident, USD",by kind,kw_wind,state,weighted by people,2.974611758351853,2.3085149397521607,0.20373470950160016,3112
+all counties,"all local taxes per resident, USD",by kind,kw_solar,state,weighted by people,-42.932075426133345,54.37949999941429,0.43370832551262595,3112
+all counties,"all local taxes per resident, USD",by kind,kw_fossil,"state, income, density and home value",each county counts once,1.3759819577814885,1.2828491115420255,0.2888144501562976,3107
+all counties,"all local taxes per resident, USD",by kind,kw_nuclear,"state, income, density and home value",each county counts once,7.9040698132836855,3.368066698738432,0.023111504349599802,3107
+all counties,"all local taxes per resident, USD",by kind,kw_hydro,"state, income, density and home value",each county counts once,-0.1880627446326002,4.234233980859772,0.9647580077773886,3107
+all counties,"all local taxes per resident, USD",by kind,kw_wind,"state, income, density and home value",each county counts once,7.64138822575306,1.487936837566327,5.072771911606687e-06,3107
+all counties,"all local taxes per resident, USD",by kind,kw_solar,"state, income, density and home value",each county counts once,32.41246646126904,3.609501933370161,7.594915119074759e-12,3107
+all counties,"all local taxes per resident, USD",by kind,kw_fossil,"state, income, density and home value",weighted by people,17.243987225531452,10.315924306106067,0.10111317538393914,3107
+all counties,"all local taxes per resident, USD",by kind,kw_nuclear,"state, income, density and home value",weighted by people,20.354071733153575,10.464355743712916,0.05763511506419153,3107
+all counties,"all local taxes per resident, USD",by kind,kw_hydro,"state, income, density and home value",weighted by people,12.142155870861501,11.552470191211583,0.29850119355727445,3107
+all counties,"all local taxes per resident, USD",by kind,kw_wind,"state, income, density and home value",weighted by people,41.18714690798861,18.642266481604732,0.03195581091485712,3107
+all counties,"all local taxes per resident, USD",by kind,kw_solar,"state, income, density and home value",weighted by people,124.18271262558912,79.58285496523948,0.12523024413367578,3107
+without Texas,"property tax per resident, USD",all capacity,kw_all,"state, income, density and home value",each county counts once,3.9512386035901494,0.9444470296168997,0.0001243716049815905,2864
+without Texas,"property tax per resident, USD",all capacity,kw_all,"state, income, density and home value",weighted by people,13.362027170254326,5.228996072284669,0.01390323699998733,2864
+without Texas,"property tax per resident, USD",by kind,kw_fossil,"state, income, density and home value",each county counts once,1.9276684026374573,0.9996281380627341,0.05986003372969599,2864
+without Texas,"property tax per resident, USD",by kind,kw_nuclear,"state, income, density and home value",each county counts once,9.8760301400018,4.687872887931412,0.040507578380743314,2864
+without Texas,"property tax per resident, USD",by kind,kw_hydro,"state, income, density and home value",each county counts once,-0.03173230821533046,3.2930219664570815,0.9923523090272232,2864
+without Texas,"property tax per resident, USD",by kind,kw_wind,"state, income, density and home value",each county counts once,6.426939658958962,1.4547644403880717,5.8327971530363034e-05,2864
+without Texas,"property tax per resident, USD",by kind,kw_solar,"state, income, density and home value",each county counts once,5.9149004926652164,7.708432280420065,0.44672390939332246,2864
+without Texas,"property tax per resident, USD",by kind,kw_fossil,"state, income, density and home value",weighted by people,8.331236556946461,3.6653294762662045,0.02764105597626929,2864
+without Texas,"property tax per resident, USD",by kind,kw_nuclear,"state, income, density and home value",weighted by people,16.883345529531354,6.47635169724986,0.012203537928397347,2864
+without Texas,"property tax per resident, USD",by kind,kw_hydro,"state, income, density and home value",weighted by people,8.753308067411604,5.532617155578657,0.12032723921043051,2864
+without Texas,"property tax per resident, USD",by kind,kw_wind,"state, income, density and home value",weighted by people,26.745336851804257,8.716387873296467,0.003566633809068904,2864
+without Texas,"property tax per resident, USD",by kind,kw_solar,"state, income, density and home value",weighted by people,95.08648973102623,68.41225454454766,0.1711063873687144,2864
+without Texas,"all local taxes per resident, USD",all capacity,kw_all,"state, income, density and home value",each county counts once,4.572482745777895,1.1607873969411189,0.000269695437613941,2864
+without Texas,"all local taxes per resident, USD",all capacity,kw_all,"state, income, density and home value",weighted by people,24.153541219807643,12.973383872231281,0.06889401179713664,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_fossil,"state, income, density and home value",each county counts once,2.269498488603735,1.193129513532291,0.06329102123749004,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_nuclear,"state, income, density and home value",each county counts once,9.543919233824758,5.0858228994085755,0.06679295337772144,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_hydro,"state, income, density and home value",each county counts once,0.3490952632559666,4.338488620630027,0.93620931488786,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_wind,"state, income, density and home value",each county counts once,7.676722482408488,1.9674821112181098,0.0003030176672793106,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_solar,"state, income, density and home value",each county counts once,10.476848250536017,9.582882558525492,0.2798394922822564,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_fossil,"state, income, density and home value",weighted by people,15.571613050941423,8.89856122636438,0.08666186188748722,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_nuclear,"state, income, density and home value",weighted by people,23.310794220286937,13.581131554225248,0.0926719454916842,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_hydro,"state, income, density and home value",weighted by people,15.899433029487088,13.66570664808434,0.2505177537305374,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_wind,"state, income, density and home value",weighted by people,47.30930666503369,21.92369851982015,0.03607692567559957,2864
+without Texas,"all local taxes per resident, USD",by kind,kw_solar,"state, income, density and home value",weighted by people,234.0434438660131,169.01433158586016,0.17266614409706935,2864

@@ -1,0 +1,628 @@
+event,label,outcome,design,rel,coef,se
+opening,all plants,log residential price,stacked,-4,-0.005371228112604818,0.00693781981886579
+opening,all plants,log residential price,stacked,-3,-0.0037504335698051857,0.006150987271048438
+opening,all plants,log residential price,stacked,-2,-0.004305850919254606,0.0037849438327376256
+opening,all plants,log residential price,stacked,-1,0.0,0.0
+opening,all plants,log residential price,stacked,0,-0.0001053441567146372,0.004692333431397765
+opening,all plants,log residential price,stacked,1,0.002232550869741251,0.0054054304490285645
+opening,all plants,log residential price,stacked,2,-0.0012142345259488468,0.006586906970358917
+opening,all plants,log residential price,stacked,3,-0.00389386225336152,0.007440065430311195
+opening,all plants,log residential price,stacked,4,-0.005804554010358503,0.008540591684956453
+opening,all plants,log residential price,stacked,5,-0.0048305543896892175,0.008787000339043394
+opening,all plants,log residential price,stacked,6,0.002850013761743781,0.010102223266203138
+opening,all plants,log residential price,group-time,-4,0.0010310201473772236,0.007632377984140582
+opening,all plants,log residential price,group-time,-3,0.0002572750959195324,0.006744215047828401
+opening,all plants,log residential price,group-time,-2,-0.001774473861010675,0.004791226100962423
+opening,all plants,log residential price,group-time,-1,0.0,0.0
+opening,all plants,log residential price,group-time,0,-0.0018505096104214286,0.005883231575110475
+opening,all plants,log residential price,group-time,1,-0.003159275907181906,0.006747896902410975
+opening,all plants,log residential price,group-time,2,-0.00693298296800995,0.00795677386591028
+opening,all plants,log residential price,group-time,3,-0.009982406745445031,0.009635197665164177
+opening,all plants,log residential price,group-time,4,-0.014180549860130983,0.011288230586905455
+opening,all plants,log residential price,group-time,5,-0.009429225406614089,0.011399110756663547
+opening,all plants,log residential price,group-time,6,-0.003108518068445459,0.012726997528332219
+opening,plant run by the host utility,log residential price,stacked,-4,-0.0018795736646451157,0.014889899195126613
+opening,plant run by the host utility,log residential price,stacked,-3,0.003749023242892417,0.013232044145838846
+opening,plant run by the host utility,log residential price,stacked,-2,0.010309953289610069,0.010636978900257383
+opening,plant run by the host utility,log residential price,stacked,-1,0.0,0.0
+opening,plant run by the host utility,log residential price,stacked,0,0.029605304711867814,0.00941139793168574
+opening,plant run by the host utility,log residential price,stacked,1,0.03207743449513578,0.011843051581413563
+opening,plant run by the host utility,log residential price,stacked,2,0.012936657950644262,0.014838928916563309
+opening,plant run by the host utility,log residential price,stacked,3,0.017025864013978514,0.01806186396939154
+opening,plant run by the host utility,log residential price,stacked,4,0.017934480094514062,0.021053171335554444
+opening,plant run by the host utility,log residential price,stacked,5,0.028517741444127335,0.021916157114045348
+opening,plant run by the host utility,log residential price,stacked,6,0.022702426724088245,0.024847979498639976
+opening,plant run by the host utility,log residential price,group-time,-4,-0.009739118165430783,0.02294546006973041
+opening,plant run by the host utility,log residential price,group-time,-3,-0.005803451154352433,0.01931239151582056
+opening,plant run by the host utility,log residential price,group-time,-2,-0.004977284171523223,0.01620806931168148
+opening,plant run by the host utility,log residential price,group-time,-1,0.0,0.0
+opening,plant run by the host utility,log residential price,group-time,0,0.013054356740251663,0.017686607549333096
+opening,plant run by the host utility,log residential price,group-time,1,0.028019196449738056,0.016526191619966425
+opening,plant run by the host utility,log residential price,group-time,2,0.019786540360337636,0.019148581220390017
+opening,plant run by the host utility,log residential price,group-time,3,0.022737393879127644,0.027509177066093272
+opening,plant run by the host utility,log residential price,group-time,4,0.032027355347191394,0.031402015102214804
+opening,plant run by the host utility,log residential price,group-time,5,0.04627972804038169,0.030336214397607787
+opening,plant run by the host utility,log residential price,group-time,6,0.0357622453789195,0.03430265145769199
+opening,plant run by another company,log residential price,stacked,-4,0.00023628939164294397,0.007215985322314118
+opening,plant run by another company,log residential price,stacked,-3,-0.000637460451830951,0.006390662288011767
+opening,plant run by another company,log residential price,stacked,-2,-0.003396122599116348,0.003573448652980412
+opening,plant run by another company,log residential price,stacked,-1,0.0,0.0
+opening,plant run by another company,log residential price,stacked,0,-0.003187301702752368,0.00484366428341499
+opening,plant run by another company,log residential price,stacked,1,-0.0022695566597454625,0.005654608372228072
+opening,plant run by another company,log residential price,stacked,2,-0.004375745609315148,0.006808928689460524
+opening,plant run by another company,log residential price,stacked,3,-0.007205092670554982,0.00753007176191937
+opening,plant run by another company,log residential price,stacked,4,-0.009980649943668617,0.008526579659042691
+opening,plant run by another company,log residential price,stacked,5,-0.009495893254433004,0.00891864348108028
+opening,plant run by another company,log residential price,stacked,6,-0.0013071835956650468,0.009989493244024684
+opening,plant run by another company,log residential price,group-time,-4,0.005045275411013308,0.008086845950118972
+opening,plant run by another company,log residential price,group-time,-3,0.0030864108644767475,0.007128951752887875
+opening,plant run by another company,log residential price,group-time,-2,-0.0006025418131660641,0.004244409898916557
+opening,plant run by another company,log residential price,group-time,-1,0.0,0.0
+opening,plant run by another company,log residential price,group-time,0,-0.0022965733050935556,0.005659027709251137
+opening,plant run by another company,log residential price,group-time,1,-0.006598296442398533,0.0069342664570701245
+opening,plant run by another company,log residential price,group-time,2,-0.01034772929123517,0.008111354716143649
+opening,plant run by another company,log residential price,group-time,3,-0.014986780611757552,0.009286511632848429
+opening,plant run by another company,log residential price,group-time,4,-0.02095417082983325,0.011062896449308123
+opening,plant run by another company,log residential price,group-time,5,-0.018125726025146727,0.01153245444983525
+opening,plant run by another company,log residential price,group-time,6,-0.00954096342638253,0.012882403358077023
+opening,fossil,log residential price,stacked,-4,-0.007734872031933486,0.010391815881568067
+opening,fossil,log residential price,stacked,-3,-0.0021295168959223672,0.009147084186309502
+opening,fossil,log residential price,stacked,-2,-0.003961145014189912,0.005402590223504637
+opening,fossil,log residential price,stacked,-1,0.0,0.0
+opening,fossil,log residential price,stacked,0,0.004966882170964807,0.006341763972463359
+opening,fossil,log residential price,stacked,1,0.008277006370922374,0.007239661808732258
+opening,fossil,log residential price,stacked,2,0.004871042537293049,0.008624909848252867
+opening,fossil,log residential price,stacked,3,0.005142408200709169,0.009705258243577207
+opening,fossil,log residential price,stacked,4,0.011563142159243802,0.01112743118567237
+opening,fossil,log residential price,stacked,5,0.013737304308125937,0.011598911983724113
+opening,fossil,log residential price,stacked,6,0.013540833136469003,0.01263504557036167
+opening,fossil,log residential price,group-time,-4,-0.004989719151944437,0.011530676339549436
+opening,fossil,log residential price,group-time,-3,-0.0002955753201814393,0.0098059232311654
+opening,fossil,log residential price,group-time,-2,-0.0035952256375232474,0.007127027749529507
+opening,fossil,log residential price,group-time,-1,0.0,0.0
+opening,fossil,log residential price,group-time,0,-0.003932337333123674,0.008165932246317897
+opening,fossil,log residential price,group-time,1,-0.002957722732230094,0.008819131255447173
+opening,fossil,log residential price,group-time,2,-0.00457651982794812,0.0101758093368628
+opening,fossil,log residential price,group-time,3,-0.0055978476942893695,0.012260145522541246
+opening,fossil,log residential price,group-time,4,0.0002292967000483219,0.013644098800375459
+opening,fossil,log residential price,group-time,5,0.007414143328176184,0.014103724535442884
+opening,fossil,log residential price,group-time,6,0.004129917135532768,0.014933882060778848
+opening,300 MW or more,log residential price,stacked,-4,-0.017519713697873612,0.01033784598304359
+opening,300 MW or more,log residential price,stacked,-3,0.0031972010044375894,0.009521456424917576
+opening,300 MW or more,log residential price,stacked,-2,0.002589797527603842,0.005714132713976448
+opening,300 MW or more,log residential price,stacked,-1,0.0,0.0
+opening,300 MW or more,log residential price,stacked,0,0.0055428055526582365,0.006954786098209813
+opening,300 MW or more,log residential price,stacked,1,0.010513793560067672,0.00827721032019733
+opening,300 MW or more,log residential price,stacked,2,0.003916994183601339,0.010035295885694951
+opening,300 MW or more,log residential price,stacked,3,-0.005642606621469402,0.010881684789966407
+opening,300 MW or more,log residential price,stacked,4,0.00346440889359197,0.011892441459569338
+opening,300 MW or more,log residential price,stacked,5,0.009630478994629136,0.012259483317763319
+opening,300 MW or more,log residential price,stacked,6,0.01450538280259828,0.013374116886766792
+opening,300 MW or more,log residential price,group-time,-4,-0.014723608646090038,0.012336266577816732
+opening,300 MW or more,log residential price,group-time,-3,0.0026877870553366897,0.010295929895260111
+opening,300 MW or more,log residential price,group-time,-2,0.004168902002181438,0.007679793496419804
+opening,300 MW or more,log residential price,group-time,-1,0.0,0.0
+opening,300 MW or more,log residential price,group-time,0,-0.0015820165996605206,0.008028570879447054
+opening,300 MW or more,log residential price,group-time,1,0.0007521860777486775,0.010257325853854844
+opening,300 MW or more,log residential price,group-time,2,-0.0019888515716009456,0.013230574602024803
+opening,300 MW or more,log residential price,group-time,3,-0.014447478578337707,0.014436236091792592
+opening,300 MW or more,log residential price,group-time,4,-0.007497764392412581,0.01585070162160567
+opening,300 MW or more,log residential price,group-time,5,-0.0028348925694513622,0.016099125335810545
+opening,300 MW or more,log residential price,group-time,6,0.004488453051798555,0.017609734252874848
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,-4,-0.004487119777217873,0.006652869044529492
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,-3,-0.006936265329812428,0.0053987960851184175
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,-2,-0.005021010446412444,0.003900932727233028
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,-1,0.0,0.0
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,0,0.0005444252967873441,0.0039279936678963765
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,1,-0.0053478271113038735,0.004811805901221788
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,2,0.000366719148827601,0.006024829902623456
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,3,-0.002819585511174647,0.006837523678290761
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,4,-0.00035627281808557273,0.008224053834575239
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,5,0.00431234236007254,0.00911484895114184
+opening,hosts are the utilities with a tenth of the county or more,log residential price,stacked,6,0.009353986787087081,0.009635221795460861
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,-4,0.002070116497515175,0.013838526971654436
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,-3,-0.001582819597276651,0.011540632521227707
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,-2,-4.8713586241970475e-05,0.008301600215353004
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,-1,0.0,0.0
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,0,0.00796434071955884,0.006161745887107256
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,1,0.023830250346470863,0.009209967207679413
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,2,0.03062575301216811,0.010341623897801484
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,3,0.03294261840800147,0.01201860060531658
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,4,0.0379371432693558,0.013733513846594757
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,5,0.04235942791612269,0.014716411754843853
+opening,hosts are the utilities with half of the county or more,log residential price,stacked,6,0.04180872399138912,0.016947475694867785
+opening,host owns the lines the plant connects to,log residential price,stacked,-4,-0.00756507475379016,0.013135141197370432
+opening,host owns the lines the plant connects to,log residential price,stacked,-3,-0.015523246492772088,0.010910330347871292
+opening,host owns the lines the plant connects to,log residential price,stacked,-2,-0.008146867624766248,0.007485781566177932
+opening,host owns the lines the plant connects to,log residential price,stacked,-1,0.0,0.0
+opening,host owns the lines the plant connects to,log residential price,stacked,0,0.010658252641827227,0.00785725358656946
+opening,host owns the lines the plant connects to,log residential price,stacked,1,0.023979847311208224,0.010069808404991894
+opening,host owns the lines the plant connects to,log residential price,stacked,2,0.029455981260890197,0.013730393109330871
+opening,host owns the lines the plant connects to,log residential price,stacked,3,0.03049877208349519,0.01584425118099724
+opening,host owns the lines the plant connects to,log residential price,stacked,4,0.023859881199795638,0.017799503342377582
+opening,host owns the lines the plant connects to,log residential price,stacked,5,0.030299736303168692,0.017752031552741843
+opening,host owns the lines the plant connects to,log residential price,stacked,6,0.03838239640237684,0.018986780504177604
+opening,investor-owned hosts,log residential price,stacked,-4,0.0022657960775240536,0.014277344945084211
+opening,investor-owned hosts,log residential price,stacked,-3,0.008049376278127022,0.014606694307263022
+opening,investor-owned hosts,log residential price,stacked,-2,-0.004365604146461997,0.009550203382007337
+opening,investor-owned hosts,log residential price,stacked,-1,0.0,0.0
+opening,investor-owned hosts,log residential price,stacked,0,0.00016183423030925737,0.009603404801629935
+opening,investor-owned hosts,log residential price,stacked,1,0.01307269039051033,0.01116542508807059
+opening,investor-owned hosts,log residential price,stacked,2,-0.0019434734856685378,0.01719463788583577
+opening,investor-owned hosts,log residential price,stacked,3,-0.015548810122879873,0.019836771355446835
+opening,investor-owned hosts,log residential price,stacked,4,-0.017389958066945307,0.020837078200285707
+opening,investor-owned hosts,log residential price,stacked,5,-0.031766728550102735,0.019651442011753232
+opening,investor-owned hosts,log residential price,stacked,6,-0.04683369107232592,0.02022101909329541
+opening,cooperative hosts,log residential price,stacked,-4,-0.0016523252556739205,0.006615280821728421
+opening,cooperative hosts,log residential price,stacked,-3,-0.0030182712893085002,0.006430158044436143
+opening,cooperative hosts,log residential price,stacked,-2,-0.0042074258141823785,0.004370848644900289
+opening,cooperative hosts,log residential price,stacked,-1,0.0,0.0
+opening,cooperative hosts,log residential price,stacked,0,-0.000142802083616533,0.0062153537578658975
+opening,cooperative hosts,log residential price,stacked,1,-0.0047164265200055865,0.006858530352669672
+opening,cooperative hosts,log residential price,stacked,2,-0.008117516850926654,0.008012079187112725
+opening,cooperative hosts,log residential price,stacked,3,-0.013497879729070628,0.009083623235377881
+opening,cooperative hosts,log residential price,stacked,4,-0.022321606835925253,0.010369054695694262
+opening,cooperative hosts,log residential price,stacked,5,-0.019216192812553008,0.010572859400245401
+opening,cooperative hosts,log residential price,stacked,6,-0.007885909716661475,0.013152870312569556
+opening,public power hosts,log residential price,stacked,-4,-0.03379400790721472,0.0179707723282613
+opening,public power hosts,log residential price,stacked,-3,-0.01659966223941253,0.015928541828388387
+opening,public power hosts,log residential price,stacked,-2,-0.006623910041996785,0.007558392891400081
+opening,public power hosts,log residential price,stacked,-1,0.0,0.0
+opening,public power hosts,log residential price,stacked,0,0.012234812792553968,0.012597736427360513
+opening,public power hosts,log residential price,stacked,1,0.011501753360371986,0.012000972508548223
+opening,public power hosts,log residential price,stacked,2,0.0061892083658757376,0.015930499692063685
+opening,public power hosts,log residential price,stacked,3,0.011910436638243628,0.01870502521497443
+opening,public power hosts,log residential price,stacked,4,0.03193225083860557,0.023612674707852863
+opening,public power hosts,log residential price,stacked,5,0.02967828941119431,0.024473907478254918
+opening,public power hosts,log residential price,stacked,6,0.03648329597146621,0.028792333340969395
+opening,below 1 kW per customer,log residential price,stacked,-4,0.02611829990113132,0.016185745878256504
+opening,below 1 kW per customer,log residential price,stacked,-3,0.022404054810217157,0.01513892451235568
+opening,below 1 kW per customer,log residential price,stacked,-2,0.010419153312018974,0.00821340834243413
+opening,below 1 kW per customer,log residential price,stacked,-1,0.0,0.0
+opening,below 1 kW per customer,log residential price,stacked,0,-0.0035616405492401686,0.00990614207181137
+opening,below 1 kW per customer,log residential price,stacked,1,0.007656194619389357,0.013041191617658621
+opening,below 1 kW per customer,log residential price,stacked,2,-0.008911351902448166,0.015647963538280144
+opening,below 1 kW per customer,log residential price,stacked,3,-0.0007538489135426422,0.02014263801790017
+opening,below 1 kW per customer,log residential price,stacked,4,0.003544939163437101,0.021285594540226185
+opening,below 1 kW per customer,log residential price,stacked,5,0.001390429613981647,0.019570257087702127
+opening,below 1 kW per customer,log residential price,stacked,6,-0.000989447237425528,0.02357787919464809
+opening,1 kW per customer or more,log residential price,stacked,-4,-0.0053728669444600965,0.007130571496249132
+opening,1 kW per customer or more,log residential price,stacked,-3,-0.004693106350943112,0.006383275821385624
+opening,1 kW per customer or more,log residential price,stacked,-2,-0.004285607460765626,0.004008011063765845
+opening,1 kW per customer or more,log residential price,stacked,-1,0.0,0.0
+opening,1 kW per customer or more,log residential price,stacked,0,0.0018264675101665809,0.004895544883302305
+opening,1 kW per customer or more,log residential price,stacked,1,0.003713066524166062,0.005679139449218495
+opening,1 kW per customer or more,log residential price,stacked,2,-0.0005272257994546831,0.006964497656384636
+opening,1 kW per customer or more,log residential price,stacked,3,-0.0037199795597786176,0.007704481653067723
+opening,1 kW per customer or more,log residential price,stacked,4,-0.008745454517035376,0.008817342702454893
+opening,1 kW per customer or more,log residential price,stacked,5,-0.0069605084000014155,0.009355211361077184
+opening,1 kW per customer or more,log residential price,stacked,6,0.0018587469127459913,0.010478873478738623
+opening,all plants,log residential bill,stacked,-4,-0.013844349436851717,0.012394609034485037
+opening,all plants,log residential bill,stacked,-3,-0.01458903868190191,0.010512111987234863
+opening,all plants,log residential bill,stacked,-2,-0.005194139716169964,0.00566913204013957
+opening,all plants,log residential bill,stacked,-1,0.0,0.0
+opening,all plants,log residential bill,stacked,0,0.010432659219961934,0.005721722295527083
+opening,all plants,log residential bill,stacked,1,0.00799523120017069,0.006861628088198147
+opening,all plants,log residential bill,stacked,2,0.009830383404801708,0.007998628206209158
+opening,all plants,log residential bill,stacked,3,0.0023584337733479066,0.00808969411976604
+opening,all plants,log residential bill,stacked,4,0.007694808973789314,0.011398041675226542
+opening,all plants,log residential bill,stacked,5,0.0023816791398630806,0.01139849210537438
+opening,all plants,log residential bill,stacked,6,0.021114270611445017,0.016626808483356445
+opening,all plants,log residential use,stacked,-4,-0.008473121324246935,0.010539398447843611
+opening,all plants,log residential use,stacked,-3,-0.010838605112096784,0.00967087524028416
+opening,all plants,log residential use,stacked,-2,-0.0008882887969153819,0.004065456526761783
+opening,all plants,log residential use,stacked,-1,0.0,0.0
+opening,all plants,log residential use,stacked,0,0.01053800337667651,0.005095886792076185
+opening,all plants,log residential use,stacked,1,0.005762680330429433,0.005342153996973886
+opening,all plants,log residential use,stacked,2,0.011044617930750497,0.0055343784472967165
+opening,all plants,log residential use,stacked,3,0.006252296026709396,0.005489257379311055
+opening,all plants,log residential use,stacked,4,0.013499362984147783,0.009333909740242426
+opening,all plants,log residential use,stacked,5,0.00721223352955231,0.00868470759809014
+opening,all plants,log residential use,stacked,6,0.018264256849701198,0.012205695254878798
+opening,all plants,log commercial price,stacked,-4,-0.0056073729059752,0.010109852566125226
+opening,all plants,log commercial price,stacked,-3,-0.008469764865250362,0.00828238656908922
+opening,all plants,log commercial price,stacked,-2,-0.008602971544500895,0.006300848839832618
+opening,all plants,log commercial price,stacked,-1,0.0,0.0
+opening,all plants,log commercial price,stacked,0,-0.007792137780190143,0.006903787173271987
+opening,all plants,log commercial price,stacked,1,0.004457413207113717,0.009159006861762143
+opening,all plants,log commercial price,stacked,2,0.0011820103801787694,0.009372570683391594
+opening,all plants,log commercial price,stacked,3,-0.0014973838977328157,0.00999825485640505
+opening,all plants,log commercial price,stacked,4,-0.008803084531255716,0.011695305475499919
+opening,all plants,log commercial price,stacked,5,-0.01260564170008729,0.012332316740864685
+opening,all plants,log commercial price,stacked,6,0.0075346356194358885,0.013547295395072236
+opening,all plants,log industrial price,stacked,-4,-0.010261172448047877,0.014448658348516406
+opening,all plants,log industrial price,stacked,-3,-0.015594426164451832,0.011787885144833995
+opening,all plants,log industrial price,stacked,-2,-0.0019220577169412126,0.009913737491167687
+opening,all plants,log industrial price,stacked,-1,0.0,0.0
+opening,all plants,log industrial price,stacked,0,0.005827457769814418,0.012461066958271956
+opening,all plants,log industrial price,stacked,1,0.01736205466926667,0.015164907658515482
+opening,all plants,log industrial price,stacked,2,-0.0030914945733882017,0.0162434196313245
+opening,all plants,log industrial price,stacked,3,0.010677814180488809,0.017458239511780903
+opening,all plants,log industrial price,stacked,4,-0.004790240333789095,0.01723267679216929
+opening,all plants,log industrial price,stacked,5,0.0012544459071273176,0.021166465310013833
+opening,all plants,log industrial price,stacked,6,-0.014511306468532235,0.01966896204029875
+retirement,all plants,log residential price,stacked,-4,-0.0018505776405668105,0.01206461531372702
+retirement,all plants,log residential price,stacked,-3,-0.0012747690020341587,0.010988009420672894
+retirement,all plants,log residential price,stacked,-2,0.0016392394727899277,0.009506217067398941
+retirement,all plants,log residential price,stacked,-1,0.0,0.0
+retirement,all plants,log residential price,stacked,0,0.003508077232018505,0.005515190541301672
+retirement,all plants,log residential price,stacked,1,0.0029516015565597144,0.0071735265273293975
+retirement,all plants,log residential price,stacked,2,0.003950945986321376,0.007926827455238827
+retirement,all plants,log residential price,stacked,3,0.00505701361524181,0.00966072200919029
+retirement,all plants,log residential price,stacked,4,0.001835540536202323,0.010920391994516455
+retirement,all plants,log residential price,stacked,5,-0.0007534131332411886,0.01192952190451577
+retirement,all plants,log residential price,stacked,6,0.009136725233552707,0.013552603664967263
+retirement,all plants,log residential price,group-time,-4,-0.004140258963133189,0.013884533317466046
+retirement,all plants,log residential price,group-time,-3,0.0020949224595586025,0.012064379138673554
+retirement,all plants,log residential price,group-time,-2,0.005415138046492345,0.010722260220480551
+retirement,all plants,log residential price,group-time,-1,0.0,0.0
+retirement,all plants,log residential price,group-time,0,0.005087994020300182,0.006530444601246815
+retirement,all plants,log residential price,group-time,1,-0.0015415305549214165,0.008191801368479055
+retirement,all plants,log residential price,group-time,2,-0.007900757056692404,0.009441795975455325
+retirement,all plants,log residential price,group-time,3,-0.0088149012867098,0.010559043005293927
+retirement,all plants,log residential price,group-time,4,-0.014699941722347062,0.012285246676073646
+retirement,all plants,log residential price,group-time,5,-0.02301920356428341,0.013661805796874607
+retirement,all plants,log residential price,group-time,6,-0.014410631958517748,0.015227412159090865
+retirement,plant run by the host utility,log residential price,stacked,-4,0.0047343055693577635,0.023569861990702344
+retirement,plant run by the host utility,log residential price,stacked,-3,-0.008426689700173167,0.02187680206865366
+retirement,plant run by the host utility,log residential price,stacked,-2,-0.007635368243668641,0.020681808546576003
+retirement,plant run by the host utility,log residential price,stacked,-1,0.0,0.0
+retirement,plant run by the host utility,log residential price,stacked,0,0.0096952361648303,0.007594372698159232
+retirement,plant run by the host utility,log residential price,stacked,1,0.005230312276541528,0.01067106921736255
+retirement,plant run by the host utility,log residential price,stacked,2,0.004447814059354731,0.011785167980947583
+retirement,plant run by the host utility,log residential price,stacked,3,0.011565599061657793,0.012492399572501242
+retirement,plant run by the host utility,log residential price,stacked,4,-0.0017518444510778962,0.013380970409173465
+retirement,plant run by the host utility,log residential price,stacked,5,-0.0020179119006277805,0.016820743075163323
+retirement,plant run by the host utility,log residential price,stacked,6,0.016497191756907573,0.019340174677223904
+retirement,plant run by the host utility,log residential price,group-time,-4,-0.015043024976745763,0.029820778140763365
+retirement,plant run by the host utility,log residential price,group-time,-3,-0.013730754784549855,0.026741083365826302
+retirement,plant run by the host utility,log residential price,group-time,-2,-0.0004924221870941786,0.02622332162966857
+retirement,plant run by the host utility,log residential price,group-time,-1,0.0,0.0
+retirement,plant run by the host utility,log residential price,group-time,0,0.01773287361266086,0.008670576131395357
+retirement,plant run by the host utility,log residential price,group-time,1,0.009694277006482961,0.013774417426193496
+retirement,plant run by the host utility,log residential price,group-time,2,0.0020348124830244906,0.014809567961336648
+retirement,plant run by the host utility,log residential price,group-time,3,0.00467236085032827,0.015028143996086003
+retirement,plant run by the host utility,log residential price,group-time,4,-0.0027047373893849076,0.016555661457061145
+retirement,plant run by the host utility,log residential price,group-time,5,-0.004253152678699728,0.020510011954224076
+retirement,plant run by the host utility,log residential price,group-time,6,0.018038380857950845,0.024136448510474504
+retirement,plant run by another company,log residential price,stacked,-4,0.0023942575644788316,0.009975985847615845
+retirement,plant run by another company,log residential price,stacked,-3,0.012618704184982016,0.008210925080559013
+retirement,plant run by another company,log residential price,stacked,-2,0.007829506377897822,0.004821881920336328
+retirement,plant run by another company,log residential price,stacked,-1,0.0,0.0
+retirement,plant run by another company,log residential price,stacked,0,-0.000961119106396866,0.006124901355507939
+retirement,plant run by another company,log residential price,stacked,1,-0.00019590474412194787,0.007572257300911355
+retirement,plant run by another company,log residential price,stacked,2,-0.0004303759161723884,0.008620007339252314
+retirement,plant run by another company,log residential price,stacked,3,-0.006034962192682104,0.01100412345313
+retirement,plant run by another company,log residential price,stacked,4,-0.007319894185252748,0.012676301693390821
+retirement,plant run by another company,log residential price,stacked,5,-0.005419359365229097,0.01287546604617699
+retirement,plant run by another company,log residential price,stacked,6,-0.0006441788249785796,0.014430445327046527
+retirement,plant run by another company,log residential price,group-time,-4,0.007310534681435452,0.01259598616740238
+retirement,plant run by another company,log residential price,group-time,-3,0.016092858415629598,0.0098054290738003
+retirement,plant run by another company,log residential price,group-time,-2,0.011339976193025991,0.006038434536905681
+retirement,plant run by another company,log residential price,group-time,-1,0.0,0.0
+retirement,plant run by another company,log residential price,group-time,0,-0.006783378594658406,0.008111783548026533
+retirement,plant run by another company,log residential price,group-time,1,-0.011007354498635442,0.009659423507239383
+retirement,plant run by another company,log residential price,group-time,2,-0.013931712321981576,0.010327186840452215
+retirement,plant run by another company,log residential price,group-time,3,-0.01864992544907788,0.012231780156795017
+retirement,plant run by another company,log residential price,group-time,4,-0.029736633850066266,0.014448169149098572
+retirement,plant run by another company,log residential price,group-time,5,-0.03463097738165806,0.0149187680674539
+retirement,plant run by another company,log residential price,group-time,6,-0.028854472497195176,0.01604146264371513
+retirement,fossil,log residential price,stacked,-4,-0.0027993662004676505,0.012220674872100016
+retirement,fossil,log residential price,stacked,-3,-0.002170252796162308,0.01119003464690155
+retirement,fossil,log residential price,stacked,-2,0.0019204191877863087,0.009706412133698654
+retirement,fossil,log residential price,stacked,-1,0.0,0.0
+retirement,fossil,log residential price,stacked,0,0.0034434954978926407,0.005637913926612016
+retirement,fossil,log residential price,stacked,1,0.0032823307325200173,0.00731531525622919
+retirement,fossil,log residential price,stacked,2,0.003928904753847671,0.00808522965777867
+retirement,fossil,log residential price,stacked,3,0.005493250704304588,0.009870711477764289
+retirement,fossil,log residential price,stacked,4,0.0022137047383682033,0.011162058885872005
+retirement,fossil,log residential price,stacked,5,0.0007806566015741891,0.012199944148140764
+retirement,fossil,log residential price,stacked,6,0.009985988210361656,0.013834849828275658
+retirement,fossil,log residential price,group-time,-4,-0.005439337192270177,0.01404187892014339
+retirement,fossil,log residential price,group-time,-3,0.0007561592773253149,0.012264148934563871
+retirement,fossil,log residential price,group-time,-2,0.005841740280609314,0.010998293603618094
+retirement,fossil,log residential price,group-time,-1,0.0,0.0
+retirement,fossil,log residential price,group-time,0,0.004960837570006613,0.006739485369407882
+retirement,fossil,log residential price,group-time,1,-0.0012776111863657836,0.00835353048428825
+retirement,fossil,log residential price,group-time,2,-0.007796933485735183,0.009625581423975136
+retirement,fossil,log residential price,group-time,3,-0.00845397335232791,0.010780479921195995
+retirement,fossil,log residential price,group-time,4,-0.015500410708492554,0.012521365528918213
+retirement,fossil,log residential price,group-time,5,-0.0219409239332691,0.013955375175113511
+retirement,fossil,log residential price,group-time,6,-0.012653111764523042,0.015443774997834158
+retirement,300 MW or more,log residential price,stacked,-4,0.012657081964894266,0.011262410048114789
+retirement,300 MW or more,log residential price,stacked,-3,0.013394987128312828,0.008808217251986354
+retirement,300 MW or more,log residential price,stacked,-2,0.008650886720139465,0.005212684111658221
+retirement,300 MW or more,log residential price,stacked,-1,0.0,0.0
+retirement,300 MW or more,log residential price,stacked,0,0.0014688395917287576,0.0054733862928913355
+retirement,300 MW or more,log residential price,stacked,1,-0.002112383212215644,0.0079314974429423
+retirement,300 MW or more,log residential price,stacked,2,-0.001392146548607545,0.008413057538911178
+retirement,300 MW or more,log residential price,stacked,3,-0.011093346357295154,0.01078109905720751
+retirement,300 MW or more,log residential price,stacked,4,-0.008645100237027617,0.011792204414521917
+retirement,300 MW or more,log residential price,stacked,5,0.003047795741632102,0.013589388996947751
+retirement,300 MW or more,log residential price,stacked,6,0.011469113940873854,0.015212848025089421
+retirement,300 MW or more,log residential price,group-time,-4,0.020133463018939562,0.014022361611357906
+retirement,300 MW or more,log residential price,group-time,-3,0.02561394204370291,0.010268162911786543
+retirement,300 MW or more,log residential price,group-time,-2,0.01030375223469672,0.006726140572395531
+retirement,300 MW or more,log residential price,group-time,-1,0.0,0.0
+retirement,300 MW or more,log residential price,group-time,0,0.0020564402818681097,0.006543168513043372
+retirement,300 MW or more,log residential price,group-time,1,-0.0003720197302244128,0.010616276457102305
+retirement,300 MW or more,log residential price,group-time,2,0.00010094531636347066,0.010801251213438239
+retirement,300 MW or more,log residential price,group-time,3,-0.011309290421502933,0.013147836031802692
+retirement,300 MW or more,log residential price,group-time,4,-0.010134397985621886,0.015854798155277315
+retirement,300 MW or more,log residential price,group-time,5,-0.0023487505654644254,0.018543824430512307
+retirement,300 MW or more,log residential price,group-time,6,-0.0017791997106487627,0.02070387811156573
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,-4,-0.010540694704527596,0.006907430570745806
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,-3,-0.01047367145916436,0.006238747829986317
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,-2,-0.005681954377428369,0.0051913291894669185
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,-1,0.0,0.0
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,0,-0.0005629339136295416,0.003366706410011808
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,1,-0.00227047115248392,0.004495021493913887
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,2,0.0006158212199587794,0.0051304267757944794
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,3,-0.002006605184185576,0.006302032758442433
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,4,-0.0036187494986942193,0.006844094321977938
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,5,-0.0032119256585087684,0.007585865772358669
+retirement,hosts are the utilities with a tenth of the county or more,log residential price,stacked,6,-0.000172934229072076,0.008279949987232886
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,-4,-0.016417696875828336,0.012304087198183359
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,-3,-0.01125238569239015,0.00953524782466819
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,-2,-0.002972232136405309,0.005411331057344273
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,-1,0.0,0.0
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,0,-0.0021755491668095407,0.0063922496022196925
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,1,-0.006875605389780734,0.008981535624046329
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,2,-0.0019927141117071067,0.009473690621572068
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,3,-0.005614760066715727,0.01297022987140042
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,4,-0.0122253711763127,0.014734254330736395
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,5,-0.01107389342373989,0.015531704063741852
+retirement,hosts are the utilities with half of the county or more,log residential price,stacked,6,0.002985287946246565,0.01648003060995823
+retirement,host owns the lines the plant connects to,log residential price,stacked,-4,-0.01857720395545008,0.015400359728247943
+retirement,host owns the lines the plant connects to,log residential price,stacked,-3,-0.021706025529322246,0.01510582455598274
+retirement,host owns the lines the plant connects to,log residential price,stacked,-2,-0.013183073882585196,0.012866301915343497
+retirement,host owns the lines the plant connects to,log residential price,stacked,-1,0.0,0.0
+retirement,host owns the lines the plant connects to,log residential price,stacked,0,0.012827964811814849,0.0061441437455235105
+retirement,host owns the lines the plant connects to,log residential price,stacked,1,0.010201245450400902,0.007972490711590887
+retirement,host owns the lines the plant connects to,log residential price,stacked,2,0.010830202456316862,0.010140558538474991
+retirement,host owns the lines the plant connects to,log residential price,stacked,3,0.01765636406228563,0.01205776607103654
+retirement,host owns the lines the plant connects to,log residential price,stacked,4,0.008561078639837287,0.013700488494020837
+retirement,host owns the lines the plant connects to,log residential price,stacked,5,0.009690975640006648,0.01619044352061166
+retirement,host owns the lines the plant connects to,log residential price,stacked,6,0.020044108643766694,0.016079814380088625
+retirement,investor-owned hosts,log residential price,stacked,-4,0.034757934876321,0.02104123812808327
+retirement,investor-owned hosts,log residential price,stacked,-3,0.02611904699908979,0.01708917147290114
+retirement,investor-owned hosts,log residential price,stacked,-2,0.013493507145849572,0.010984513562909599
+retirement,investor-owned hosts,log residential price,stacked,-1,0.0,0.0
+retirement,investor-owned hosts,log residential price,stacked,0,0.0030288566657889946,0.008686376747024693
+retirement,investor-owned hosts,log residential price,stacked,1,-0.002755660835570441,0.012070752784256603
+retirement,investor-owned hosts,log residential price,stacked,2,0.012206339740187637,0.01419448568566918
+retirement,investor-owned hosts,log residential price,stacked,3,0.004319381073740533,0.01651633552385391
+retirement,investor-owned hosts,log residential price,stacked,4,-0.007867281960207707,0.018236799810593524
+retirement,investor-owned hosts,log residential price,stacked,5,-0.00536065461636477,0.021498815562552315
+retirement,investor-owned hosts,log residential price,stacked,6,0.0067527199649517235,0.021582648101779758
+retirement,cooperative hosts,log residential price,stacked,-4,-0.006615730682736318,0.009716255813404987
+retirement,cooperative hosts,log residential price,stacked,-3,0.0018973047021581986,0.008937012503891808
+retirement,cooperative hosts,log residential price,stacked,-2,0.0006750179550829155,0.006322761285973631
+retirement,cooperative hosts,log residential price,stacked,-1,0.0,0.0
+retirement,cooperative hosts,log residential price,stacked,0,-0.00032815835673088295,0.006755797005096317
+retirement,cooperative hosts,log residential price,stacked,1,-0.011194461849308763,0.008478789340876687
+retirement,cooperative hosts,log residential price,stacked,2,-0.010356853818112296,0.009626310572610371
+retirement,cooperative hosts,log residential price,stacked,3,-0.010373244719869768,0.011670751075864278
+retirement,cooperative hosts,log residential price,stacked,4,-0.017906979213140804,0.014976761447447208
+retirement,cooperative hosts,log residential price,stacked,5,-0.013702287522953199,0.014093041041332372
+retirement,cooperative hosts,log residential price,stacked,6,-0.022922448617961392,0.015116362367250894
+retirement,public power hosts,log residential price,stacked,-4,-0.09381777543023608,0.042900188034520455
+retirement,public power hosts,log residential price,stacked,-3,-0.07292786004747091,0.039320902648482446
+retirement,public power hosts,log residential price,stacked,-2,-0.043906597352050464,0.039789655174601396
+retirement,public power hosts,log residential price,stacked,-1,0.0,0.0
+retirement,public power hosts,log residential price,stacked,0,-0.0033124012431706186,0.015756405046762866
+retirement,public power hosts,log residential price,stacked,1,0.005681095615800769,0.018573779453497263
+retirement,public power hosts,log residential price,stacked,2,-0.030350650670859944,0.021095251876542046
+retirement,public power hosts,log residential price,stacked,3,-0.025244338271060002,0.02821566414452561
+retirement,public power hosts,log residential price,stacked,4,-0.01559312978007072,0.02731158478851755
+retirement,public power hosts,log residential price,stacked,5,-0.035270668587300415,0.02715674720663958
+retirement,public power hosts,log residential price,stacked,6,-0.03377204363708003,0.026808137134186012
+retirement,below 1 kW per customer,log residential price,stacked,-4,0.03640183291480611,0.016655802741020884
+retirement,below 1 kW per customer,log residential price,stacked,-3,0.02868382213047581,0.012705867928675833
+retirement,below 1 kW per customer,log residential price,stacked,-2,0.028589784842260275,0.008921795848050038
+retirement,below 1 kW per customer,log residential price,stacked,-1,0.0,0.0
+retirement,below 1 kW per customer,log residential price,stacked,0,0.015315895753761095,0.010282413224604008
+retirement,below 1 kW per customer,log residential price,stacked,1,0.023980046715049535,0.012108489345779318
+retirement,below 1 kW per customer,log residential price,stacked,2,0.03246088689828967,0.013561843703400963
+retirement,below 1 kW per customer,log residential price,stacked,3,0.040104862510889225,0.014891573788870004
+retirement,below 1 kW per customer,log residential price,stacked,4,0.032922742628527735,0.017380499869868754
+retirement,below 1 kW per customer,log residential price,stacked,5,0.03337119660690374,0.01935775429275401
+retirement,below 1 kW per customer,log residential price,stacked,6,0.05214466730551137,0.02148034541425348
+retirement,1 kW per customer or more,log residential price,stacked,-4,-0.00892492687035535,0.014617479855566827
+retirement,1 kW per customer or more,log residential price,stacked,-3,-0.011190109900459676,0.013184785694464858
+retirement,1 kW per customer or more,log residential price,stacked,-2,-0.007731259152922344,0.011608402679406783
+retirement,1 kW per customer or more,log residential price,stacked,-1,0.0,0.0
+retirement,1 kW per customer or more,log residential price,stacked,0,-0.004226208315319617,0.005446756659006059
+retirement,1 kW per customer or more,log residential price,stacked,1,-0.009244432987335075,0.007686930300921903
+retirement,1 kW per customer or more,log residential price,stacked,2,-0.007449498779589914,0.008455440746715533
+retirement,1 kW per customer or more,log residential price,stacked,3,-0.01015508162130988,0.010402236027957496
+retirement,1 kW per customer or more,log residential price,stacked,4,-0.015055062694717928,0.011811744904910998
+retirement,1 kW per customer or more,log residential price,stacked,5,-0.011962258677085589,0.013411691332688006
+retirement,1 kW per customer or more,log residential price,stacked,6,-0.004640257393391622,0.015137088890657336
+retirement,all plants,log residential bill,stacked,-4,-0.011803123481895047,0.015773231680363115
+retirement,all plants,log residential bill,stacked,-3,-0.0008442852239644114,0.012056883158766053
+retirement,all plants,log residential bill,stacked,-2,0.004140755329590472,0.010410129729056798
+retirement,all plants,log residential bill,stacked,-1,0.0,0.0
+retirement,all plants,log residential bill,stacked,0,0.010394059663692392,0.007951386124724867
+retirement,all plants,log residential bill,stacked,1,0.009977388196695443,0.00910610656440333
+retirement,all plants,log residential bill,stacked,2,0.0098079447576787,0.010161554071417717
+retirement,all plants,log residential bill,stacked,3,0.0012844081416149254,0.009657451379873437
+retirement,all plants,log residential bill,stacked,4,0.01252038111178794,0.016518365107662473
+retirement,all plants,log residential bill,stacked,5,0.009243372828414687,0.0161834533259017
+retirement,all plants,log residential bill,stacked,6,0.01661973362543654,0.01856697054107414
+retirement,all plants,log residential use,stacked,-4,-0.009952545841328295,0.01127019755423251
+retirement,all plants,log residential use,stacked,-3,0.0004304837780697134,0.005303362196693773
+retirement,all plants,log residential use,stacked,-2,0.002501515856800479,0.002959456330309242
+retirement,all plants,log residential use,stacked,-1,0.0,0.0
+retirement,all plants,log residential use,stacked,0,0.006885982431673758,0.00682132372392288
+retirement,all plants,log residential use,stacked,1,0.007025786640135689,0.006955033049345887
+retirement,all plants,log residential use,stacked,2,0.005856998771357291,0.006945439738234642
+retirement,all plants,log residential use,stacked,3,-0.003772605473626926,0.0038631896710119963
+retirement,all plants,log residential use,stacked,4,0.010684840575585549,0.013296248068554744
+retirement,all plants,log residential use,stacked,5,0.009996785961655838,0.011656936231556453
+retirement,all plants,log residential use,stacked,6,0.007483008391883778,0.013604443385024874
+retirement,all plants,log commercial price,stacked,-4,0.00880600480725362,0.017719982910894105
+retirement,all plants,log commercial price,stacked,-3,0.007853163719336774,0.015844775115993127
+retirement,all plants,log commercial price,stacked,-2,-0.0003619368713674862,0.011295901689833854
+retirement,all plants,log commercial price,stacked,-1,0.0,0.0
+retirement,all plants,log commercial price,stacked,0,-0.01197700541927095,0.007648081709144781
+retirement,all plants,log commercial price,stacked,1,-0.008635795040193149,0.00827889019973945
+retirement,all plants,log commercial price,stacked,2,-0.007071960491158803,0.009242943271293989
+retirement,all plants,log commercial price,stacked,3,-0.017656450996652463,0.01104728143915579
+retirement,all plants,log commercial price,stacked,4,-0.011311344855886387,0.012558082832873725
+retirement,all plants,log commercial price,stacked,5,-0.009356748654535743,0.014572725870701872
+retirement,all plants,log commercial price,stacked,6,0.000650951246689774,0.015159301225600271
+retirement,all plants,log industrial price,stacked,-4,0.04460570527206785,0.031366864093319104
+retirement,all plants,log industrial price,stacked,-3,0.005656295024867378,0.03711126076751972
+retirement,all plants,log industrial price,stacked,-2,0.0022486048689392066,0.029730051359205006
+retirement,all plants,log industrial price,stacked,-1,0.0,0.0
+retirement,all plants,log industrial price,stacked,0,-0.003972152524142108,0.009931281452600398
+retirement,all plants,log industrial price,stacked,1,0.009076203176271811,0.014772557360938424
+retirement,all plants,log industrial price,stacked,2,0.005136507742480187,0.016292083619663982
+retirement,all plants,log industrial price,stacked,3,-0.015424855629780018,0.019446377875045277
+retirement,all plants,log industrial price,stacked,4,-0.028059288832080025,0.019009912017512582
+retirement,all plants,log industrial price,stacked,5,-0.03405722520184406,0.02178085471709788
+retirement,all plants,log industrial price,stacked,6,-0.022321787554062954,0.025399858148362556
+opening,"all plants, weighted by customers",log residential price,stacked,-4,-0.01180598064056099,0.009061476462150305
+opening,"all plants, weighted by customers",log residential price,stacked,-3,-0.0036687844499194524,0.00789565243139666
+opening,"all plants, weighted by customers",log residential price,stacked,-2,-0.005343605755357561,0.004892181572598907
+opening,"all plants, weighted by customers",log residential price,stacked,-1,0.0,0.0
+opening,"all plants, weighted by customers",log residential price,stacked,0,0.0035702062461420016,0.005285932544613755
+opening,"all plants, weighted by customers",log residential price,stacked,1,0.02026797854838297,0.00646276437346025
+opening,"all plants, weighted by customers",log residential price,stacked,2,0.010194861663175205,0.007353449432927414
+opening,"all plants, weighted by customers",log residential price,stacked,3,0.0021924981546163802,0.010111376461400505
+opening,"all plants, weighted by customers",log residential price,stacked,4,0.006677193171364452,0.011002065405522867
+opening,"all plants, weighted by customers",log residential price,stacked,5,0.004917652856856587,0.011570488232755125
+opening,"all plants, weighted by customers",log residential price,stacked,6,-0.0007682737863022979,0.012546949734762877
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,-4,0.0033104859991073283,0.00937241614778984
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,-3,0.02341322373657723,0.010791871641652422
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,-2,0.01957257595925479,0.011410200546057764
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,-1,0.0,0.0
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,0,0.04173809293932851,0.009081942729464228
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,1,0.03661875826989694,0.009319819649876805
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,2,0.01784388206776151,0.008343622671652872
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,3,0.028581356364808384,0.012811997462251368
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,4,0.03050997814679253,0.013249846908929148
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,5,0.0385355705115953,0.012557174056969987
+opening,"plant run by the host utility, weighted by customers",log residential price,stacked,6,0.02511035990798098,0.015211702824218645
+retirement,"all plants, weighted by customers",log residential price,stacked,-4,0.01399185900799059,0.012982155118751025
+retirement,"all plants, weighted by customers",log residential price,stacked,-3,0.012769209343288854,0.009226712222656806
+retirement,"all plants, weighted by customers",log residential price,stacked,-2,0.01535140406862483,0.006402730919241313
+retirement,"all plants, weighted by customers",log residential price,stacked,-1,0.0,0.0
+retirement,"all plants, weighted by customers",log residential price,stacked,0,0.014393922696814032,0.006046384587121354
+retirement,"all plants, weighted by customers",log residential price,stacked,1,0.006392121851968696,0.008023236003527124
+retirement,"all plants, weighted by customers",log residential price,stacked,2,0.008767563241955656,0.010915108516045675
+retirement,"all plants, weighted by customers",log residential price,stacked,3,0.015124953350493242,0.014521553243279249
+retirement,"all plants, weighted by customers",log residential price,stacked,4,0.015861274550621068,0.018806371021190756
+retirement,"all plants, weighted by customers",log residential price,stacked,5,0.015528955189036247,0.022002398030839147
+retirement,"all plants, weighted by customers",log residential price,stacked,6,0.037170445247568705,0.02168987073053628
+opening,wind and solar,log residential price,stacked,-4,0.0008912258836802356,0.007949966240319111
+opening,wind and solar,log residential price,stacked,-3,-0.0033871044564154403,0.007300633018840767
+opening,wind and solar,log residential price,stacked,-2,-0.000946661688246208,0.00419734406318155
+opening,wind and solar,log residential price,stacked,-1,0.0,0.0
+opening,wind and solar,log residential price,stacked,0,-0.0019624717941256337,0.00543496120277879
+opening,wind and solar,log residential price,stacked,1,-0.0017797020735976932,0.006909295620595466
+opening,wind and solar,log residential price,stacked,2,-0.00546890142395217,0.008370394141078949
+opening,wind and solar,log residential price,stacked,3,-0.008737159299772989,0.009604646147054488
+opening,wind and solar,log residential price,stacked,4,-0.02183678248953037,0.010768206408557022
+opening,wind and solar,log residential price,stacked,5,-0.014857102354752487,0.010698883318968143
+opening,wind and solar,log residential price,stacked,6,-0.004237079899165915,0.012589719138588043
+opening,wind and solar,log residential price,group-time,-4,0.013835153767534315,0.009779474142613312
+opening,wind and solar,log residential price,group-time,-3,0.005922139003393596,0.008505244161668828
+opening,wind and solar,log residential price,group-time,-2,-0.000628792472920176,0.005416980093689227
+opening,wind and solar,log residential price,group-time,-1,0.0,0.0
+opening,wind and solar,log residential price,group-time,0,0.00040969136904944785,0.007266541273432773
+opening,wind and solar,log residential price,group-time,1,-0.007228105849867514,0.009110180432405494
+opening,wind and solar,log residential price,group-time,2,-0.010105677798930237,0.011098893402679501
+opening,wind and solar,log residential price,group-time,3,-0.0112762945633367,0.012870885545489218
+opening,wind and solar,log residential price,group-time,4,-0.026912645547979945,0.014779648174500589
+opening,wind and solar,log residential price,group-time,5,-0.024399592115585924,0.014776605029191849
+opening,wind and solar,log residential price,group-time,6,-0.010158047200421464,0.017003918520838615
+opening,plant run by the host utility,log residential bill,stacked,-4,0.0018113731284990463,0.017702997707581502
+opening,plant run by the host utility,log residential bill,stacked,-3,-0.006108628155964534,0.017569690345533472
+opening,plant run by the host utility,log residential bill,stacked,-2,0.0044933152748985565,0.012838937335758792
+opening,plant run by the host utility,log residential bill,stacked,-1,0.0,0.0
+opening,plant run by the host utility,log residential bill,stacked,0,0.023889196182920826,0.010556030807529601
+opening,plant run by the host utility,log residential bill,stacked,1,0.02013155904647647,0.012268484095772584
+opening,plant run by the host utility,log residential bill,stacked,2,0.00036925194843592975,0.014353592805993862
+opening,plant run by the host utility,log residential bill,stacked,3,-0.002919153650037503,0.017461125200520476
+opening,plant run by the host utility,log residential bill,stacked,4,-0.005206712207377886,0.01940358313930686
+opening,plant run by the host utility,log residential bill,stacked,5,0.0037767769745356335,0.021176947993401005
+opening,plant run by the host utility,log residential bill,stacked,6,-0.004852783104591914,0.02281297880542961
+opening,plant run by the host utility,log commercial price,stacked,-4,0.02051734160687485,0.020211494582324584
+opening,plant run by the host utility,log commercial price,stacked,-3,0.017268167160049606,0.017006002418671274
+opening,plant run by the host utility,log commercial price,stacked,-2,0.010855450597468069,0.011748299435986632
+opening,plant run by the host utility,log commercial price,stacked,-1,0.0,0.0
+opening,plant run by the host utility,log commercial price,stacked,0,0.02161251222139358,0.011089311613943597
+opening,plant run by the host utility,log commercial price,stacked,1,0.02116386761432956,0.014937741419001357
+opening,plant run by the host utility,log commercial price,stacked,2,0.011607179636428796,0.015841697107445065
+opening,plant run by the host utility,log commercial price,stacked,3,0.016740084185618023,0.019763362572743078
+opening,plant run by the host utility,log commercial price,stacked,4,0.008127815320932492,0.02510366858952445
+opening,plant run by the host utility,log commercial price,stacked,5,0.013712113321870705,0.02651713602976913
+opening,plant run by the host utility,log commercial price,stacked,6,0.013497586735634733,0.02954430865360039
+opening,plant run by the host utility,log industrial price,stacked,-4,0.04056220529382032,0.01948334754417629
+opening,plant run by the host utility,log industrial price,stacked,-3,0.0330108653736454,0.017970275546919774
+opening,plant run by the host utility,log industrial price,stacked,-2,0.006701085877235023,0.018471501903203014
+opening,plant run by the host utility,log industrial price,stacked,-1,0.0,0.0
+opening,plant run by the host utility,log industrial price,stacked,0,0.050147651495886555,0.03710118622629285
+opening,plant run by the host utility,log industrial price,stacked,1,0.039559609091663714,0.03685946040681914
+opening,plant run by the host utility,log industrial price,stacked,2,-0.04157426201106385,0.03474958032754723
+opening,plant run by the host utility,log industrial price,stacked,3,-0.028047109918132813,0.03808787663346663
+opening,plant run by the host utility,log industrial price,stacked,4,-0.002216658298138746,0.029321081318808753
+opening,plant run by the host utility,log industrial price,stacked,5,-0.00514084134470507,0.02974864887064362
+opening,plant run by the host utility,log industrial price,stacked,6,-0.030070340288128806,0.03144958916211166
+opening,"plant run by the host utility, fossil",log residential price,stacked,-4,-0.0003083329902337853,0.015599114757311723
+opening,"plant run by the host utility, fossil",log residential price,stacked,-3,0.006355414580675321,0.01376113203159964
+opening,"plant run by the host utility, fossil",log residential price,stacked,-2,0.01023689526620361,0.011174663223144737
+opening,"plant run by the host utility, fossil",log residential price,stacked,-1,0.0,0.0
+opening,"plant run by the host utility, fossil",log residential price,stacked,0,0.030591369221236474,0.009833182403015629
+opening,"plant run by the host utility, fossil",log residential price,stacked,1,0.032309443764352366,0.012439592363339387
+opening,"plant run by the host utility, fossil",log residential price,stacked,2,0.012979927444013254,0.01556590133403264
+opening,"plant run by the host utility, fossil",log residential price,stacked,3,0.01791169202502447,0.018962427857328948
+opening,"plant run by the host utility, fossil",log residential price,stacked,4,0.01628281866695107,0.022081085815333922
+opening,"plant run by the host utility, fossil",log residential price,stacked,5,0.025905375071416565,0.022924305216891004
+opening,"plant run by the host utility, fossil",log residential price,stacked,6,0.019607694279538984,0.026016022540149352
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,-4,-0.005371228112604818,0.00693781981886579
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,-3,-0.0037504335698051857,0.006150987271048438
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,-2,-0.004305850919254606,0.0037849438327376256
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,-1,0.0,0.0
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,0,-0.0001053441567146372,0.004692333431397765
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,1,0.002232550869741251,0.0054054304490285645
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,2,-0.0012142345259488468,0.006586906970358917
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,3,-0.00389386225336152,0.007440065430311195
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,4,-0.005804554010358503,0.008540591684956453
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,5,-0.0048305543896892175,0.008787000339043394
+opening,"all plants, per log of 1 + kW per customer",log residential price,stacked,6,0.002850013761743781,0.010102223266203138
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,-4,-0.0018795736646451157,0.014889899195126613
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,-3,0.003749023242892417,0.013232044145838846
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,-2,0.010309953289610069,0.010636978900257383
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,-1,0.0,0.0
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,0,0.029605304711867814,0.00941139793168574
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,1,0.03207743449513578,0.011843051581413563
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,2,0.012936657950644262,0.014838928916563309
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,3,0.017025864013978514,0.01806186396939154
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,4,0.017934480094514062,0.021053171335554444
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,5,0.028517741444127335,0.021916157114045348
+opening,"plant run by the host utility, per log of 1 + kW per customer",log residential price,stacked,6,0.022702426724088245,0.024847979498639976
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,-4,-0.00756507475379016,0.013135141197370432
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,-3,-0.015523246492772088,0.010910330347871292
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,-2,-0.008146867624766248,0.007485781566177932
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,-1,0.0,0.0
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,0,0.010658252641827227,0.00785725358656946
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,1,0.023979847311208224,0.010069808404991894
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,2,0.029455981260890197,0.013730393109330871
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,3,0.03049877208349519,0.01584425118099724
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,4,0.023859881199795638,0.017799503342377582
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,5,0.030299736303168692,0.017752031552741843
+opening,"host owns the lines the plant connects to, per log of 1 + kW per customer",log residential price,stacked,6,0.03838239640237684,0.018986780504177604
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,-4,-0.0018505776405668105,0.01206461531372702
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,-3,-0.0012747690020341587,0.010988009420672894
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,-2,0.0016392394727899277,0.009506217067398941
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,-1,0.0,0.0
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,0,0.003508077232018505,0.005515190541301672
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,1,0.0029516015565597144,0.0071735265273293975
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,2,0.003950945986321376,0.007926827455238827
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,3,0.00505701361524181,0.00966072200919029
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,4,0.001835540536202323,0.010920391994516455
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,5,-0.0007534131332411886,0.01192952190451577
+retirement,"all plants, per log of 1 + kW per customer",log residential price,stacked,6,0.009136725233552707,0.013552603664967263

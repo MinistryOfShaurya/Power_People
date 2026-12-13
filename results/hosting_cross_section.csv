@@ -1,0 +1,49 @@
+outcome,measure,term,controls,weights,coef,se,p,n
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,state,each utility counts once,0.009929601207242051,0.008265916225014446,0.23542069076066305,3018
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,state,weighted by customers,0.04268457416717687,0.02587785020348041,0.10544983774604806,3018
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,"state, owner type, size and density",each utility counts once,0.0030442557223755128,0.00622917330967262,0.6272276655826435,2954
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,"state, owner type, size and density",weighted by customers,0.02478148724454047,0.013314836884136478,0.06872161150142339,2954
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,state,each utility counts once,-0.0010591167408855187,0.004834170643195381,0.8274902713610229,3018
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,state,weighted by customers,0.009659098909591659,0.008145989554735198,0.24143976073572096,3018
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,"state, owner type, size and density",each utility counts once,-0.007888716123428001,0.0035027246295046654,0.028826456307209213,2954
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,"state, owner type, size and density",weighted by customers,-0.010067460473528293,0.010408432362624558,0.3381736490819029,2954
+price,own and other capacity hosted per customer,l_own_kw_cust,state,each utility counts once,-0.03912052273658648,0.018058445358035392,0.03517853465287302,3018
+price,own and other capacity hosted per customer,l_other_kw_cust,state,each utility counts once,0.0043610592657498904,0.0036074755003040744,0.23250438012998773,3018
+price,own and other capacity hosted per customer,l_own_kw_cust,state,weighted by customers,0.009570393210908816,0.01217178530357719,0.4354914299817243,3018
+price,own and other capacity hosted per customer,l_other_kw_cust,state,weighted by customers,0.012783407547808,0.009449885214538281,0.18234238830327604,3018
+price,own and other capacity hosted per customer,l_own_kw_cust,"state, owner type, size and density",each utility counts once,-0.030482031225162617,0.015124653882867347,0.04936644122669972,2954
+price,own and other capacity hosted per customer,l_other_kw_cust,"state, owner type, size and density",each utility counts once,-0.004259314217918118,0.003036596872002288,0.1670225485599187,2954
+price,own and other capacity hosted per customer,l_own_kw_cust,"state, owner type, size and density",weighted by customers,-0.04794034043819748,0.016963935259980717,0.006802333701353277,2954
+price,own and other capacity hosted per customer,l_other_kw_cust,"state, owner type, size and density",weighted by customers,0.0035505686258592416,0.009685544705437928,0.7155073703667529,2954
+price,share of power from own plants,own_gen_share,state,each utility counts once,-0.028978467285535953,0.03902137405331183,0.461250820697317,1324
+price,share of power from own plants,own_gen_share,state,weighted by customers,0.01941144919213195,0.030794438433092437,0.5313908274845919,1324
+price,share of power from own plants,own_gen_share,"state, owner type, size and density",each utility counts once,-0.13985210074498036,0.06826503805182164,0.0458709694907138,1317
+price,share of power from own plants,own_gen_share,"state, owner type, size and density",weighted by customers,-0.13297351556666073,0.03461933961592173,0.0003524327934009726,1317
+price,share of customers within 5 km of a plant,hh_within_5km_share,state,each utility counts once,0.007427233045305772,0.03026120544040944,0.8071428238871055,2954
+price,share of customers within 5 km of a plant,hh_within_5km_share,state,weighted by customers,0.049525318390509096,0.18282915552833692,0.7876188369996849,2954
+price,share of customers within 5 km of a plant,hh_within_5km_share,"state, owner type, size and density",each utility counts once,0.049073714886119925,0.02745910073488969,0.08009838461692124,2954
+price,share of customers within 5 km of a plant,hh_within_5km_share,"state, owner type, size and density",weighted by customers,0.10272363941015496,0.13213073600033196,0.440637057203431,2954
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,state,each utility counts once,0.08182026464101946,0.00973652299194667,4.6467477770405255e-11,3018
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,state,weighted by customers,0.07516655526652714,0.01454335213955762,4.330526850949007e-06,3018
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,"state, owner type, size and density",each utility counts once,0.0074440293038171845,0.0074773692857742925,0.3243641268032945,2954
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,"state, owner type, size and density",weighted by customers,0.010527040634159032,0.010529863633831541,0.3223518525505548,2954
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,state,each utility counts once,0.06121979102050982,0.005930294813086038,6.928244103286844e-14,3018
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,state,weighted by customers,0.051213047214858365,0.007594212564680671,1.6554233283510698e-08,3018
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,"state, owner type, size and density",each utility counts once,0.015763205625145514,0.0050300995416601,0.0029126330477965093,2954
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,"state, owner type, size and density",weighted by customers,0.017850211010460026,0.006888582807716805,0.012563402867721144,2954
+bill,own and other capacity hosted per customer,l_own_kw_cust,state,each utility counts once,-0.000823775014603957,0.010046531268218278,0.9349839521030088,3018
+bill,own and other capacity hosted per customer,l_other_kw_cust,state,each utility counts once,0.06489009527894973,0.006190344538365416,4.11568873161834e-14,3018
+bill,own and other capacity hosted per customer,l_own_kw_cust,state,weighted by customers,-0.009287890340281185,0.011638138604730147,0.42868866447242576,3018
+bill,own and other capacity hosted per customer,l_other_kw_cust,state,weighted by customers,0.05557479201461947,0.007893938236871787,5.748095073922714e-09,3018
+bill,own and other capacity hosted per customer,l_own_kw_cust,"state, owner type, size and density",each utility counts once,0.014579761234149231,0.012152749784717223,0.23602128599622244,2954
+bill,own and other capacity hosted per customer,l_other_kw_cust,"state, owner type, size and density",each utility counts once,0.01474556378912039,0.005546026499321391,0.010564678138691044,2954
+bill,own and other capacity hosted per customer,l_own_kw_cust,"state, owner type, size and density",weighted by customers,0.002571383559437951,0.013060860066560693,0.8447381037245376,2954
+bill,own and other capacity hosted per customer,l_other_kw_cust,"state, owner type, size and density",weighted by customers,0.02012213138379223,0.007622549900253166,0.011094139635090362,2954
+bill,share of power from own plants,own_gen_share,state,each utility counts once,-0.09691351314704941,0.042819887211861085,0.02808303820863501,1324
+bill,share of power from own plants,own_gen_share,state,weighted by customers,-0.08315923103281445,0.029950702356409238,0.0077607748428162125,1324
+bill,share of power from own plants,own_gen_share,"state, owner type, size and density",each utility counts once,-0.005109668140790946,0.0527380105578526,0.9232107327200532,1317
+bill,share of power from own plants,own_gen_share,"state, owner type, size and density",weighted by customers,-0.032101899391724115,0.040639430347171254,0.4333806470246592,1317
+bill,share of customers within 5 km of a plant,hh_within_5km_share,state,each utility counts once,-0.013439522666943591,0.03396968395845813,0.6940932464032036,2954
+bill,share of customers within 5 km of a plant,hh_within_5km_share,state,weighted by customers,-0.283996650009067,0.05171909429071348,1.4082886313120646e-06,2954
+bill,share of customers within 5 km of a plant,hh_within_5km_share,"state, owner type, size and density",each utility counts once,0.05527269331103975,0.02628799797254345,0.040662920942584196,2954
+bill,share of customers within 5 km of a plant,hh_within_5km_share,"state, owner type, size and density",weighted by customers,-0.008710785652667807,0.05179442193221563,0.8671339400074735,2954

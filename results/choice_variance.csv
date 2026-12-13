@@ -1,0 +1,3 @@
+states,households,households_share_with_bundled_price,sd_within_state_all_customers,sd_within_state_bundled,households_within_5km_share,supplier_share_mean
+retail-choice states,53226050,0.8991911476939585,0.17347976566942724,0.1790026737580306,0.23182719739676344,0.2206528732394397
+states without retail choice,68269965,1.0,0.11127216733281589,0.11127225198277312,0.10749318532681246,5.195629416876383e-07

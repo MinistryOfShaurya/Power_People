@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Raw files are fetched by 00_download.py (about 20 GB); the list of sources and the download log are stored
+data_raw/*
+!data_raw/README.md
+!data_raw/download_log.csv
+# Built by the scripts; the large tables are not stored
+data_processed/*
+!data_processed/README.md
+!data_processed/generators.csv
+!data_processed/plants.csv
+# Vector copies written by the figure scripts; only the PNGs are stored
+/figures/*.pdf
+# Map layers are written by 15_map_layers.py (about 50 MB); the project file is stored
+qgis/power_people.gpkg
+qgis/*.gpkg-shm
+qgis/*.gpkg-wal
+# QGIS backups
+*.qgz~
+*.qgs~

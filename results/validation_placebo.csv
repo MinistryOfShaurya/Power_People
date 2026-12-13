@@ -1,0 +1,3 @@
+events,estimate_pct,se_pct,random_mean_pct,random_sd_pct,share_of_random_draws_as_large,draws
+"openings, all plants",0.18188803354748026,0.7239056374365237,0.018882902447035395,0.6277365280977327,0.775,1000
+"openings, plant run by the host utility",1.9926564916515301,1.674289330950037,0.0020976760092982828,1.1870091618370862,0.101,1000

@@ -1,0 +1,97 @@
+sample,outcome,capacity,term,weights,coef,se,p,counties,county_years,counties_with_change
+all counties,"property tax per resident, 2022 USD",all capacity,kw_all,each county counts once,3.5062760092346563,1.2778076173259678,0.008511401389422683,3112,9333,2158
+all counties,"property tax per resident, 2022 USD",all capacity,kw_all,weighted by people,2.304392781392423,0.8289424314752735,0.0077421942785303585,3112,9333,2158
+all counties,"property tax per resident, 2022 USD",by kind,kw_fossil,each county counts once,-0.09387191748185042,1.3891133319816922,0.9464031867154727,3112,9333,1342
+all counties,"property tax per resident, 2022 USD",by kind,kw_nuclear,each county counts once,15.18620468634946,15.094336207299401,0.31941909801399687,3112,9333,61
+all counties,"property tax per resident, 2022 USD",by kind,kw_hydro,each county counts once,24.107022347615704,11.334751620539883,0.03860190671157052,3112,9333,576
+all counties,"property tax per resident, 2022 USD",by kind,kw_wind,each county counts once,3.0293794816861923,0.909740487293224,0.0016758400911541208,3112,9333,489
+all counties,"property tax per resident, 2022 USD",by kind,kw_solar,each county counts once,17.917249616226012,2.148460491721938,6.788761021630998e-11,3112,9333,951
+all counties,"property tax per resident, 2022 USD",by kind,kw_fossil,weighted by people,2.4903331058260467,1.1139147586367562,0.03006019544896845,3112,9333,1342
+all counties,"property tax per resident, 2022 USD",by kind,kw_nuclear,weighted by people,19.106373184795633,13.70110004513273,0.16958351600347138,3112,9333,61
+all counties,"property tax per resident, 2022 USD",by kind,kw_hydro,weighted by people,31.185991807130048,11.228871473805661,0.007795912297321145,3112,9333,576
+all counties,"property tax per resident, 2022 USD",by kind,kw_wind,weighted by people,2.68789094752224,1.0417202988957837,0.01298807341832524,3112,9333,489
+all counties,"property tax per resident, 2022 USD",by kind,kw_solar,weighted by people,-3.4435394722664334,10.715492052615284,0.7493321535491796,3112,9333,951
+all counties,"log property tax per resident, per cent",all capacity,kw_all,each county counts once,0.12857876768787377,0.024429088717216014,3.269523739394327e-06,3112,9333,2158
+all counties,"log property tax per resident, per cent",all capacity,kw_all,weighted by people,0.15404773875025984,0.04357120004422781,0.0009128968402714402,3112,9333,2158
+all counties,"log property tax per resident, per cent",by kind,kw_fossil,each county counts once,0.14918433349989038,0.06730327793859112,0.031422861661599424,3112,9333,1342
+all counties,"log property tax per resident, per cent",by kind,kw_nuclear,each county counts once,0.5773416162625188,0.32573390372744954,0.08266918059246883,3112,9333,61
+all counties,"log property tax per resident, per cent",by kind,kw_hydro,each county counts once,1.9176952961398215,0.41489209147973416,2.8810190840960263e-05,3112,9333,576
+all counties,"log property tax per resident, per cent",by kind,kw_wind,each county counts once,0.10944197178617882,0.025006971156410603,6.486460201904649e-05,3112,9333,489
+all counties,"log property tax per resident, per cent",by kind,kw_solar,each county counts once,0.26107849428594593,0.03910846196481787,2.3112870095849244e-08,3112,9333,951
+all counties,"log property tax per resident, per cent",by kind,kw_fossil,weighted by people,0.22032584129917224,0.06487197728831239,0.0013800724467486973,3112,9333,1342
+all counties,"log property tax per resident, per cent",by kind,kw_nuclear,weighted by people,0.7304210720234132,0.28537446117159126,0.013687195618947963,3112,9333,61
+all counties,"log property tax per resident, per cent",by kind,kw_hydro,weighted by people,2.371246566087544,0.8476704881527384,0.007392381720571872,3112,9333,576
+all counties,"log property tax per resident, per cent",by kind,kw_wind,weighted by people,0.1596836539366905,0.03702390158302039,7.979780042182537e-05,3112,9333,489
+all counties,"log property tax per resident, per cent",by kind,kw_solar,weighted by people,-0.4282298903842406,0.5299447440594456,0.4230398398638973,3112,9333,951
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",all capacity,kw_all,each county counts once,3.437587330632638,1.7823980001614215,0.059701986661971476,3112,9333,2158
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",all capacity,kw_all,weighted by people,2.509957236674605,0.9788902265488613,0.013530268400154588,3112,9333,2158
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_fossil,each county counts once,-0.26806324559648986,1.580676081746683,0.8660471023036233,3112,9333,1342
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_nuclear,each county counts once,17.649780093920185,15.703929349698383,0.26664137617783906,3112,9333,61
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_hydro,each county counts once,28.3461060331351,13.446976428750867,0.04027872897520856,3112,9333,576
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_wind,each county counts once,2.7908281918048554,1.3871861496355145,0.04986572770452889,3112,9333,489
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_solar,each county counts once,19.29811319222518,2.7504669369860006,6.941934048033328e-09,3112,9333,951
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_fossil,weighted by people,1.8963928330999753,1.1040096030208242,0.09229132405270879,3112,9333,1342
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_nuclear,weighted by people,26.18407428144988,19.290392156792322,0.18101385369337944,3112,9333,61
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_hydro,weighted by people,29.375338162885885,11.232360984803,0.01188099670741432,3112,9333,576
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_wind,weighted by people,3.327337013680037,0.8025527090605485,0.0001369351844397951,3112,9333,489
+all counties,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_solar,weighted by people,-2.6972689057241475,11.101446654823134,0.8090673901809008,3112,9333,951
+all counties,"all local taxes per resident, 2022 USD",all capacity,kw_all,each county counts once,3.0687425846936236,1.392471339396975,0.032367482867857,3112,9333,2158
+all counties,"all local taxes per resident, 2022 USD",all capacity,kw_all,weighted by people,1.8272599106080336,1.0715041773221181,0.09459886517649446,3112,9333,2158
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_fossil,each county counts once,-0.1183805667270485,1.2791000271077677,0.9266463587177887,3112,9333,1342
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_nuclear,each county counts once,19.963059792347806,15.514991116400996,0.20437175667499072,3112,9333,61
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_hydro,each county counts once,29.72694714987907,13.447379570402507,0.03186192963309695,3112,9333,576
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_wind,each county counts once,2.4688068503488627,1.0268406842378088,0.020112638005674748,3112,9333,489
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_solar,each county counts once,17.616273949631847,2.134787009133227,9.187327615210956e-11,3112,9333,951
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_fossil,weighted by people,2.307406145239842,1.1983486985102552,0.060103831261026266,3112,9333,1342
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_nuclear,weighted by people,32.81858929198963,20.046315052615792,0.1081420403106286,3112,9333,61
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_hydro,weighted by people,55.03534176482,17.214130195446234,0.0024573487056963423,3112,9333,576
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_wind,weighted by people,1.8709001431968015,0.9097814552902137,0.04519958631125862,3112,9333,489
+all counties,"all local taxes per resident, 2022 USD",by kind,kw_solar,weighted by people,-6.887596083976459,14.330532955123976,0.6329672830721841,3112,9333,951
+without Texas,"property tax per resident, 2022 USD",all capacity,kw_all,each county counts once,1.6213725982125602,1.1194344908853382,0.15414816143244336,2865,8592,1991
+without Texas,"property tax per resident, 2022 USD",all capacity,kw_all,weighted by people,1.6539811408386518,1.0204310734892763,0.11173730046134495,2865,8592,1991
+without Texas,"property tax per resident, 2022 USD",by kind,kw_fossil,each county counts once,0.636588483538313,1.5517980507405724,0.6835039441662788,2865,8592,1252
+without Texas,"property tax per resident, 2022 USD",by kind,kw_nuclear,each county counts once,-2.323987287695517,6.849610594400687,0.7359045507494644,2865,8592,59
+without Texas,"property tax per resident, 2022 USD",by kind,kw_hydro,each county counts once,23.955965601798493,11.300554182623292,0.03932396847988288,2865,8592,558
+without Texas,"property tax per resident, 2022 USD",by kind,kw_wind,each county counts once,2.228229356823692,1.425267281986949,0.12467302944815442,2865,8592,417
+without Texas,"property tax per resident, 2022 USD",by kind,kw_solar,each county counts once,3.6285163246771686,3.5499655875948255,0.3119531703464886,2865,8592,900
+without Texas,"property tax per resident, 2022 USD",by kind,kw_fossil,weighted by people,1.8472190922257874,1.1736969080325477,0.12223113336489516,2865,8592,1252
+without Texas,"property tax per resident, 2022 USD",by kind,kw_nuclear,weighted by people,13.81797371426341,13.126887484725835,0.2978849159848444,2865,8592,59
+without Texas,"property tax per resident, 2022 USD",by kind,kw_hydro,weighted by people,31.476289629463384,11.418636059856144,0.008289062155394303,2865,8592,558
+without Texas,"property tax per resident, 2022 USD",by kind,kw_wind,weighted by people,4.088237408137285,0.9546480083452499,9.05235942904654e-05,2865,8592,417
+without Texas,"property tax per resident, 2022 USD",by kind,kw_solar,weighted by people,-29.70436401673296,21.041317047407034,0.16462005700832166,2865,8592,900
+without Texas,"log property tax per resident, per cent",all capacity,kw_all,each county counts once,0.10840114047525083,0.03661342224147485,0.0047988788815329,2865,8592,1991
+without Texas,"log property tax per resident, per cent",all capacity,kw_all,weighted by people,0.15167532280005125,0.06271795126268555,0.019517902044523666,2865,8592,1991
+without Texas,"log property tax per resident, per cent",by kind,kw_fossil,each county counts once,0.1470175241033877,0.08191746552926947,0.07913361061250267,2865,8592,1252
+without Texas,"log property tax per resident, per cent",by kind,kw_nuclear,each county counts once,0.274991151202372,0.31910821559383545,0.39320118417210875,2865,8592,59
+without Texas,"log property tax per resident, per cent",by kind,kw_hydro,each county counts once,1.9120872296136737,0.41479359931329135,3.1050218942906986e-05,2865,8592,558
+without Texas,"log property tax per resident, per cent",by kind,kw_wind,each county counts once,0.09085285675026204,0.04077421659986643,0.030690096974274887,2865,8592,417
+without Texas,"log property tax per resident, per cent",by kind,kw_solar,each county counts once,0.24218690935084725,0.29876326512963963,0.4216631899156432,2865,8592,900
+without Texas,"log property tax per resident, per cent",by kind,kw_fossil,weighted by people,0.20679667237816354,0.07899336794706573,0.011867094843196722,2865,8592,1252
+without Texas,"log property tax per resident, per cent",by kind,kw_nuclear,weighted by people,0.6526690618932798,0.30143392315296036,0.03548052848712283,2865,8592,59
+without Texas,"log property tax per resident, per cent",by kind,kw_hydro,weighted by people,2.3866268689852674,0.8582682036790169,0.007778212308145338,2865,8592,558
+without Texas,"log property tax per resident, per cent",by kind,kw_wind,weighted by people,0.2065028629187388,0.03770788772767242,1.653243825207021e-06,2865,8592,417
+without Texas,"log property tax per resident, per cent",by kind,kw_solar,weighted by people,-1.6398543663793206,1.1563837726672994,0.1627615716501771,2865,8592,900
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",all capacity,kw_all,each county counts once,0.6630321036058848,1.2044476373425177,0.5845928594778672,2865,8592,1991
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",all capacity,kw_all,weighted by people,1.5964819474125196,1.092757314536134,0.15067812285012505,2865,8592,1991
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_fossil,each county counts once,0.7674595739943162,1.7000951216189197,0.6537619266884587,2865,8592,1252
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_nuclear,each county counts once,-0.3913996026653897,6.649665804906769,0.9533131383463632,2865,8592,59
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_hydro,each county counts once,27.737251421152063,13.16960958012267,0.04055883873185076,2865,8592,558
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_wind,each county counts once,0.9497782755174927,1.5399708397203922,0.5403753084934799,2865,8592,417
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_solar,each county counts once,1.0235602072780765,4.649155127101709,0.8266996860300324,2865,8592,900
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_fossil,weighted by people,1.527256474094878,1.2944967238997125,0.24401426258755327,2865,8592,1252
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_nuclear,weighted by people,21.064988715232804,19.493402804385997,0.28537948717205314,2865,8592,59
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_hydro,weighted by people,29.199077175174505,11.234905687679383,0.012452997466077404,2865,8592,558
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_wind,weighted by people,4.155644608685759,1.023716781323196,0.00018473638944132423,2865,8592,417
+without Texas,"property tax and miscellaneous revenue (U99) per resident, 2022 USD",by kind,kw_solar,weighted by people,-30.993862348909886,20.596743466923552,0.1390681133680663,2865,8592,900
+without Texas,"all local taxes per resident, 2022 USD",all capacity,kw_all,each county counts once,0.9555400342006947,1.139088929490366,0.40579235603158587,2865,8592,1991
+without Texas,"all local taxes per resident, 2022 USD",all capacity,kw_all,weighted by people,0.8001478679512164,1.166165053780568,0.49599836152992444,2865,8592,1991
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_fossil,each county counts once,0.5352165134300821,1.4400762631472979,0.7118174974331664,2865,8592,1252
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_nuclear,each county counts once,2.0184486331312006,7.825511033836687,0.7975855725198261,2865,8592,59
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_hydro,each county counts once,29.474024871306426,13.42104986635389,0.03305424327752255,2865,8592,558
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_wind,each county counts once,1.3468722725488342,1.4635782657358398,0.3621363992687133,2865,8592,417
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_solar,each county counts once,3.3484293404561987,4.3879999799227685,0.44922438562055667,2865,8592,900
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_fossil,weighted by people,1.5772651965572337,1.121343339732681,0.1661283330863381,2865,8592,1252
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_nuclear,weighted by people,28.211261987620244,20.628129225784335,0.17793821676527263,2865,8592,59
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_hydro,weighted by people,55.50506513227218,17.356860263414006,0.0024783689109725802,2865,8592,558
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_wind,weighted by people,2.7491985542031587,1.2004390989421894,0.026545268261552735,2865,8592,417
+without Texas,"all local taxes per resident, 2022 USD",by kind,kw_solar,weighted by people,-43.470432862885126,26.76891453632719,0.11108281628507218,2865,8592,900

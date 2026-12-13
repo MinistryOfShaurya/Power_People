@@ -1,0 +1,23 @@
+outcome,measure,term,design,weights,coef,se,p,n,utilities
+price,capacity hosted per customer,l_host_kw_cust,utility and state-by-year effects,each utility counts once,-0.004234832110731438,0.0025851683095741637,0.10164267505809267,30552,1273
+price,capacity hosted per customer,l_host_kw_cust,utility and state-by-year effects,weighted by customers,-0.012050919750908188,0.010023062230365932,0.229463665451884,30552,1273
+price,own and other capacity hosted per customer,l_own_kw_cust,utility and state-by-year effects,each utility counts once,0.012570547273074887,0.009111261940851564,0.16793032580822598,30552,1273
+price,own and other capacity hosted per customer,l_other_kw_cust,utility and state-by-year effects,each utility counts once,-0.004493189203815973,0.0025544325810348436,0.07882175919463084,30552,1273
+price,own and other capacity hosted per customer,l_own_kw_cust,utility and state-by-year effects,weighted by customers,-0.01027151652287809,0.021117867506411397,0.6267745682914185,30552,1273
+price,own and other capacity hosted per customer,l_other_kw_cust,utility and state-by-year effects,weighted by customers,-0.014352792807780256,0.010714506378237433,0.1806256317736559,30552,1273
+price,share of power from own plants,own_gen_share,utility and state-by-year effects,each utility counts once,-0.005521038408997895,0.022575787899345105,0.8068398841617433,30537,1273
+price,share of power from own plants,own_gen_share,utility and state-by-year effects,weighted by customers,-0.0013538506853925103,0.05853602196229912,0.9815513954971362,30537,1273
+bill,capacity hosted per customer,l_host_kw_cust,utility and state-by-year effects,each utility counts once,0.00437651540981892,0.0036616186914859967,0.23221582083036935,30552,1273
+bill,capacity hosted per customer,l_host_kw_cust,utility and state-by-year effects,weighted by customers,0.017379676484152853,0.007976039168392202,0.029515735422736545,30552,1273
+bill,own and other capacity hosted per customer,l_own_kw_cust,utility and state-by-year effects,each utility counts once,0.019706094047703,0.008565807207980445,0.021578076505434206,30552,1273
+bill,own and other capacity hosted per customer,l_other_kw_cust,utility and state-by-year effects,each utility counts once,0.0035750054376711034,0.0036096272656012695,0.3221628629367856,30552,1273
+bill,own and other capacity hosted per customer,l_own_kw_cust,utility and state-by-year effects,weighted by customers,0.007414248437044895,0.017812882637128536,0.677312243277025,30552,1273
+bill,own and other capacity hosted per customer,l_other_kw_cust,utility and state-by-year effects,weighted by customers,0.011091033996021082,0.008694547398690976,0.202318902180925,30552,1273
+bill,share of power from own plants,own_gen_share,utility and state-by-year effects,each utility counts once,0.008633395226346974,0.019783752190261884,0.6626291850097459,30537,1273
+bill,share of power from own plants,own_gen_share,utility and state-by-year effects,weighted by customers,0.00011663024176522062,0.04143971193236257,0.997754833367205,30537,1273
+price,capacity hosted per customer,l_host_kw_cust,"change from first to last three years, within state",each utility counts once,-0.007345710455616645,0.004986334202470002,0.14710082583258607,1273,1273
+price,own and other capacity hosted per customer,l_own_kw_cust,"change from first to last three years, within state",each utility counts once,-0.006350667738417224,0.01710935962357733,0.7121028754244123,1273,1273
+price,own and other capacity hosted per customer,l_other_kw_cust,"change from first to last three years, within state",each utility counts once,-0.0066560299383533654,0.0053502038925085935,0.2193921679853835,1273,1273
+bill,capacity hosted per customer,l_host_kw_cust,"change from first to last three years, within state",each utility counts once,0.005614064582382489,0.005380332242101859,0.3018643635410346,1273,1273
+bill,own and other capacity hosted per customer,l_own_kw_cust,"change from first to last three years, within state",each utility counts once,-0.004938434293834011,0.01381445853891875,0.7222654391674684,1273,1273
+bill,own and other capacity hosted per customer,l_other_kw_cust,"change from first to last three years, within state",each utility counts once,0.006215990056607762,0.005715483131740037,0.28210561766746167,1273,1273

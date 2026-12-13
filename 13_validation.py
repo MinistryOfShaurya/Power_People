@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""
+Checks on the data and on the main results
+
+Each check is one row with what was measured, the value, the range it should fall in and whether it does.
+    1  prices in the utility table against the raw EIA-861 sales files (2020 and 2023)
+    2  national price in every year against revenue over sales of all sellers
+    3  tract table: people, households, bands, one row per tract, prices in a plausible range
+    4  households placed with each utility against the customers it reports
+    5  distances from the search tree against direct great-circle distances for a sample
+    6  the bill households report (ACS) against the bill their utility reports (EIA-861) and against LEAD
+    7  the regression routine against least squares with explicit dummies, and its clustered standard errors against statsmodels
+    8  event study: the estimate against the same design with the events dealt to random utilities of the same state (1,000 draws)
+    9  tracts of earlier censuses: people, centres, poverty, states
+   10  block groups of 2000, 2010 and 2020 and blocks of 2020: people against the published counts
+The ranges are the author's own tolerances, not external benchmarks.
+
+Output: results/validation.csv, results/validation_placebo.csv
+"""
+import glob, zipfile
+import numpy as np, pandas as pd
+from common import *
+import did
+
+R = []
+def check(group, what, value, lo, hi):
+    ok = bool(np.isfinite(value) and lo <= value <= hi)
+    R.append({'check': group, 'what': what, 'value': value, 'lowest_allowed': lo, 'highest_allowed': hi, 'passed': ok})
+    print(('ok   ' if ok else 'FAIL ') + f'{group:10s} {what}: {value:.6g}')
+
+
+U = pd.read_csv(os.path.join(PROC, 'utility_year.csv'))
+t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'))
+
+# ---- 1. raw EIA-861 ----
+for y in (2020, 2023):
+    f = os.path.join(RAW, 'eia861', f'f861{y}.zip')
+    if not os.path.exists(f): continue
+    with zipfile.ZipFile(f) as z:
+        raw = pd.read_excel(z.open(f'Sales_Ult_Cust_{y}.xlsx'), sheet_name='States', header=2)
+    raw = raw.iloc[:, [1, 3, 6, 7, 8, 9, 10, 11]]; raw.columns = ['id', 'part', 'state', 'own', 'ba', 'rev', 'mwh', 'cust']
+    raw = raw[raw.part.isin(['A', 'C']) | raw.part.isna()].copy()
+    for c in ['id', 'rev', 'mwh', 'cust']: raw[c] = pd.to_numeric(raw[c], errors='coerce')
+    raw = raw[(raw.mwh > 0) & ~raw.id.isin([88888, 99999])]
+    a = raw[raw.part == 'A'].groupby(['id', 'state'])[['rev', 'mwh', 'cust']].sum(); a['price'] = 100 * a.rev / a.mwh          # thousand USD over MWh, in c/kWh
+    a.index.names = ['utility_id_eia', 'state']
+    b = U[(U.year == y) & (U.choice_share == 0) & (U.short_form != 1) & (U.kind != 'rep')].set_index(['utility_id_eia', 'state'])
+    m = a.join(b[['res_price', 'res_customers']], how='inner')
+    check('eia861', f'{y}: bundled utilities matched to the raw file', len(m), 800, 5000)
+    check('eia861', f'{y}: largest price difference from the raw file, c/kWh', (m.price - m.res_price).abs().max(), 0, 0.005)
+    check('eia861', f'{y}: customers in the table over customers in the raw file', m.res_customers.sum() / m.cust.sum(), 0.999, 1.001)
+
+# ---- 2. national price ----
+for y in (2001, 2010, 2022, 2024):
+    d = U[U.year == y]
+    check('national', f'{y}: revenue over sales, c/kWh', d.res_revenue.sum() / d.res_mwh.sum() / 10, {2001: 8.3, 2010: 11.3, 2022: 14.8, 2024: 16.2}[y],
+          {2001: 8.9, 2010: 11.8, 2022: 15.3, 2024: 16.8}[y])
+d = U[U.year == YEAR]
+check('national', 'residential customers in the table, million', d.res_customers.sum() / 1e6, 130, 145)
+
+# ---- 3. tract table ----
+check('tracts', 'tracts listed twice', int(t.geoid.duplicated().sum()), 0, 0)
+check('tracts', 'people, million', t['pop'].sum() / 1e6, 325, 340)
+check('tracts', 'households, million', t.hh.sum() / 1e6, 120, 135)
+check('tracts', 'share of people with a utility price', t['pop'][t.res_price.notna()].sum() / t['pop'].sum(), 0.995, 1.0)
+check('tracts', 'lowest price, c/kWh', t.res_price.min(), 2, 60); check('tracts', 'highest price, c/kWh', t.res_price.max(), 2, 150)
+check('tracts', 'share of households paying more than 50 c/kWh', t.hh[t.res_price > 50].sum() / t.hh.sum(), 0, 0.001)
+check('tracts', 'band shares add to one', t.groupby('band')['pop'].sum().sum() / t['pop'].sum(), 0.999999, 1.000001)
+check('tracts', 'household-weighted price over customer-weighted price of utilities', wmean(t.res_price, t.hh) / wmean(d.res_price, d.res_customers), 0.98, 1.02)
+check('tracts', 'share of households with a reported electricity bill', t.hh[t.bill_acs.notna()].sum() / t.hh.sum(), 0.97, 1.0)
+check('tracts', 'LEAD households over ACS households', t.lead_households.sum() / t.households.sum(), 0.93, 1.05)
+
+# ---- 4. territories ----
+K = pd.read_csv(os.path.join(OUT, 'territory_check.csv'))
+check('territory', 'households placed against customers, total mismatch', (K.households_placed - K.customers_scaled).abs().sum() / K.customers_scaled.sum(), 0, 0.03)
+check('territory', 'customers at utilities placed within 10%', K.customers_scaled[(K.ratio - 1).abs() <= 0.1].sum() / K.customers_scaled.sum(), 0.9, 1.0)
+check('territory', 'tracts served by one utility', (t.main_share >= 0.99).mean(), 0.9, 1.0)
+files = [f for e in ('gpkg', 'geojson', 'shp') for f in sorted(glob.glob(os.path.join(RAW, 'service_territories', '*.' + e)))]
+if files:
+    check('territory', 'households whose main utility is mapped over the tract centre', wmean(t.main_mapped, t.hh), 0.85, 1.0)
+    check('territory', 'correlation of the price with the price under county lists alone', t[['res_price', 'res_price_list']].corr().iat[0, 1], 0.85, 1.0)
+    check('territory', 'correlation of the price with the price under mapped territories taken as exact', t[['res_price', 'res_price_map']].corr().iat[0, 1], 0.85, 1.0)
+
+# ---- 5. distances ----
+P = pd.read_csv(os.path.join(PROC, 'plants.csv')); P = P[P.cap_mw >= 25]
+s = t.sample(300, random_state=1)
+la, lo = np.radians(s.lat.to_numpy())[:, None], np.radians(s.lon.to_numpy())[:, None]; pa, po = np.radians(P.lat.to_numpy())[None], np.radians(P.lon.to_numpy())[None]
+h = np.sin((pa - la) / 2) ** 2 + np.cos(la) * np.cos(pa) * np.sin((po - lo) / 2) ** 2
+direct = (2 * R_EARTH * np.arcsin(np.sqrt(h))).min(axis=1)
+check('distance', 'largest gap between tree and direct distance for 300 tracts, km', np.abs(direct - s.d25.to_numpy()).max(), 0, 0.01)
+
+# ---- 6. three measures of the bill ----
+a = t.dropna(subset=['bill_acs', 'res_bill', 'utility_id_eia'])
+g = a.groupby(['utility_id_eia', 'state_fips'])
+u = pd.DataFrame({'acs': g.apply(lambda d: wmean(d.bill_acs, d.elec_charged_hh), include_groups=False),
+                  'eia': g.apply(lambda d: wmean(d.res_bill, d.hh), include_groups=False), 'hh': g.hh.sum()}).dropna()
+u = u[u.hh >= 5000]
+w = u.hh / u.hh.sum(); cw = lambda x, y: (w * (x - (w * x).sum()) * (y - (w * y).sum())).sum() / np.sqrt((w * (x - (w * x).sum()) ** 2).sum() * (w * (y - (w * y).sum()) ** 2).sum())
+check('bills', 'utilities compared (5,000 households or more)', len(u), 300, 5000)
+check('bills', 'correlation of the ACS bill with the EIA-861 bill across utilities, household-weighted', cw(u.acs, u.eia), 0.6, 1.0)
+check('bills', 'ACS bill over EIA-861 bill, all households', wmean(a.bill_acs, a.elec_charged_hh) / wmean(a.res_bill, a.hh), 0.8, 1.4)
+b = t.dropna(subset=['bill_acs', 'lead_elec_per_hh'])
+check('bills', 'correlation of the ACS bill with the LEAD bill across tracts', np.corrcoef(b.bill_acs, b.lead_elec_per_hh)[0, 1], 0.5, 1.0)
+
+# ---- 7. the regression routine ----
+s = t.dropna(subset=['res_price', 'pop_density_km2', 'med_hh_income', 'utility_id_eia']).sample(6000, random_state=2).copy()
+s['lp'] = np.log(s.res_price); s['ld'] = np.log(s.pop_density_km2.clip(lower=0.1)); s['li'] = np.log(s.med_hh_income); s['near'] = (s.d25 <= 5).astype(float)
+r = fe_ols(s, 'lp', ['near', 'ld', 'li'], fe=['state_fips'], w='hh', cluster='utility_id_eia')
+Dm = pd.get_dummies(s.state_fips, dtype=float).to_numpy(); X = np.c_[s[['near', 'ld', 'li']].to_numpy(float), Dm]; sw = np.sqrt(s.hh.to_numpy(float))
+beta = np.linalg.lstsq(X * sw[:, None], s.lp.to_numpy() * sw, rcond=None)[0][:3]
+check('regression', 'largest gap between the routine and least squares with dummies', np.abs(beta - r.coef.to_numpy()).max(), 0, 1e-8)
+# clustered standard errors against statsmodels (weighted least squares with state dummies, CR1 by utility). statsmodels counts
+# the dummies among the regressors in its small-sample factor and the routine does not, a ratio of about sqrt((n - 3) / (n - 3 - states))
+import statsmodels.api as sm
+m = sm.WLS(s.lp.to_numpy(), X, weights=s.hh.to_numpy(float)).fit(cov_type='cluster', cov_kwds={'groups': pd.factorize(s.utility_id_eia)[0]})
+k_fe = Dm.shape[1]; adj = np.sqrt((len(s) - 3) / (len(s) - 3 - k_fe))
+check('regression', 'largest relative gap between clustered standard errors of the routine and of statsmodels', np.abs(m.bse[:3] / adj / r.se.to_numpy() - 1).max(), 0, 1e-6)
+
+# ---- 8. event study against random dates ----
+EV = pd.read_csv(os.path.join(PROC, 'plant_events.csv')); HOST = pd.read_csv(os.path.join(PROC, 'plant_utility.csv')).set_index('plant_id').host_utility_id
+us = lambda d: d.utility_id_eia.astype(int).astype(str) + '_' + d.state
+V = U[(U.kind != 'rep') & (U.short_form != 1)].copy(); V['us'] = us(V); n = V.groupby('us').year.nunique(); V = V[V.us.isin(n.index[n == len(YEARS)])]; V['lp'] = np.log(V.res_price)
+E = EV.groupby(['plant_id', 'year', 'event']).agg(mw=('mw', 'sum'), fips=('county_fips', 'first'), state=('state', 'first'), operator=('utility_id_eia', 'first')).reset_index()
+E = E[(E.mw >= 100) & E.fips.notna() & E.year.between(2002, 2024) & (E.event == 'opening')]            # the events of 09_event_study.py
+E['host'] = E.plant_id.map(HOST); E = E.dropna(subset=['host']); E['us'] = E.host.astype(int).astype(str) + '_' + E.state
+E = E[E.us.isin(set(V.us))].reset_index(drop=True)
+rng = np.random.default_rng(7); pool = V.drop_duplicates('us').groupby('state').us.apply(list).to_dict(); rows = []
+for label, own in [('openings, all plants', np.ones(len(E), bool)), ('openings, plant run by the host utility', (E.operator == E.host).to_numpy())]:
+    po = did.stacked(V, E[own].groupby('us').year.min(), E[['us', 'year']], 'lp')[1]; est, se = po.coef.iat[0], po.se.iat[0]
+    draws = []
+    for _ in range(1000):                             # the same events, each handed to a random utility of the same state
+        f = E[['state', 'year']].copy()
+        f['us'] = [pool[s][rng.integers(len(pool[s]))] for s in f.state]
+        draws.append(did.stacked(V, f[own].groupby('us').year.min(), f[['us', 'year']], 'lp')[1].coef.iat[0])
+    draws = np.array(draws); p = (np.abs(draws) >= abs(est)).mean()
+    rows.append({'events': label, 'estimate_pct': 100 * est, 'se_pct': 100 * se, 'random_mean_pct': 100 * draws.mean(), 'random_sd_pct': 100 * draws.std(ddof=1),
+                 'share_of_random_draws_as_large': p, 'draws': len(draws)})
+    check('placebo', f'{label}: mean of estimates with random hosts, %', 100 * draws.mean(), -0.5, 0.5)
+    check('placebo', f'{label}: spread of estimates with random hosts over the reported standard error', draws.std(ddof=1) / se, 0.5, 2.0)
+pd.DataFrame(rows).to_csv(os.path.join(OUT, 'validation_placebo.csv'), index=False)
+
+# ---- 9. tracts of earlier censuses ----
+Hh = pd.read_parquet(os.path.join(PROC, 'tracts_hist.parquet'))
+for y, (lo, hi), (plo, phi) in [(1990, (246, 251), (0.125, 0.137)), (2000, (278, 285), (0.118, 0.130)), (2010, (298, 310), (0.130, 0.145))]:
+    h = Hh[Hh.year == y]                          # published: 248.7 and 281.4 million people, ACS 2006-2010 about 303 million; poverty 13.1%, 12.4%, 13.8%
+    check('history', f'{y}: people in tracts, million', h['pop'].sum() / 1e6, lo, hi)
+    check('history', f'{y}: share of people in tracts with a centre', h['pop'][h.lat.notna()].sum() / h['pop'].sum(), 0.995, 1.0)
+    check('history', f'{y}: poverty rate, weighted by people', wmean(h.poverty_rate, h['pop']), plo, phi)
+    check('history', f'{y}: states', h.state_fips.nunique(), 51, 51)
+
+# ---- 10. block groups and blocks ----
+for y, (lo, hi) in [(2000, (281.0, 281.8)), (2010, (308.4, 309.1)), (2020, (331.0, 331.9))]:     # published: 281.4, 308.7 and 331.4 million
+    check('blocks', f'{y}: people in block groups with a centre, million', blockgroups(y)['pop'].sum() / 1e6, lo, hi)
+check('blocks', '2020: people in census blocks, million', blocks2020()['pop'].sum() / 1e6, 331.0, 331.9)
+
+V = pd.DataFrame(R); V.to_csv(os.path.join(OUT, 'validation.csv'), index=False)
+print(f'{int(V.passed.sum())} of {len(V)} checks passed')

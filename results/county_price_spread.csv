@@ -1,0 +1,5 @@
+counties_group,counties,households_share
+all counties,3144,1.0
+tract prices differ by more than 1%,2203,0.8003382685635767
+tracts within 2 km of a plant and tracts farther away,503,0.5804393108885788
+both conditions,400,0.46857014492941684
