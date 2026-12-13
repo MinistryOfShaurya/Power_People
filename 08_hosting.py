@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """
-Do utilities that host generation charge less
+Utilities that host generation: price and bill
 
-A plant is hosted by the utility that serves the tract nearest to it (05_territories.py). For every utility and state the
-capacity and generation hosted are set against customers and sales, next to the share of the utility's power that comes
-from its own plants (EIA-861). The cross-section is for YEAR; the panel follows the utilities that report in all years
-and asks whether the price moves when hosted or own capacity changes (utility and state-by-year effects).
+Host = utility serving the tract nearest the plant (05_territories.py)
+Capacity and generation hosted vs customers and sales, + share of the utility's power from its own plants (EIA-861)
+Cross-section for YEAR. Panel = utilities reporting every year, utility + state-by-year effects
 
-Output: results/hosting_utilities.csv      one row per utility and state in YEAR
-        results/hosting_groups.csv         price and bill of utilities that host no generation and of thirds of those that host some
-        results/hosting_cross_section.csv  log price and log bill on hosting and on own generation
-        results/hosting_panel.csv          within-utility changes, 2001-2024
+Output: results/hosting_utilities.csv      utility x state in YEAR
+        results/hosting_groups.csv         price and bill, utilities hosting nothing vs thirds of those hosting some
+        results/hosting_cross_section.csv  log price and log bill on hosting and own generation
+        results/hosting_panel.csv          within-utility changes 2001-2024
 """
 import numpy as np, pandas as pd
 from common import *
@@ -51,7 +50,7 @@ keep = ['utility_id_eia', 'state', 'name', 'kind', 'short_form', 'res_customers'
         'host_kw_cust', 'own_kw_cust', 'gen_ratio', 'own_gen_share', 'hh_within_5km_share', 'hh_distance_median_km', 'density_median']
 u[keep].to_csv(os.path.join(OUT, 'hosting_utilities.csv'), index=False)
 
-# utilities that host no generation form one group; those that host some are split into thirds by generation over sales
+# utilities hosting no generation = one group, the rest split in thirds by generation / sales
 q = pd.Series('none', index=u.index, dtype=object); h = u.gen_ratio > 0
 q[h] = pd.qcut(u.gen_ratio[h].rank(method='first'), 3, labels=['lowest third', 'middle third', 'highest third']).astype(str)
 q = pd.Categorical(q, ['none', 'lowest third', 'middle third', 'highest third'], ordered=True)
@@ -89,7 +88,7 @@ for y, yl in [('lp', 'price'), ('lb', 'bill')]:
             for x in xs:
                 rows.append({'outcome': yl, 'measure': xl, 'term': x, 'design': 'utility and state-by-year effects', 'weights': wl, 'coef': r.loc[x, 'coef'],
                              'se': r.loc[x, 'se'], 'p': r.loc[x, 'p'], 'n': r.attrs['n'], 'utilities': r.attrs['clusters']})
-# long difference, first three years against last three
+# long difference, first 3 years vs last 3
 a = P[P.year <= YEARS[0] + 2].groupby('unit')[['lp', 'lb', 'l_host_kw_cust', 'l_own_kw_cust', 'l_other_kw_cust', 'own_gen_share']].mean()
 b = P[P.year >= YEARS[-1] - 2].groupby('unit')[['lp', 'lb', 'l_host_kw_cust', 'l_own_kw_cust', 'l_other_kw_cust', 'own_gen_share']].mean()
 Dl = (b - a).join(P.drop_duplicates('unit').set_index('unit')[['state', 'res_customers']])

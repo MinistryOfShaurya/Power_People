@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
 """
-People near plants counted from census blocks and block-group centres of population, beside the tract centres used
-everywhere else
+People near plants from census blocks and block-group centres, beside the tract centres used everywhere else
 
-A tract centre stands for everyone in the tract, which matters where tracts are large: wind and solar farms stand in large
-rural tracts, and people can live within 5 km of a plant whose tract centre lies farther away. Block groups split each
-tract into about three parts, and 2020 census blocks (about six million with residents) are small enough to stand for
-the homes in them. Block-group centres of population and the internal points of blocks (Census Bureau, 2020) are set
-against the plants of the end of 2022, with the same definitions of a plant as 06_tracts.py. Households of a block group
-or block are its people times the households per person of its tract.
+Tract centres miss people in large rural tracts (wind, solar). Block group = about a third of a tract, 2020 blocks = about 6 M with people
+Plants at end of 2022, same definitions of a plant as 06_tracts.py. Households = people x households per person of the tract
 
-Output: results/blocks_bands.csv    people and households by distance band to the nearest plant, from blocks, block-group and tract centres
-        results/blocks_plants.csv   plants with anyone living within 2 and 5 km, from blocks, block-group and tract centres,
-                                        and the share of generation of the plants with nobody within 2 and 5 km
+Output: results/blocks_bands.csv    people and households by distance band, from blocks, block-group and tract centres
+        results/blocks_plants.csv   plants with anyone within 2 and 5 km + share of generation with nobody within 2 and 5 km
 """
 import numpy as np, pandas as pd
 from common import *

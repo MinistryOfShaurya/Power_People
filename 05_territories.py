@@ -2,21 +2,18 @@
 """
 Which utility serves each tract
 
-Candidates for a tract are the utilities that list its county in their EIA-861 service territory, and the utilities whose
-mapped retail territory (data_raw/service_territories) holds the tract centre. Households are shared among the candidates
-of each tract so that the households placed with every utility come as close as possible to the residential customers it
-reports in the state, while as few households as possible sit with a utility that is not mapped over their tract (a linear
-programme, state by state). Ties go to cooperatives in the least dense tracts and to city utilities in the densest.
-In Texas the retail providers are one seller across the territories of the delivery-only companies.
-The same programme is solved again with a lower and a higher cost of placing households outside mapped territories and with
-the tie-break reversed; the tract prices of these runs are kept beside the main one, and their shares are written for the
-check against the ZIP-code list of utilities (06b_territory_check.py).
+Candidates = utilities listing the tract's county (EIA-861) + utilities whose mapped territory holds the tract centre
+Households shared among the candidates by a linear programme, state by state:
+    households placed with each utility close to its reported customers, few placed outside a mapped territory
+Ties: cooperatives -> least dense tracts, city utilities -> densest
+Texas retail providers = one seller across the delivery-only areas
+Other runs: off_map lower and higher, ties reversed (checked in 06b_territory_check.py)
 
-Output: data_processed/tract_utility.csv   tract -> price, bill and use (household-share weighted) and the main utility
-        data_processed/tract_utility_shares.parquet  tract x utility shares
-        data_processed/tract_utility_shares_alt.parquet  tract x utility shares of the other runs (column run)
-        data_processed/plant_utility.csv   plant -> main utility of the nearest tract
-        results/territory_check.csv        households placed with each utility against the customers it reports
+Output: data_processed/tract_utility.csv                  tract -> price, bill, use (share weighted), main utility
+        data_processed/tract_utility_shares.parquet       tract x utility shares
+        data_processed/tract_utility_shares_alt.parquet   the same for the other runs (column run)
+        data_processed/plant_utility.csv                  plant -> main utility of the nearest tract
+        results/territory_check.csv                       households placed with each utility vs customers it reports
 """
 import glob
 import numpy as np, pandas as pd
@@ -43,7 +40,7 @@ by_county = T[['utility_id_eia', 'state', 'fips']].drop_duplicates()
 c1 = t[['geoid', 'state', 'county_fips_2020']].merge(by_county, left_on=['county_fips_2020', 'state'], right_on=['fips', 'state'])
 c2 = t[~t.geoid.isin(c1.geoid)][['geoid', 'state', 'county_fips']].merge(by_county, left_on=['county_fips', 'state'], right_on=['fips', 'state'])
 cand = pd.concat([c1, c2], ignore_index=True)[['geoid', 'state', 'utility_id_eia']]
-# a county that no utility lists (independent cities mostly) takes the candidates of the nearest tract of the state that has some
+# county no utility lists (mostly independent cities) -> candidates of the nearest tract in the state that has some
 lost = t[~t.geoid.isin(cand.geoid)]; extra = []
 for st, m in lost.groupby('state'):
     a = t[(t.state == st) & t.geoid.isin(cand.geoid)]
@@ -54,7 +51,7 @@ for st, m in lost.groupby('state'):
 print('tracts in a listed county', cand.geoid.nunique(), 'of', len(t), '| tracts given the candidates of the nearest listed tract', len(lost))
 cand = pd.concat([cand] + extra, ignore_index=True)
 
-# ---- territory polygons: is the tract centre inside the mapped territory of the candidate ----
+# ---- territory polygons: tract centre inside the candidate's mapped territory? ----
 cand['listed'] = True; cand['mapped'] = False
 files = [f for e in ('gpkg', 'geojson', 'shp') for f in sorted(glob.glob(os.path.join(RAW, 'service_territories', '*.' + e)))]
 if files:
@@ -66,7 +63,7 @@ if files:
     S = S.dissolve('utility_id_eia').reset_index()[['utility_id_eia', 'geometry']].to_crs(4326)
     pts = gpd.GeoDataFrame({'geoid': t.geoid.to_numpy(), 'state': t.state.to_numpy()}, geometry=gpd.points_from_xy(t.lon, t.lat), crs=4326)
     inside = gpd.sjoin(pts, S, predicate='within')[['geoid', 'state', 'utility_id_eia']]
-    # the Texas retail providers have no polygon of their own: they stand where a delivery-only company is mapped
+    # Texas retail providers have no polygon -> mapped wherever a delivery-only company is
     in_tdu = inside[inside.utility_id_eia.isin(TDU) & (inside.state == 'TX')].geoid.unique()
     inside = inside.merge(U[['utility_id_eia', 'state']], on=['utility_id_eia', 'state'])        # utilities that sell in the state of the tract
     inside = pd.concat([inside, pd.DataFrame({'geoid': in_tdu, 'state': 'TX', 'utility_id_eia': REP})], ignore_index=True)
@@ -82,14 +79,14 @@ hh = t.set_index('geoid').households; dens = t.set_index('geoid').pop_density_km
 
 
 def allocate(c, off_map=0.5, eps=1e-3, flip=False):
-    """Households of each tract-utility pair, for one state. A household placed with a utility that is not mapped over the
-    tract costs off_map; a household of difference between placed households and reported customers costs 1. With flip,
-    ties go the other way (cooperatives to dense tracts, city utilities to sparse ones)."""
+    """Households of each tract-utility pair, one state
+    cost: off_map per household placed outside a mapped territory, 1 per household of gap to reported customers
+    flip -> ties the other way (cooperatives to dense tracts, city utilities to sparse ones)"""
     keys, ki = np.unique(c.geoid.to_numpy(), return_inverse=True); us, ui = np.unique(c.utility_id_eia.to_numpy(), return_inverse=True)
     n, K, M = len(c), len(keys), len(us)
     h = hh.reindex(keys).to_numpy(float)
     cu = c.drop_duplicates('utility_id_eia').set_index('utility_id_eia').res_customers.reindex(us).to_numpy(float)
-    cu = cu * h.sum() / cu.sum()                                     # customers on the scale of the households of the state
+    cu = cu * h.sum() / cu.sum()                                     # customers scaled to the state's households
     r = c.geoid.map(dens).rank(pct=True).to_numpy()
     pref = np.where(c.kind == 'coop', r, np.where(c.kind == 'public', 1 - r, 0.5))          # ties: cooperatives to sparse tracts, city utilities to dense ones
     if flip: pref = 1 - pref
@@ -114,12 +111,12 @@ def run(c, **kw):
 
 
 price = lambda X: X.assign(ps=X.res_price * X.share).groupby('geoid')[['ps', 'share']].sum().pipe(lambda g: g.ps / g.share)
-# two other rules, kept beside the main one: county lists alone, and mapped territories taken as exact
+# two other rules kept beside the main one: county lists only, mapped territories taken as exact
 listed = cand[cand.listed]
 alt_list = price(run(listed.assign(mapped=True))[0])
 both = cand[cand.listed & cand.mapped]; exact = pd.concat([both, listed[~listed.geoid.isin(both.geoid)]], ignore_index=True)
 Xm, Km = run(exact.assign(mapped=True)); alt_map = price(Xm)
-# the cost of a household outside a mapped territory halved and quadrupled, and the tie-break reversed
+# off_map halved and quadrupled, ties reversed
 ALT = {'off_map_0.25': dict(off_map=0.25), 'off_map_2': dict(off_map=2.0), 'ties_reversed': dict(flip=True)}
 alt_runs = {k: run(cand, **kw)[0] for k, kw in ALT.items()}
 pd.concat([x[['geoid', 'utility_id_eia', 'state', 'share']].assign(run=k) for k, x in alt_runs.items()], ignore_index=True) \
@@ -138,7 +135,7 @@ for c_ in ['utility_id_eia', 'name', 'kind', 'share', 'short_form', 'own_gen_sha
     A[{'name': 'utility_name', 'share': 'main_share', 'mapped': 'main_mapped', 'listed': 'main_listed'}.get(c_, c_)] = main[c_]
 A['res_price_list'] = alt_list.reindex(A.index); A['res_price_map'] = alt_map.reindex(A.index)
 for k, x in alt_runs.items(): A['res_price_' + k] = price(x).reindex(A.index)
-# bundled customers only, over the utilities of the tract that have bundled customers
+# bundled customers only (utilities of the tract that have them)
 b = X.dropna(subset=['res_price_bundled'])
 A['res_price_bundled'] = b.assign(ps=b.res_price_bundled * b.share).groupby('geoid')[['ps', 'share']].sum().pipe(lambda g: g.ps / g.share).reindex(A.index)
 A['n_candidates'] = cand.groupby('geoid').size().reindex(A.index)

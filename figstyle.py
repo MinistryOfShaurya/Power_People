@@ -1,15 +1,15 @@
 """
-How the figures are drawn and saved
+Figure style
 
-Journal widths (90, 140, 190 mm), Helvetica or Arial at 5.5 to 7 pt, thin lines, no gridlines.
-No notes, sources or descriptive titles on a figure. A panel keeps its letter. Saved as PNG.
+Widths 90 / 140 / 190 mm, Helvetica or Arial 5.5-7 pt, thin lines, no grid
+No notes, sources or titles on a figure, panel letters kept, PNG only
 """
 import os, logging
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from paths import FIG
-logging.getLogger('matplotlib.font_manager').setLevel(logging.ERROR)   # a machine without Helvetica falls back to the next family, silently
+logging.getLogger('matplotlib.font_manager').setLevel(logging.ERROR)   # no Helvetica -> next family, silently
 
 MM = 1 / 25.4
 W1, W15, W2 = 90 * MM, 140 * MM, 190 * MM          # figure widths in inches

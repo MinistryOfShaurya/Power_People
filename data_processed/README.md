@@ -1,10 +1,10 @@
 # Processed data
 
-Tables built by the scripts. The large ones are not stored in the repository; `bash run_all.sh` writes them again.
+Tables built by the scripts. Large ones are not in the repository, `bash run_all.sh` writes them again.
 
 | File | Content | Built by |
 |---|---|---|
-| `generators.csv` | One row per generating unit of the US fleet: plant, coordinates, fuel, nameplate capacity, opening and retirement year | Fleet build of the companion repository on plant location |
+| `generators.csv` | One row per generating unit of the US fleet: plant, coordinates, fuel, nameplate capacity, opening and retirement year | fleet build of the companion repository (plant locations) |
 | `utility_year.csv` | Utility x state x year, 2001-2024: residential price, bill, use, customers, ownership type, own generation, minutes without power, and the price paid by customers with bundled service | `01_utilities.py` |
 | `state_choice.csv` | State x year: share of residential sales by retail suppliers and whether the state has retail choice | `01_utilities.py` |
 | `utility_county.parquet` | Utility x state x county x year, with the customers placed in each county | `01_utilities.py` |
@@ -18,10 +18,10 @@ Tables built by the scripts. The large ones are not stored in the repository; `b
 | `lead_tract_cells.parquet` | Tract x income band x tenure x heating x building type | `04_tracts_lead.py` |
 | `tract_utility.csv` | Tract: price, bill and use of the utilities that serve it, and the main utility | `05_territories.py` |
 | `tract_utility_shares.parquet` | Tract x utility shares of households | `05_territories.py` |
-| `tract_utility_shares_alt.parquet` | The same shares under the other runs of the placement (cost outside mapped territories 0.25 and 2, tie-break reversed) | `05_territories.py` |
+| `tract_utility_shares_alt.parquet` | The same under the other placement runs (off_map 0.25 and 2, ties reversed) | `05_territories.py` |
 | `plant_utility.csv` | Plant: main utility of the nearest tract | `05_territories.py` |
-| `tracts.parquet` | The analysis table: one row per tract with distances to plants of each kind, prices, bills and controls | `06_tracts.py` |
-| `tract_price_zip.csv` | Tract: price of the utilities that the NREL list names for the ZIP codes of the tract | `06b_territory_check.py` |
+| `tracts.parquet` | Analysis table: one row per tract, distances to plants of each kind, prices, bills, controls | `06_tracts.py` |
+| `tract_price_zip.csv` | Tract: price of the utilities NREL lists for the tract's ZIP codes | `06b_territory_check.py` |
 | `node_prices.csv` | Market x node x year: mean day-ahead price and hours | `10_wholesale.py` |
 | `county_finance.csv` | County: property tax, all local taxes, people, capacity by kind | `11_returns_costs.py` |
 | `tract_costs.csv` | Tract: air measures, traffic and emissions within 10 km | `11_returns_costs.py` |

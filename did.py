@@ -1,17 +1,17 @@
 """
-Event-study estimators for a utility panel: a stacked design with state-by-year effects, and group-time effects after
-Callaway and Sant'Anna (2021) with not-yet-treated controls.
+Event-study estimators for a utility panel: stacked (state-by-year effects) and Callaway and Sant'Anna (2021),
+not-yet-treated controls
 """
 import numpy as np, pandas as pd
 from common import fe_ols
 
 
 def stacked(U, first, busy_years, y, unit='us', state='state', pre=4, post=6, g_from=2005, g_to=2018, extra_fe=True, w=None, dose=None):
-    """One sub-panel per event year g: units first treated in g against units with no event up to g+post.
-    first: Series unit -> first event year of the kind studied. busy_years: DataFrame (unit, year) of every event of any kind;
-    a control has none of them before the end of the window. dose: Series unit -> size of the event; when given, the pooled
-    coefficient is the change per unit of dose (the post indicator times the dose).
-    Returns (event-time table, pooled post coefficient table, treated units, control units, stacked data)."""
+    """One sub-panel per event year g: units first treated in g vs units with no event up to g+post
+    first: unit -> first event year of the kind studied
+    busy_years: (unit, year) of every event of any kind, controls have none before the window ends
+    dose: unit -> event size, pooled coef = change per unit of dose
+    returns (event-time table, pooled table, treated units, control units, stacked data)"""
     rows = []
     for g in range(g_from, g_to + 1):
         tr = first.index[first == g]
@@ -39,9 +39,10 @@ def stacked(U, first, busy_years, y, unit='us', state='state', pre=4, post=6, g_
 
 
 def cs(U, first, y, first_any=None, unit='us', pre=4, post=6, g_from=2005, g_to=2018, n_boot=300, seed=1):
-    """Group-time average effects with not-yet-treated controls and base period g-1, aggregated by event time.
-    first: unit -> first event year of the kind studied (the cohorts). first_any: unit -> first event year of any kind
-    (who is still untreated); the same as first when not given. Standard errors from a bootstrap over units."""
+    """Group-time effects, not-yet-treated controls, base period g-1, aggregated by event time
+    first: unit -> first event year of the kind studied (cohorts)
+    first_any: unit -> first event year of any kind (= first if not given)
+    s.e. from a bootstrap over units"""
     W = U.pivot(index=unit, columns='year', values=y)
     G = first.reindex(W.index).fillna(np.inf)
     A = G if first_any is None else first_any.reindex(W.index).fillna(np.inf)

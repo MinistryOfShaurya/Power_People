@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
 """
-What power is worth where plants stand: day-ahead prices at generator nodes against the price that load pays
+Day-ahead price at generator nodes vs load zone price (NYISO, ISO-NE, MISO)
 
-For NYISO, ISO-NE and MISO, where the node names that plants report to EIA can be matched to the market files, the hourly
-day-ahead price at every node is averaged over each year (2022 and 2023). The reference is the load zone of the plant:
-its NYISO zone, its ISO-NE load zone (the mean of the three zones in Massachusetts) and, in MISO, the load zones of
-its local balancing area. The gap is what a household next to the plant would gain or lose on the energy part of its bill
-if it paid the price at the plant's node. Hours count equally. Plants are weighted by capacity, and also by their net
-generation of 2022 (EIA-923), which weights each plant by what it produced but not each hour by when it produced.
-Plants that report a node to EIA but could not be matched are compared with the matched ones.
+Node names reported to EIA matched to the market files, hourly prices averaged over 2022 and 2023
+Load zone: NYISO zone / ISO-NE load zone (MA = mean of its 3 zones) / MISO load zones of the local balancing area
+Gap = node - zone, hours equal weight. Plants weighted by capacity, and by 2022 net generation (EIA-923)
+Plants with a node reported but not matched compared with the matched ones
 
 Output: data_processed/node_prices.csv    market x node x year: mean price, hours
         results/node_basis_plants.csv     plant x year: node price, zone price, gap
-        results/node_basis_summary.csv    the gap by market and by fuel, and for households within 5 km
-        results/node_match.csv            plants of 25 MW or more in the three markets: with a node reported, matched, unmatched
+        results/node_basis_summary.csv    gap by market and fuel, and for households within 5 km
+        results/node_match.csv            plants of 25 MW+ in the three markets: node reported, matched, unmatched
 """
 import glob, io, zipfile
 import numpy as np, pandas as pd
@@ -92,13 +89,13 @@ P = P[P.node.notna() & P.ba.isin(['NYIS', 'ISNE', 'MISO'])].copy(); P['key'] = n
 rows = []
 for y in sorted(N.year.unique()):
     n = N[N.year == y]
-    # NYISO: the node is the generator's number; the zone comes from the generator list
+    # NYISO: node = generator number, zone from the generator list
     g = n[(n.market == 'NYISO') & (n.type == 'gen')]; z = n[(n.market == 'NYISO') & (n.type == 'zone')].set_index('name').lmp
     G = pd.read_csv(os.path.join(W, 'nyiso', 'generator.csv'), dtype={'Generator PTID': str}).drop_duplicates('Generator PTID').set_index('Generator PTID').Zone
     p = P[P.ba == 'NYIS'].merge(g[['node', 'lmp']].drop_duplicates('node'), left_on='key', right_on='node', suffixes=('', '_n'))
     p['zone'] = p.key.map(G); p['ref'] = p.zone.map(z)
     rows.append(p.assign(market='NYISO', year=y))
-    # ISO-NE: node number or name; load zone by state
+    # ISO-NE: node number or name, load zone by state
     g = n[(n.market == 'ISO-NE') & (n.type == 'gen')].copy(); g['k2'] = norm(g.name)
     z = n[(n.market == 'ISO-NE') & (n.type == 'zone')].set_index('node').lmp
     ZS = {'ME': ['4001'], 'NH': ['4002'], 'VT': ['4003'], 'CT': ['4004'], 'RI': ['4005'], 'MA': ['4006', '4007', '4008']}
@@ -108,7 +105,7 @@ for y in sorted(N.year.unique()):
     p = pd.concat([a, b], ignore_index=True)
     p['zone'] = p.state; p['ref'] = p.state.map({s: z.reindex(v).mean() for s, v in ZS.items()})
     rows.append(p.assign(market='ISO-NE', year=y))
-    # MISO: node name; load zones that share the first part of the name (the local balancing area)
+    # MISO: node name, load zones sharing the first part of the name (local balancing area)
     g = n[(n.market == 'MISO') & (n.type == 'gen')].copy(); g['k2'] = norm(g.node)
     z = n[(n.market == 'MISO') & (n.type == 'zone')].copy(); z['area'] = z.node.str.split('.').str[0]
     za = z.groupby('area').lmp.mean()
@@ -134,7 +131,7 @@ for y, d in B.groupby('year'): rows.append(stats(d, market='all', group='all', y
 for m, d in B.groupby('market'): rows.append(stats(d, market=m, group='all', year='both'))
 for k, d in B.groupby('main_group'): rows.append(stats(d, market='all', group=k, year='both'))
 S = pd.DataFrame(rows)
-# households within 5 km of a matched plant: the nearest one's gap times the use of the household
+# households within 5 km of a matched plant: gap of the nearest one x household use
 b = B.groupby('plant_id').agg(gap=('gap', 'mean'), lat=('lat', 'first'), lon=('lon', 'first'), cap_mw=('cap_mw', 'first')).reset_index()
 b = b[b.cap_mw >= 25]
 d, i = nearest_km(tree(b.lat, b.lon), t.lat, t.lon)

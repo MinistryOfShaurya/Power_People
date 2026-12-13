@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
 """
-Check of the tract-to-utility placement against an independent list: the utilities that serve each ZIP code, compiled by
-NREL from ABB's Velocity Suite and EIA-861 (2023 file, data_raw/openei_zip), joined to tracts through the Census
-relationship file of 2020 ZIP code tabulation areas and tracts
+Check of the tract -> utility placement against the utilities listed for each ZIP code
 
-A household counts as placed with a listed utility when its utility is listed for a ZIP code area that overlaps its tract
-(and, more strictly, for the ZIP code area that covers most of the tract's land). Households in tracts for which the list
-names no utility are left out, and so are households placed with the Texas retail providers: the list leaves the
-competitive areas of Texas empty.
-The same check is made for the runs of the placement with other costs and with the tie-break reversed (05_territories.py).
-The list also gives a second price for each tract: the mean price of the utilities listed for the overlapping ZIP code
-areas, each area weighted by the land it shares with the tract and its utilities weighted equally.
+Input : NREL / OpenEI utility rates by ZIP code, 2023 (data_raw/openei_zip) + Census 2020 ZCTA-tract relationship file
+Placed with a listed utility = utility listed for a ZIP area overlapping the tract (strict: the ZIP area with most of the tract's land)
+Left out: tracts with no listed utility, households of the Texas retail providers (no ZIPs listed for competitive Texas)
+Also for the other placement runs (05_territories.py)
+Second tract price = mean price of the listed utilities, ZIP areas weighted by shared land, utilities equally
 
-Output: results/placement_validation.csv   share of households placed with a listed utility, by run, distance band, owner and retail choice
-        data_processed/tract_price_zip.csv  tract price from the ZIP code list
+Output: results/placement_validation.csv   share placed with a listed utility, by run, band, owner type and retail choice
+        data_processed/tract_price_zip.csv  tract price from the ZIP list
 """
 import numpy as np, pandas as pd
 from common import *

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-ACS 2019-2023 tract table: people, income, housing and what households report paying for electricity (B25132)
-Adds land area and the 2020 population-weighted tract centre. Connecticut tracts are matched back to their 2020 GEOID.
+ACS 2019-2023 tract table: people, income, housing, reported electricity cost (B25132)
+Adds land area and the 2020 population-weighted tract centre. Connecticut tracts matched back to their 2020 GEOID
 
 Output: data_processed/tract_acs.csv
 """
@@ -35,7 +35,7 @@ def gaz(name):
 
 T = {t: table(t) for t in TABLES}
 d = pd.concat([v for v in T.values() if v is not None], axis=1)
-E = lambda c: d[c] if c in d else pd.Series(np.nan, index=d.index)       # a table that is missing gives NaN
+E = lambda c: d[c] if c in d else pd.Series(np.nan, index=d.index)       # missing table -> NaN
 share = lambda a, b: (a / b.where(b > 0)).round(5)
 med = lambda c: E(c).where(E(c) >= 0)                                     # negative medians are ACS annotation codes
 
@@ -62,7 +62,7 @@ o['built_2000on_share'] = share(sum(E(f'B25034_E{i:03d}') for i in range(2, 5)),
 o['hh_size'] = med('B25010_E001'); o['med_rooms'] = med('B25018_E001')
 o['inc_lt35k_share'] = share(sum(E(f'B19001_E{i:03d}') for i in range(2, 8)), E('B19001_E001'))
 o['inc_ge100k_share'] = share(sum(E(f'B19001_E{i:03d}') for i in range(14, 18)), E('B19001_E001'))
-# monthly electricity cost as households report it. Band means: midpoints, and $325 for the open top band
+# monthly electricity cost reported by households, band midpoints, $325 for the open top band
 MID = {4: 25, 5: 75, 6: 125, 7: 175, 8: 225, 9: 325}
 ch = E('B25132_E003')
 o['elec_charged_hh'] = ch; o['elec_not_charged_share'] = share(E('B25132_E002'), E('B25132_E001'))
@@ -73,7 +73,7 @@ o['elec_cost_lt100_share'] = share(E('B25132_E004') + E('B25132_E005'), ch)
 for i in range(4, 10): o[f'elec_band{i - 3}'] = E(f'B25132_E{i:03d}')
 gch = E('B25133_E003')
 o['gas_charged_share'] = share(gch, E('B25133_E001'))
-GMID = {4: 12.5, 5: 37.5, 6: 62.5, 7: 87.5, 8: 125, 9: 225}   # gas bands are narrower; open top band ($150+) set the same way as for electricity
+GMID = {4: 12.5, 5: 37.5, 6: 62.5, 7: 87.5, 8: 125, 9: 225}   # gas bands are narrower, open top band ($150+) done the same way
 o['gas_cost_month'] = (sum(E(f'B25133_E{i:03d}') * m for i, m in GMID.items()) / gch.where(gch > 0)).round(2)
 o = o.reset_index(drop=True)
 o.insert(1, 'state_fips', o.geoid.str[:2]); o.insert(2, 'county_fips', o.geoid.str[:5])
@@ -99,7 +99,7 @@ cp = pd.read_csv(os.path.join(CEN, 'CenPop2020_Mean_TR.txt'), dtype=str, encodin
 cp['geoid_2020'] = cp.STATEFP + cp.COUNTYFP + cp.TRACTCE
 cp['pop2020'] = cp.POPULATION.astype(float); cp['lat'] = cp.LATITUDE.astype(float); cp['lon'] = cp.LONGITUDE.astype(float)
 o = o.merge(cp[['geoid_2020', 'pop2020', 'lat', 'lon']], on='geoid_2020', how='left')
-# tracts with no 2020 centre of population (no residents in 2020) fall back on the internal point
+# no 2020 centre of population (nobody lived there) -> internal point
 o['lat'] = o.lat.fillna(o.intpt_lat); o['lon'] = o.lon.fillna(o.intpt_lon)
 o['county_fips_2020'] = o.geoid_2020.str[:5]
 

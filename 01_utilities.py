@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """
-Residential price, bill and use by utility, state and year (EIA-861 through PUDL), and the counties each utility serves
+Residential price, bill and use by utility, state and year (EIA-861 via PUDL) + counties each utility serves
 
-A customer who buys energy from a retail supplier pays the utility for delivery and the supplier for energy. Their price is
-the utility's delivery revenue per kWh plus the state's average energy-only price of that year. Texas retail providers sell
-bundled service across the areas of the delivery-only companies and enter as one seller ("TX retail providers").
-The price of bundled customers alone (default or standard-offer service where retail choice exists) is kept beside it.
+Retail-supplier customers: price = utility delivery revenue per kWh + state energy-only price of that year
+Texas retail providers = one seller ("TX retail providers")
+Price of bundled customers only (default / standard offer service) kept beside it
 
 Output: data_processed/utility_year.csv        utility x state x year
-        data_processed/utility_county.parquet  utility x state x county x year, with the customers placed in each county
-        data_processed/county_price.csv        county x year, customer-weighted
-        data_processed/state_choice.csv        state x year, share of residential sales bought from retail suppliers
+        data_processed/utility_county.parquet  utility x state x county x year, customers placed in each county
+        data_processed/county_price.csv        county x year, customer weighted
+        data_processed/state_choice.csv        state x year, share of residential sales from retail suppliers
 """
 import numpy as np, pandas as pd
 from common import *
 
-REP = 900001                                         # id given to the Texas retail providers taken together
+REP = 900001                                         # id for all Texas retail providers together
 KIND = {'Investor Owned': 'iou', 'Cooperative': 'coop', 'Municipal': 'public', 'Political Subdivision': 'public',
         'State': 'public', 'Federal': 'public'}
 
@@ -48,7 +47,7 @@ U['res_price'] = 0.1 * U.revenue / U.mwh                       # cents per kWh
 U['res_use'] = U.mwh / U.customers                             # MWh per customer a year
 U['res_bill'] = U.revenue / U.customers                        # USD per customer a year
 U['choice_share'] = U.mwh_del / U.mwh
-U['res_price_bundled'] = 0.1 * U.rev_bun / U.mwh_bun.where(U.mwh_bun > 0)    # bundled customers only: no imputed energy price
+U['res_price_bundled'] = 0.1 * U.rev_bun / U.mwh_bun.where(U.mwh_bun > 0)    # bundled customers only, no imputed energy price
 U['res_price_bundled'] = U.res_price_bundled.where(U.res_price_bundled.between(1, 100))
 U = U.rename(columns={'customers': 'res_customers', 'mwh': 'res_mwh', 'revenue': 'res_revenue'}).drop(columns=['mwh_del', 'energy_only_usd_mwh', 'mwh_bun', 'rev_bun'])
 for cls, k in [('commercial', 'com'), ('industrial', 'ind')]:
@@ -56,25 +55,25 @@ for cls, k in [('commercial', 'com'), ('industrial', 'ind')]:
     g[f'{k}_price'] = 0.1 * g.revenue / g.mwh; g[f'{k}_mwh'] = g.mwh
     U = U.merge(g[['utility_id_eia', 'state', 'year', f'{k}_price', f'{k}_mwh']], on=['utility_id_eia', 'state', 'year'], how='left')
 
-# name and ownership: the most frequent label of each utility
+# name and ownership = most frequent label of each utility
 lab = S.groupby('utility_id_eia').agg(name=('utility_name_eia', lambda s: s.mode().iat[0] if s.notna().any() else ''),
                                       entity=('entity_type', lambda s: s.mode().iat[0] if s.notna().any() else ''))
 U['name'] = U.utility_id_eia.map(lab.name); U['kind'] = U.utility_id_eia.map(lab.entity.map(KIND)).fillna('other')
 U.loc[U.utility_id_eia == REP, 'kind'] = 'rep'
-U.loc[U.utility_id_eia == REP, 'res_price_bundled'] = np.nan     # one price for all Texas retail providers, with no default service behind it
+U.loc[U.utility_id_eia == REP, 'res_price_bundled'] = np.nan     # one price for all Texas retail providers (no default service behind it)
 raw = len(U)
 U = U[(U.res_price > 1) & (U.res_price < 100) & (U.res_use > 1) & (U.res_use < 60)]     # drops reporting slips
 print('utility-state-years', len(U), '| dropped as implausible', raw - len(U))
 U['short_form'] = False
 
-# small utilities file a short form from 2012 on, with one total for all customer classes. Their residential price is the
-# all-class price times the residential to all-class ratio of the full-form utilities of the same ownership and year
+# small utilities file the short form from 2012 (one total for all classes)
+# residential price = all-class price x residential / all-class ratio of full-form utilities, same ownership and year
 tot = S[S.service_type.isin(['bundled', 'delivery'])].groupby(['utility_id_eia', 'state', 'year'])[['sales_revenue', 'sales_mwh', 'customers']].sum().reset_index()
 tot = tot.merge(U[['utility_id_eia', 'state', 'year', 'res_price', 'res_customers', 'res_mwh', 'kind', 'choice_share']], on=['utility_id_eia', 'state', 'year'])
 tot = tot[(tot.choice_share == 0) & (tot.sales_mwh > 0)]
 tot['r_price'] = tot.res_price / (0.1 * tot.sales_revenue / tot.sales_mwh); tot['r_cust'] = tot.res_customers / tot.customers
 tot['r_mwh'] = tot.res_mwh / tot.sales_mwh
-small = tot[tot.sales_mwh < 200_000]                         # the short form is for utilities below 200,000 MWh a year
+small = tot[tot.sales_mwh < 200_000]                         # short form = utilities under 200,000 MWh a year
 ratio = small.groupby(['kind', 'year'])[['r_price', 'r_cust', 'r_mwh']].median()
 F = pq('core_eia861__yearly_short_form', ['utility_id_eia', 'utility_name_eia', 'entity_type', 'state', 'report_date', 'sales_revenue',
                                           'sales_mwh', 'customers'])
@@ -107,8 +106,8 @@ U = U.merge(R[['utility_id_eia', 'state', 'year', 'saidi_w_major_event_days_minu
             on=['utility_id_eia', 'state', 'year'], how='left')
 U.to_csv(os.path.join(PROC, 'utility_year.csv'), index=False)
 
-# retail choice: share of residential sales delivered for retail suppliers, by state. Texas counts as a choice state through its
-# retail providers, whose sales are reported as bundled
+# retail choice = share of residential sales delivered for retail suppliers, by state
+# Texas counts as choice through its retail providers (their sales are reported as bundled)
 Q = U.assign(mwh_del=U.res_mwh * U.choice_share.fillna(0)).groupby(['state', 'year'])[['mwh_del', 'res_mwh']].sum().reset_index()
 Q['supplier_share'] = Q.mwh_del / Q.res_mwh
 Q['choice_state'] = ((Q.supplier_share >= 0.05) | ((Q.state == 'TX') & (Q.year >= 2002))).astype(int)

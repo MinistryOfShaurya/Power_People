@@ -1,13 +1,12 @@
 """
 Layers for the QGIS project (qgis/power_people.qgz)
 
-Writes qgis/power_people.gpkg with four layers, all in EPSG:4326:
-    plants          points: plants operating at the end of YEAR, with capacity, fuel group and operator type
-    tract_centres   points: one per census tract, with its distance band, price, reported bill and main utility
-    counties        polygons: share of households within 5 km of a plant, price, property tax and capacity per resident
-    states          polygons: price within 5 km of a plant against beyond 25 km
-
-Run after the other scripts. The project file reads the layers from this one file.
+Writes qgis/power_people.gpkg, EPSG:4326:
+    plants          points, plants operating at end of YEAR: capacity, fuel group, operator type
+    tract_centres   points, one per tract: band, price, reported bill, main utility
+    counties        polygons: share of households within 5 km of a plant, price, property tax, capacity per resident
+    states          polygons: price within 5 km vs beyond 25 km
+Run after the other scripts
 """
 import os
 import numpy as np, pandas as pd

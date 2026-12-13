@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """
-What a bill credit by distance would cost, and who would receive it
+Cost of a bill credit by distance and who would get it
 
-Two designs. (a) A flat credit: every household within a radius of a plant has a share of its electricity bill taken
-off, paid for by the other households of the same utility, state or country. (b) A levy on generation: every plant
-of 25 MW or more pays a fixed amount per MWh generated, shared equally among the households within 5 km of it.
-Bills are those that households report in the ACS, counted for the households that pay a bill of their own; the cost
-is also shown at the bills that utilities report. Incomes by band come from LEAD.
+(a) flat credit: households within a radius of a plant get a share of the bill off, paid by the rest of the utility, state or country
+(b) levy on generation: plants of 25 MW+ pay a fixed USD per MWh, shared equally among households within 5 km
+Bills = ACS reported bills of households paying their own (cost also at utility-reported bills). Income by band from LEAD
 
-Output: results/credit_flat.csv        eligible households, cost and the surcharge on everyone else, by radius, plant size and pool
-        results/credit_recipients.csv  who the eligible households are (income, tenure, owner type of utility) by radius and plant size
-        results/credit_levy.csv        spread of the credit per household under the levy on generation, and the levy per MW of capacity
+Output: results/credit_flat.csv        eligible households, cost, surcharge on everyone else, by radius, plant size and pool
+        results/credit_recipients.csv  who is eligible (income, tenure, owner type of utility) by radius and plant size
+        results/credit_levy.csv        credit per household under the levy, and the levy per MW of capacity
 """
 import numpy as np, pandas as pd
 from common import *
@@ -18,8 +16,8 @@ from common import *
 t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'))
 t = t[(t.hh > 0) & t.bill_acs.notna()].copy()
 t['payers'] = t.elec_charged_hh.fillna(t.hh).clip(upper=t.hh)     # households that pay an electricity bill of their own
-t['bill_total'] = t.bill_acs * t.payers                 # USD a year, the bill-paying households of the tract at the mean reported bill
-t['bill_total_861'] = t.res_bill * t.payers             # the same at the mean bill that the tract's utility reports
+t['bill_total'] = t.bill_acs * t.payers                 # USD a year, bill-paying households x mean reported bill
+t['bill_total_861'] = t.res_bill * t.payers             # same at the utility's mean bill
 SIZE = {'d25': '25 MW or more', 'd100': '100 MW or more', 'd500': '500 MW or more', 'd_fossil': 'fossil, 25 MW or more'}
 POOL = {'utility': ['utility_id_eia', 'state_fips'], 'state': ['state_fips'], 'country': []}
 
@@ -37,10 +35,10 @@ for col, lab in SIZE.items():
                 else:
                     c, rest, eh = cost.sum(), t.bill_total.where(~e, 0).sum(), (e * t.hh).sum()
                 s = pd.Series(100 * c / rest, index=t.index).replace([np.inf, -np.inf], np.nan)      # surcharge on the others, % of bill
-                o = ~e & (pd.Series(eh, index=t.index) > 0)                                          # households that pay for somebody
+                o = ~e & (pd.Series(eh, index=t.index) > 0)                                          # households paying the surcharge
                 rows.append({'plants': lab, 'radius_km': r, 'credit_share_of_bill': share, 'pool': pool,
                              'eligible_households': (e * t.hh).sum(), 'eligible_share': (e * t.hh).sum() / t.hh.sum(),
-                             'eligible_payers': t.payers[e].sum(),                                      # the households that would see the credit on a bill of their own
+                             'eligible_payers': t.payers[e].sum(),                                      # households that would see the credit on their own bill
                              'cost_usd_billion': cost.sum() / 1e9, 'cost_usd_billion_at_utility_bills': share * t.bill_total_861.where(e, 0).sum() / 1e9,
                              'credit_per_household_usd': wmean(share * t.bill_acs[e], t.payers[e]),
                              'surcharge_mean_pct': wmean(s[o], t.hh[o]), 'surcharge_p90_pct': wquant(s[o], t.hh[o], 0.9),

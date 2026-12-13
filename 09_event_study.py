@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """
-Does a plant opening or retirement change the residential price of the utility that hosts it?
+Event study: residential price of the host utility around plant openings and retirements
 
-A utility hosts a plant when it serves the tract nearest to the plant (05_territories.py; other definitions below).
-An event is 100 MW or more opened, or retired, at one plant in one year. Utilities are
-followed from four years before their first event to six years after and compared with utilities of the same state that
-have no event in that window (stacked design, utility and state-by-year effects, standard errors clustered by utility).
-The group-time estimator of Callaway and Sant'Anna with not-yet-treated controls is run beside it.
-A second form scales the event by its size: the change in price per log point of 1 + kW of new (or retired) capacity per
-residential customer of the host (a log, because a small utility can host a plant of several kW per customer). Every pooled estimate carries mde_80, the smallest change it would detect at the 5% level four
-times in five (2.8 standard errors).
+Host  = utility serving the tract nearest the plant (other definitions below)
+Event = 100 MW+ opened, or retired, at one plant in one year
+Window -4 to +6 years, controls = utilities of the same state with no event in the window
+Stacked design (utility + state-by-year effects, clustered by utility) + Callaway and Sant'Anna, not-yet-treated controls
+Dose form: price change per log point of 1 + kW per residential customer of the host
+mde_80 = smallest change detected at 5% four times in five (2.8 s.e.)
 
 Output: results/event_study_paths.csv   coefficient by year relative to the event
         results/event_study_pooled.csv  average change after the event
@@ -30,7 +28,7 @@ n = U.groupby('us').year.nunique(); U = U[U.us.isin(n.index[n == len(YEARS)])]  
 for c, k in [('res_price', 'lp'), ('res_bill', 'lb'), ('res_use', 'lu'), ('com_price', 'lc'), ('ind_price', 'li')]: U[k] = np.log(U[c])
 T['us'] = us(T); T['cshare'] = T.customers_est / T.groupby(['fips', 'year']).customers_est.transform('sum')
 cust = U[U.year == 2010].set_index('us').res_customers
-U['cust_2010'] = U.us.map(cust)                    # weight for the estimates that count households: residential customers in 2010
+U['cust_2010'] = U.us.map(cust)                    # weight for household estimates = residential customers in 2010
 print('utilities in the panel', U.us.nunique(), '| share of residential customers', round(U[U.year == YEAR].res_customers.sum() /
       pd.read_csv(os.path.join(PROC, 'utility_year.csv')).query('year == @YEAR').res_customers.sum(), 3))
 
@@ -47,7 +45,7 @@ def hosts(e, how='tract', share=0.10):
     if how == 'tract':                                # the utility of the tract nearest to the plant
         e = e.assign(utility_id_eia_host=e.plant_id.map(HOST)).dropna(subset=['utility_id_eia_host'])
         return e.assign(us=e.utility_id_eia_host.astype(int).astype(str) + '_' + e.state)
-    if how == 'county':                               # every utility with a given share of the customers of the plant's county
+    if how == 'county':                               # every utility with a given share of customers in the plant's county
         m = e.drop(columns='state').merge(T[T.cshare >= share][['us', 'utility_id_eia', 'fips', 'year']], on=['fips', 'year'])
         return m.rename(columns={'utility_id_eia': 'utility_id_eia_host'})
     if how == 'grid':                                 # the utility whose lines the plant connects to (reported from 2007)
@@ -63,7 +61,7 @@ def run(label, event, y='lp', mw=100, groups=None, own=None, kind=None, how='tra
     hostid = m.utility_id_eia_host
     if own is True: m = m[m.operator == hostid]
     if own is False: m = m[m.operator != hostid]
-    if rel_size is not None:                          # event size against the utility's customers, kW per customer
+    if rel_size is not None:                          # event size, kW per customer of the utility
         k = 1000 * m.mw / m.us.map(cust); m = m[(k >= rel_size[0]) & (k < rel_size[1])]
     Uk = U if kind is None else U[U.kind == kind]
     m = m[m.us.isin(set(Uk.us))]
@@ -72,7 +70,7 @@ def run(label, event, y='lp', mw=100, groups=None, own=None, kind=None, how='tra
     anyev = hosts(E[(E.event == event) & (E.mw >= min(mw, 100))], how, share)       # every event of this kind, whoever runs the plant
     anyev = anyev[anyev.us.isin(set(Uk.us))]; first_any = anyev.groupby('us').year.min()
     dose = None
-    if per_kw:                                        # kW of the first event per residential customer of the host, log of 1 + kW
+    if per_kw:                                        # log(1 + kW of the first event per residential customer of the host)
         dose = np.log1p(1000 * m[m.year == m.us.map(first)].groupby('us').mw.sum() / cust.reindex(first.index))
     ev, po, nt, nc, _ = did.stacked(Uk, first, anyev[['us', 'year']], y, pre=PRE, post=POST, g_from=G0, g_to=G1, w=w, dose=dose)
     ev = ev.assign(design='stacked'); pooled = [dict(design='stacked', coef=po.coef.iat[0], se=po.se.iat[0], p=po.p.iat[0], treated=nt, controls=nc)]

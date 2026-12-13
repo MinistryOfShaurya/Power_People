@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Figures, drawn from the result tables
+Figures from the result tables
 
-    fig01_who_lives_near        plants and the households near them on a map; people by distance band for each kind of plant; who they are
-    fig02_price_by_distance     price by band, the same within states and counties, and state by state
-    fig03_bills_and_burden      reported bills by band; burden by income
-    fig04_utilities_and_events  utilities that host generation; plant openings
-    fig05_node_prices           node prices against load-zone prices
-    fig06_returns_and_costs     property tax of host counties; air by band, with traffic held, beside plants that burn nothing
-    fig07_credit                a bill credit by distance
-    fig08_map                   price gap and poverty gap near plants, state by state
-    fig09_by_year               the price gap in every year since 2001
-    fig14_placement             capacity opened since 1985, people near new plants, and poverty and people of colour near plants by census
+    fig01_who_lives_near        map of plants and households near them, people by band per kind of plant, who they are
+    fig02_price_by_distance     price by band, within states and counties, by state
+    fig03_bills_and_burden      reported bills by band, burden by income
+    fig04_utilities_and_events  utilities hosting generation, plant openings
+    fig05_node_prices           node vs load zone prices
+    fig06_returns_and_costs     property tax of host counties, air by band (traffic held, vs plants that burn nothing)
+    fig07_credit                bill credit by distance
+    fig08_map                   price gap and poverty gap near plants by state
+    fig09_by_year               price gap every year since 2001
+    fig14_placement             capacity opened since 1985, people near new plants, poverty and people of colour by census
 """
 import numpy as np, pandas as pd
 import geopandas as gpd
@@ -30,7 +30,7 @@ NEAR_SHADES = ['#E6E6E6', '#F6D5CB', '#EDA998', '#C8442C', '#7F2010']          #
 
 
 def coefplot(ax, d, specs, labels, colors=None, unit='%'):
-    """Four band coefficients with 95% intervals for each specification, side by side."""
+    """Four band coefficients with 95% intervals per specification, side by side"""
     n = len(specs); x0 = np.arange(len(BAND_LABEL) - 1)
     for j, (s, lab) in enumerate(zip(specs, labels)):
         g = d[d.spec == s].set_index('band').reindex(BAND_LABEL[:-1])
@@ -46,7 +46,7 @@ def bandbars(ax, values, ylabel, fmt='{:.1f}'):
     ax.set_xticks(range(5)); ax.set_xticklabels(SHORT, rotation=40); ax.set_ylabel(ylabel); ax.set_xlabel('Distance to the nearest plant (km)')
 
 
-# ---- 1. who lives near ----
+# ============ fig01_who_lives_near ============
 B = R('band_profile')
 ST = boundaries('state'); CO = boundaries('county')
 Pl = pd.read_csv(os.path.join(PROC, 'plants.csv')); Pl = Pl[(Pl.cap_mw >= 25) & ~Pl.state.isin(CONUS_DROP)]
@@ -89,7 +89,7 @@ for i, (col, lab, sc) in enumerate([('med_hh_income', 'Household income\n(thousa
     if i == 0: letter(a, 'd', x=-0.35, y=1.2)
 save(fig, 'fig01_who_lives_near')
 
-# ---- 2. price ----
+# ============ fig02_price_by_distance ============
 P = R('price_gradient'); P = P[P.plants == H25]; S = R('state_gradient')
 fig, axs = plt.subplots(1, 3, figsize=(W2, 62 * MM), gridspec_kw={'width_ratios': [0.8, 1.5, 1], 'wspace': 0.42})
 bandbars(axs[0], b.res_price.to_numpy(), 'Residential price (cents per kWh)'); letter(axs[0], 'a', x=-0.25)
@@ -109,7 +109,7 @@ for r in S.itertuples():
 a.set_xlim(lim); a.set_ylim(lim); a.set_xlabel('Price beyond 25 km (cents per kWh)'); a.set_ylabel('Price within 5 km (cents per kWh)'); letter(a, 'c', x=-0.2)
 save(fig, 'fig02_price_by_distance')
 
-# ---- 3. bills and burden ----
+# ============ fig03_bills_and_burden ============
 G = R('bill_gradient'); G = G[(G.plants == H25) & (G.outcome == 'bill households report (ACS)')]; I = R('burden_by_income')
 fig, axs = plt.subplots(1, 3, figsize=(W2, 62 * MM), gridspec_kw={'width_ratios': [0.8, 1.5, 1.1], 'wspace': 0.42})
 bandbars(axs[0], b.bill_acs.to_numpy(), 'Reported electricity bill (USD a year)', fmt='{:,.0f}'); letter(axs[0], 'a', x=-0.3)
@@ -123,7 +123,7 @@ a.set_xticks(range(len(AMI))); a.set_xticklabels(AMI, rotation=30, ha='right'); 
 a.set_ylabel('Electricity bill over income (%)'); a.legend(title='Distance to the nearest plant', title_fontsize=6); letter(a, 'c', x=-0.2)
 save(fig, 'fig03_bills_and_burden')
 
-# ---- 4. utilities and events ----
+# ============ fig04_utilities_and_events ============
 Q = R('hosting_groups'); E = R('event_study_paths'); E = E[(E.outcome == 'log residential price') & (E.event == 'opening')]
 fig, axs = plt.subplots(1, 3, figsize=(W2, 60 * MM), gridspec_kw={'wspace': 0.4})
 a = axs[0]; x = np.arange(len(Q)); a.bar(x - 0.2, Q.price_customer_weighted, 0.4, color=CONTRAST, label='Mean, weighted by customers')
@@ -142,7 +142,7 @@ for a, labs, cols, let in [(axs[1], ['all plants'], [INK], 'b'), (axs[2], ['plan
     zero(a); a.axvline(-0.5, color=GREY, lw=0.5, ls=':'); a.set_xticks(range(-4, 7, 2)); a.set_xlabel('Years from the opening'); a.set_ylabel('Change in residential price (%)'); a.legend(loc='upper left', fontsize=5.8); letter(a, let, x=-0.2)
 save(fig, 'fig04_utilities_and_events')
 
-# ---- 6. returns and costs ----
+# ============ fig06_returns_and_costs ============
 T = R('host_county_taxes'); Hg = R('host_county_groups'); C = R('costs_gradient'); C = C[C.controls == 'state, density, income and traffic']
 fig, axs = plt.subplots(1, 3, figsize=(W2, 60 * MM), gridspec_kw={'wspace': 0.45})
 a = axs[0]; a.bar(range(len(Hg)), Hg.property_tax_per_resident_median, color=[LIGHT, '#B9CCDD', '#86A9C8', '#5289B5', CONTRAST], width=0.7)
@@ -154,7 +154,7 @@ for j, (smp, c, lab) in enumerate([('all counties', INK, 'All counties'), ('with
     a.errorbar(np.arange(5) + (j - 0.5) * 0.25, g.usd_per_kw, yerr=1.96 * g.se, fmt='o', color=c, ms=3, lw=0.8, label=lab)
 zero(a); a.set_xticks(range(5)); a.set_xticklabels(['Fossil', 'Nuclear', 'Hydro', 'Wind', 'Solar'], fontsize=6); a.set_ylabel('Property tax per kW (USD a year)'); a.legend(fontsize=5.8, loc='upper left'); letter(a, 'b', x=-0.3)
 a = axs[2]
-# plants of 25 MW or more against the negative control: hydro, wind and solar plants with no fossil plant within 10 km, which emit nothing
+# 25 MW+ plants vs negative control (hydro, wind, solar with no fossil plant within 10 km)
 for j, (pl, m, lab, c) in enumerate([(H25, 'fine particles, ug/m3', 'Fine particles', INK), (H25, 'nitrogen dioxide, ppb', 'Nitrogen dioxide', ACCENT),
                                      ('hydro, wind and solar; no fossil plant within 10 km', 'nitrogen dioxide, ppb', 'Nitrogen dioxide,\nhydro, wind and solar only', GREY)]):
     g = C[(C.plants == pl) & (C.measure == m)].set_index('band').reindex(BAND_LABEL[:-1]); base = g.mean_beyond_25km.iat[0]
@@ -163,7 +163,7 @@ zero(a); a.set_xticks(range(4)); a.set_xticklabels(SHORT[:-1]); a.set_xlabel('Di
 a.legend(fontsize=5.8); letter(a, 'c', x=-0.3)
 save(fig, 'fig06_returns_and_costs')
 
-# ---- 7. credit ----
+# ============ fig07_credit ============
 F = R('credit_flat'); L = R('credit_levy')
 fig, axs = plt.subplots(1, 3, figsize=(W2, 58 * MM), gridspec_kw={'wspace': 0.45})
 a = axs[0]; f = F[(F.pool == 'country') & (F.credit_share_of_bill == 0.25)]
@@ -181,7 +181,7 @@ for i, x in enumerate(v): a.text(x * 1.15, i, f'{x:,.0f}' if x >= 10 else f'{x:.
 a.set_xlim(min(v) / 2, max(v) * 6); a.invert_yaxis(); a.set_xlabel('Credit per household (USD a year)'); letter(a, 'c', x=-0.62)
 save(fig, 'fig07_credit')
 
-# ---- 5. node prices ----
+# ============ fig05_node_prices ============
 f = os.path.join(OUT, 'node_basis_summary.csv')
 if os.path.exists(f):
     N = pd.read_csv(f)
@@ -193,7 +193,7 @@ if os.path.exists(f):
     axs[0].legend(fontsize=5.8, loc='center right')
     save(fig, 'fig05_node_prices')
 
-# ---- 8. map ----
+# ============ fig08_map ============
 M = ST.copy(); S2 = R('state_gradient'); V = R('poverty_by_state')
 for d in (S2, V): d['state_fips'] = d.state_fips.astype(str).str.zfill(2)
 M = M.merge(S2[['state_fips', 'price_gap_pct']], on='state_fips', how='left').merge(V[['state_fips', 'poverty_gap_points']], on='state_fips', how='left')
@@ -206,7 +206,7 @@ for a, col, v, lab, let in [(axs[0], 'price_gap_pct', 40, 'Price within 5 km aga
     a.set_axis_off(); letter(a, let, x=0.02, y=0.95)
 save(fig, 'fig08_map')
 
-# ---- 9. by year ----
+# ============ fig09_by_year ============
 Y = R('gradient_by_year')
 fig, axs = plt.subplots(1, 2, figsize=(W15, 52 * MM), gridspec_kw={'wspace': 0.4})
 a = axs[0]; a.plot(Y.year, Y.price_near, color=ACCENT, marker='o', label='Within 5 km of a plant'); a.plot(Y.year, Y.price_far, color=CONTRAST, marker='o', label='Beyond 25 km')
@@ -214,7 +214,7 @@ a.set_ylabel('Residential price (cents per kWh)'); a.legend(); letter(a, 'a', x=
 a = axs[1]; a.fill_between(Y.year, Y.within_state_0_2km - 1.96 * Y.se_0_2km, Y.within_state_0_2km + 1.96 * Y.se_0_2km, color=INK, alpha=0.12, lw=0)
 a.plot(Y.year, Y.within_state_0_2km, color=INK, marker='o'); zero(a); a.set_ylabel('Price gap within 2 km, same state (%)'); letter(a, 'b', x=-0.25)
 save(fig, 'fig09_by_year')
-# ---- 14. placement ----
+# ============ fig14_placement ============
 PS = R('placement_sites'); PG = R('placement_gaps')
 CY = [1990, 2000, 2010, 2020]; WIN = ['1985–94', '1995–2004', '2005–14', '2015–24']; CYL = ['1990', '2000', '2006–10', '2019–23']
 KC = {'fossil': GROUP_COLOR['fossil'], 'wind': GROUP_COLOR['wind'], 'solar': GROUP_COLOR['solar'], 'other': GROUP_COLOR['other']}

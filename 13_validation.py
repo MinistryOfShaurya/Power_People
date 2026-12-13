@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-Checks on the data and on the main results
+Checks on the data and main results
 
-Each check is one row with what was measured, the value, the range it should fall in and whether it does.
-    1  prices in the utility table against the raw EIA-861 sales files (2020 and 2023)
-    2  national price in every year against revenue over sales of all sellers
-    3  tract table: people, households, bands, one row per tract, prices in a plausible range
-    4  households placed with each utility against the customers it reports
-    5  distances from the search tree against direct great-circle distances for a sample
-    6  the bill households report (ACS) against the bill their utility reports (EIA-861) and against LEAD
-    7  the regression routine against least squares with explicit dummies, and its clustered standard errors against statsmodels
-    8  event study: the estimate against the same design with the events dealt to random utilities of the same state (1,000 draws)
+One row per check: what, value, range, pass
+    1  utility prices vs raw EIA-861 sales files (2020, 2023)
+    2  national price every year vs revenue / sales of all sellers
+    3  tract table: people, households, bands, one row per tract, price range
+    4  households placed with each utility vs customers it reports
+    5  search-tree distances vs direct great-circle distances (sample)
+    6  ACS bill vs utility bill (EIA-861) vs LEAD
+    7  regression routine vs OLS with dummies, clustered s.e. vs statsmodels
+    8  event study vs the same events given to random utilities of the same state (1,000 draws)
     9  tracts of earlier censuses: people, centres, poverty, states
-   10  block groups of 2000, 2010 and 2020 and blocks of 2020: people against the published counts
-The ranges are the author's own tolerances, not external benchmarks.
+   10  block groups 2000, 2010, 2020 and blocks 2020: people vs published counts
+Ranges are own tolerances, not external benchmarks
 
 Output: results/validation.csv, results/validation_placebo.csv
 """
@@ -109,8 +109,8 @@ r = fe_ols(s, 'lp', ['near', 'ld', 'li'], fe=['state_fips'], w='hh', cluster='ut
 Dm = pd.get_dummies(s.state_fips, dtype=float).to_numpy(); X = np.c_[s[['near', 'ld', 'li']].to_numpy(float), Dm]; sw = np.sqrt(s.hh.to_numpy(float))
 beta = np.linalg.lstsq(X * sw[:, None], s.lp.to_numpy() * sw, rcond=None)[0][:3]
 check('regression', 'largest gap between the routine and least squares with dummies', np.abs(beta - r.coef.to_numpy()).max(), 0, 1e-8)
-# clustered standard errors against statsmodels (weighted least squares with state dummies, CR1 by utility). statsmodels counts
-# the dummies among the regressors in its small-sample factor and the routine does not, a ratio of about sqrt((n - 3) / (n - 3 - states))
+# clustered s.e. vs statsmodels (WLS with state dummies, CR1 by utility). statsmodels counts the dummies
+# in its small-sample factor, the routine does not -> ratio about sqrt((n - 3) / (n - 3 - states))
 import statsmodels.api as sm
 m = sm.WLS(s.lp.to_numpy(), X, weights=s.hh.to_numpy(float)).fit(cov_type='cluster', cov_kwds={'groups': pd.factorize(s.utility_id_eia)[0]})
 k_fe = Dm.shape[1]; adj = np.sqrt((len(s) - 3) / (len(s) - 3 - k_fe))
@@ -128,7 +128,7 @@ rng = np.random.default_rng(7); pool = V.drop_duplicates('us').groupby('state').
 for label, own in [('openings, all plants', np.ones(len(E), bool)), ('openings, plant run by the host utility', (E.operator == E.host).to_numpy())]:
     po = did.stacked(V, E[own].groupby('us').year.min(), E[['us', 'year']], 'lp')[1]; est, se = po.coef.iat[0], po.se.iat[0]
     draws = []
-    for _ in range(1000):                             # the same events, each handed to a random utility of the same state
+    for _ in range(1000):                             # same events, each given to a random utility of the same state
         f = E[['state', 'year']].copy()
         f['us'] = [pool[s][rng.integers(len(pool[s]))] for s in f.state]
         draws.append(did.stacked(V, f[own].groupby('us').year.min(), f[['us', 'year']], 'lp')[1].coef.iat[0])
@@ -142,7 +142,7 @@ pd.DataFrame(rows).to_csv(os.path.join(OUT, 'validation_placebo.csv'), index=Fal
 # ---- 9. tracts of earlier censuses ----
 Hh = pd.read_parquet(os.path.join(PROC, 'tracts_hist.parquet'))
 for y, (lo, hi), (plo, phi) in [(1990, (246, 251), (0.125, 0.137)), (2000, (278, 285), (0.118, 0.130)), (2010, (298, 310), (0.130, 0.145))]:
-    h = Hh[Hh.year == y]                          # published: 248.7 and 281.4 million people, ACS 2006-2010 about 303 million; poverty 13.1%, 12.4%, 13.8%
+    h = Hh[Hh.year == y]                          # published: 248.7 M (1990), 281.4 M (2000), about 303 M (ACS 2006-10), poverty 13.1, 12.4, 13.8%
     check('history', f'{y}: people in tracts, million', h['pop'].sum() / 1e6, lo, hi)
     check('history', f'{y}: share of people in tracts with a centre', h['pop'][h.lat.notna()].sum() / h['pop'].sum(), 0.995, 1.0)
     check('history', f'{y}: poverty rate, weighted by people', wmean(h.poverty_rate, h['pop']), plo, phi)

@@ -1,5 +1,5 @@
 """
-Shared helpers: paths, labels, great-circle nearest-neighbour and radius queries, weighted statistics.
+Shared helpers: paths, labels, nearest-plant and radius queries (great circle), weighted stats
 """
 import os, sys, glob
 import numpy as np, pandas as pd
@@ -64,7 +64,7 @@ def wmean(x, w):
 
 
 def wmedian(x, w):
-    """Weighted median: the smallest value at which the cumulative weight reaches half the total."""
+    """Weighted median = smallest value where the cumulative weight reaches half the total"""
     x = np.asarray(x, float); w = np.asarray(w, float); m = np.isfinite(x) & (w > 0)
     if not m.any(): return np.nan
     o = np.argsort(x[m], kind='stable'); c = np.cumsum(w[m][o])
@@ -83,7 +83,7 @@ def _codes(s):
 
 
 def demean(M, fes, w, tol=1e-9, itmax=500):
-    """Weighted within transformation for one or more fixed effects (alternating projections)."""
+    """Weighted within transformation for one or more fixed effects (alternating projections)"""
     M = M.astype(float).copy(); sw = [np.bincount(f, weights=w) for f in fes]
     for _ in range(itmax):
         big = 0.0
@@ -95,8 +95,8 @@ def demean(M, fes, w, tol=1e-9, itmax=500):
 
 
 def fe_ols(d, y, x, fe=(), w=None, cluster=None):
-    """Weighted least squares of y on x with fixed effects absorbed and standard errors clustered on `cluster`.
-    Returns a table of coefficient, standard error, t and p, with n, clusters and within R2 in .attrs."""
+    """Weighted least squares of y on x, fixed effects absorbed, s.e. clustered on `cluster`
+    returns coef, se, t, p (n, clusters, within R2 in .attrs)"""
     from scipy import stats
     cols = [y] + list(x) + list(fe) + ([w] if w else []) + ([cluster] if cluster else [])
     d = d[list(dict.fromkeys(cols))].replace([np.inf, -np.inf], np.nan).dropna()
@@ -126,8 +126,8 @@ def fe_ols(d, y, x, fe=(), w=None, cluster=None):
 
 
 def blockgroups(year):
-    """Block-group centres of population of the 50 states and DC, with their population: 2020 or 2010 (one national file
-    each) or 2000 (one file per state, no header). Census Bureau, Centers of Population."""
+    """Block-group centres of population (50 states + DC) with population
+    2020 and 2010 = one national file each, 2000 = one file per state, no header"""
     cols = ['state_fips', 'county', 'tract', 'bg', 'pop', 'lat', 'lon']
     if year == 2000:
         files = sorted(glob.glob(os.path.join(RAW, 'census_hist', 'blkgrp_2000', 'bg_*.txt')))
@@ -141,13 +141,13 @@ def blockgroups(year):
 
 
 def blocks2020():
-    """2020 census blocks with people, from the geographic header of each state's redistricting file (P.L. 94-171): block
-    code, population, housing units and internal point. The header is pipe-delimited and POP100, HU100, INTPTLAT and INTPTLON
-    follow one another; their places are found from the first file."""
+    """2020 blocks with people, from the geo header of each state's redistricting file (P.L. 94-171)
+    block code, pop, housing units, internal point. Pipe-delimited, POP100 HU100 INTPTLAT INTPTLON
+    in a row, their places found from the first file"""
     import zipfile, csv, re
     files = sorted(glob.glob(os.path.join(RAW, 'census', 'pl2020', '*2020.pl.zip')))
     assert files, 'no redistricting files: run 00_download.py blocks'
-    # the headers are Latin-1: place names such as Piñon and Cañon City are not valid UTF-8
+    # headers are Latin-1 (Piñon, Cañon City are not valid UTF-8)
     rd = lambda z, n, **kw: pd.read_csv(z.open(n), sep='|', header=None, dtype=str, encoding='latin-1', quoting=csv.QUOTE_NONE, **kw)
     with zipfile.ZipFile(files[0]) as z:
         g = [n for n in z.namelist() if n.endswith('geo2020.pl')][0]
@@ -169,8 +169,8 @@ def blocks2020():
 
 
 def boundaries(level, conus=True):
-    """Census cartographic boundaries (1:500,000) in the Albers equal-area projection (EPSG:5070): states and tracts of 2023,
-    counties of 2020 (the counties of county_fips_2020 and of plants.csv). With conus, the 48 contiguous states and DC only."""
+    """Census cartographic boundaries (1:500,000) in EPSG:5070: states and tracts 2023, counties 2020
+    conus -> lower 48 + DC only"""
     import geopandas as gpd
     year = 2020 if level == 'county' else 2023
     g = gpd.read_file('zip://' + os.path.join(RAW, 'census', f'cb_{year}_us_{level}_500k.zip'))

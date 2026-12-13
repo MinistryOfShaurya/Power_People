@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Plants operating in each year, with place, size, fuel group, operator and owner type; and the list of openings and retirements
+Plants operating in each year (place, size, fuel group, operator, owner type) + openings and retirements
 
-The fleet is the one assembled from the EIA-860 files for the companion study (data_processed/generators.csv). PUDL adds the
-operating utility, the sector, the balancing authority, the price node and net generation.
+Fleet = data_processed/generators.csv (EIA-860 units, from the companion study)
+PUDL adds operator, sector, balancing authority, price node, net generation
 
-Output: data_processed/plants.csv         one row per plant operating at the end of YEAR
-        data_processed/plant_year.parquet plant x year, 2001 on: capacity by fuel group and net generation
-        data_processed/plant_events.csv   capacity opened and retired by plant and year
+Output: data_processed/plants.csv          plants operating at end of YEAR
+        data_processed/plant_year.parquet  plant x year from 2001: capacity by fuel group, net generation
+        data_processed/plant_events.csv    capacity opened and retired by plant and year
 """
 import numpy as np, pandas as pd
 from common import *
@@ -18,7 +18,7 @@ G['group'] = G.fuel.map(GROUP)
 
 
 def fleet(y):
-    """Units operating at the end of year y."""
+    """Units operating at end of year y"""
     return G[(G.open_year <= y) & (G.retire_year.isna() | (G.retire_year > y))]
 
 
@@ -49,7 +49,7 @@ A['grid_owner_id'] = A.transmission_distribution_owner_id.astype(float)
 A = A.rename(columns={'balancing_authority_code_eia': 'ba', 'rto_iso_lmp_node_id': 'node', 'rto_iso_location_wholesale_reporting_id': 'node_ferc'})
 A['plant_id'] = A.plant_id.astype('int64'); A['year'] = A.year.astype('int64'); A['utility_id_eia'] = A.utility_id_eia.astype(float)
 KEEP = ['utility_id_eia', 'owner_type', 'grid_owner_id', 'ba', 'iso_rto_code', 'county_fips', 'node', 'node_ferc', 'net_gen_mwh']
-# the county is taken from the latest record that has one
+# county from the latest record that has one
 cf = A[A.county_fips.notna()].sort_values('year').drop_duplicates('plant_id', keep='last').set_index('plant_id').county_fips
 
 # ---- plant x year ----
@@ -72,7 +72,7 @@ r = G[G.retire_year.between(1990, 2024)].groupby(['plant_id', 'retire_year', 'gr
 EV = pd.concat([o, r], ignore_index=True); EV['year'] = EV.year.astype(int)
 loc = G.groupby('plant_id').agg(lat=('lat', 'first'), lon=('lon', 'first'), state=('state', 'first'))
 EV = EV.join(loc, on='plant_id'); EV['county_fips'] = EV.plant_id.map(cf)
-# operator in the event year (the year before a retirement), else the nearest year on record
+# operator in the event year (year before a retirement), else nearest year on record
 ak = A[A.utility_id_eia.notna()][['plant_id', 'year', 'utility_id_eia', 'owner_type']].sort_values('year')
 EV['ref_year'] = np.where(EV.event == 'retirement', EV.year - 1, EV.year).clip(2001, 2024).astype('int64')
 EV = pd.merge_asof(EV.sort_values('ref_year'), ak.rename(columns={'year': 'ref_year'}), on='ref_year', by='plant_id', direction='nearest')

@@ -1,4 +1,4 @@
-# Who lives near US power plants and what they pay for electricity
+# Power plant siting, socioeconomic disparities and residential electricity prices: a tract-level analysis of the United States, 1990–2024
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b6cb0?style=for-the-badge" alt="MIT License"></a>
@@ -7,50 +7,43 @@
 </p>
 
 <p align="center">
-  <img src="assets/poster.png" alt="Line drawing over a faint outline of the contiguous US. On the left, old blocks of flats and small worn houses with patched roofs and boarded windows are packed beside a coal plant, whose smoke drifts over them. On the right stand the county courthouse and larger detached houses with trees. An arrow labelled Property Tax runs from the plant to the courthouse. On each side a balance weighs the same price tag, marked with a lightning bolt, against money: beside the plant the tag outweighs two coins, and in the county seven coins outweigh it." width="900">
+  <img src="assets/poster.png" alt="Drawing of a coal plant with small worn houses next to it, and a county courthouse with larger houses farther away. On each side a balance weighs the same electricity price against coins: two coins by the plant, seven in the county." width="900">
 </p>
 
-<p align="center"><em>Replication code and data for measuring what people near US power plants pay for electricity, what their places receive and bear, and who has lived near the plants opened and closed since 1985.</em></p>
+<p align="center"><em>Replication code and data for measuring poverty and electricity prices near US power plants.</em></p>
 
 ---
 
 ## Main Findings
 
-Plants are those of 25 MW or more that operated at the end of 2022, unless the row says otherwise. Standard errors are in brackets.
+Plants = 25 MW or more, operating at the end of 2022 unless the row says otherwise.
 
 | | Value | File |
 |---|---|---|
-| People within 5 km of a plant of 25 MW or more | 52.7 million (16%) | `results/band_profile.csv` |
+| People within 5 km of a plant | 52.7 million (16%) | `results/band_profile.csv` |
+| Poverty rate within 5 km vs rest of the state, 1990 census and ACS 2019-2023 | +5.7 (s.e. 0.50) and +4.4 (s.e. 0.55) points | `results/placement_gaps.csv` |
+| Same, plants opened 1995-2004 and 2015-2024 | +5.9 (s.e. 1.37) and +1.0 (s.e. 0.47) points | `results/placement_gaps.csv` |
 | Residential price within 2 km and beyond 25 km | 20.2 and 14.4 cents/kWh | `results/band_profile.csv` |
-| Share of the near/far price gap that lies between states | 95% | `results/gap_decomposition.csv` |
-| Price within 2 km against beyond 25 km, same state, equal density and income | +0.1% (s.e. 1.8) | `results/price_gradient.csv` |
-| Same, inside counties | -3.1% (s.e. 0.9) | `results/price_gradient.csv` |
-| Bill households report within 2 km and beyond 25 km | 1,789 and 2,085 USD a year | `results/band_profile.csv` |
-| Reported bill within 2 km against beyond 25 km, same state, with housing and climate | +0.4% (s.e. 0.9) | `results/bill_gradient.csv` |
-| Price of the host utility after a plant of 100 MW or more opens | +0.2% (s.e. 0.7) | `results/event_study_pooled.csv` |
-| Same, when the host utility runs the plant | +2.0% (s.e. 1.7) | `results/event_study_pooled.csv` |
-| Same, utilities weighted by their customers | +2.0% (s.e. 0.9) | `results/event_study_pooled.csv` |
-| Day-ahead price at plant nodes minus the load zone (NYISO, ISO-NE, MISO) | -1.49 USD/MWh | `results/node_basis_summary.csv` |
-| Property tax per resident for each kW of capacity per resident in the county | 4.9 USD (s.e. 1.0) | `results/host_county_taxes.csv` |
-| Same, counties outside Texas | 4.0 USD (s.e. 0.9) | `results/host_county_taxes.csv` |
-| Nitrogen dioxide within 2 km against beyond 25 km, same state, equal density and income | +1.21 ppb (s.e. 0.31) | `results/costs_gradient.csv` |
-| Poverty rate within 5 km of operating plants against the rest of the state, 1990 census and ACS 2019-2023 | 5.7 (s.e. 0.50) and 4.4 (s.e. 0.55) points | `results/placement_gaps.csv` |
-| Same, plants opened in 1995-2004 and in 2015-2024 | 5.9 (s.e. 1.37) and 1.0 (s.e. 0.47) points | `results/placement_gaps.csv` |
-| Share of new plants with anyone living within 5 km, opened in 1985-1994 and in 2015-2024 | 68% and 37% | `results/placement_sites.csv` |
-| Credit of 25% of the bill within 5 km: households reached (of them paying their own bill), added to all other bills in the country | 20.3 million (18.8 million), 4.2% | `results/credit_flat.csv` |
+| Share of that gap between states | 95% | `results/gap_decomposition.csv` |
+| Price within 2 km vs beyond 25 km, same state, density and income | +0.1% (s.e. 1.8) | `results/price_gradient.csv` |
+| Reported bill within 2 km vs beyond 25 km, same state, housing and climate | +0.4% (s.e. 0.9) | `results/bill_gradient.csv` |
+| Host utility price after a plant of 100 MW or more opens | +0.2% (s.e. 0.7) | `results/event_study_pooled.csv` |
+| Property tax per kW of capacity in the county, 2012-2022 panel | 3.5 USD a year (s.e. 1.3) | `results/host_county_tax_panel.csv` |
+| Same, without Texas | 1.6 USD a year (s.e. 1.1) | `results/host_county_tax_panel.csv` |
+| NO2 within 2 km vs beyond 25 km, same state, density, income and traffic | +0.96 ppb (s.e. 0.32) | `results/costs_gradient.csv` |
+| Credit of 25% of the bill within 5 km: households reached, added to every other bill in the country | 20.3 million, 4.2% | `results/credit_flat.csv` |
 
 ## 1. System Requirements
 
 ### Software Dependencies
 
-Python 3.13 with the packages in [`requirements.txt`](requirements.txt): numpy, pandas, pyarrow, scipy, scikit-learn, geopandas, shapely, pyproj, pyogrio, matplotlib, openpyxl, xlrd and requests.
+Python 3.13 with the packages in [`requirements.txt`](requirements.txt): numpy, pandas, pyarrow, scipy, scikit-learn, geopandas, shapely, pyproj, pyogrio, matplotlib, statsmodels, openpyxl, xlrd and requests.
 
 ### Tested On
 
 | System | Python | Result |
 |---|---|---|
 | macOS (Apple silicon) | 3.13 | full run from raw data |
-| Linux (x86-64) | 3.13 | scripts 01, 02 and 05-13 (not 12b) on the same inputs, result tables equal to the macOS run |
 
 ### Hardware
 
@@ -68,7 +61,7 @@ pip install -r requirements.txt
 
 ## 3. Demo
 
-The result tables in `results/` and the figures in `figures/` are stored, so the numbers above can be read without running anything. To rebuild one part, run its script on the stored tables, for example:
+Nothing to run for a quick look: the tables are in `results/` and the figures in `figures/`. To rerun one step on the stored tables:
 
 ```bash
 python 12_credit.py        # a few seconds, needs data_processed/tracts.parquet
@@ -83,51 +76,51 @@ bash run_all.sh                       # downloads the raw files first (about 20 
 PP_SKIP_DOWNLOAD=1 bash run_all.sh    # when data_raw/ is already filled
 ```
 
-Scripts are numbered in the order they run. Each one starts with a short header that names what it reads and writes.
+Scripts are numbered in run order. Each starts with a short header listing its outputs.
 
 #### Pipeline 1: Utilities, plants and tracts
 
 | Script | What it does | Writes |
 |---|---|---|
-| `00_download.py` | fetches every raw file, keeps a log with size and SHA-256 | `data_raw/`, `data_raw/download_log.csv` |
-| `01_utilities.py` | price, bill and use of every utility, state and year from EIA-861, the price paid by bundled customers, and the states with retail choice | `data_processed/utility_year.csv`, `utility_county.parquet`, `county_price.csv`, `state_choice.csv` |
+| `00_download.py` | gets every raw file, log with size and SHA-256 | `data_raw/`, `data_raw/download_log.csv` |
+| `01_utilities.py` | price, bill and use by utility, state and year (EIA-861), bundled-only price, retail choice states | `data_processed/utility_year.csv`, `utility_county.parquet`, `county_price.csv`, `state_choice.csv` |
 | `02_plants.py` | plants operating in each year, openings and retirements | `data_processed/plants.csv`, `plant_year.parquet`, `plant_events.csv` |
 | `03_tracts_acs.py` | ACS tract table: people, income, housing, reported electricity cost | `data_processed/tract_acs.csv` |
-| `03c_tracts_hist.py` | tract tables of the 1990 and 2000 censuses and ACS 2006-2010: people, poverty, income, race, centre of population | `data_processed/tracts_hist.parquet` |
+| `03c_tracts_hist.py` | tracts of the 1990 and 2000 censuses and ACS 2006-2010: people, poverty, income, race, centre of population | `data_processed/tracts_hist.parquet` |
 | `04_tracts_lead.py` | LEAD tract table: spending and income by income band | `data_processed/lead_tract.csv`, `lead_tract_cells.parquet` |
-| `05_territories.py` | which utility serves each tract (county lists + mapped territories), and the same under other costs for unmapped utilities and with ties broken the other way | `data_processed/tract_utility.csv`, `tract_utility_shares.parquet`, `tract_utility_shares_alt.parquet`, `plant_utility.csv`, `results/territory_check.csv` |
-| `06_tracts.py` | one table of tracts: distances to plants, prices, bills | `data_processed/tracts.parquet` |
-| `06b_territory_check.py` | the utility placed in each tract against the utilities that serve its ZIP codes (NREL list) | `results/placement_validation.csv`, `data_processed/tract_price_zip.csv` |
+| `05_territories.py` | which utility serves each tract (county lists + mapped territories), plus runs with other costs and ties reversed | `data_processed/tract_utility.csv`, `tract_utility_shares.parquet`, `tract_utility_shares_alt.parquet`, `plant_utility.csv`, `results/territory_check.csv` |
+| `06_tracts.py` | tract table: distances to plants, prices, bills | `data_processed/tracts.parquet` |
+| `06b_territory_check.py` | placement vs the utilities listed for each ZIP code (NREL) | `results/placement_validation.csv`, `data_processed/tract_price_zip.csv` |
 
 #### Pipeline 2: Results
 
 | Script | What it does | Writes (in `results/`) |
 |---|---|---|
 | `07_gradients.py` | prices, bills and burden by distance band | `band_profile`, `price_gradient`, `bill_gradient`, `burden_gradient`, `burden_by_income`, `gap_decomposition`, `choice_variance`, `state_gradient`, `own_utility_gradient`, `gradient_by_year`, `county_price_spread`, `poverty_near_plants`, `poverty_by_state` |
-| `08_hosting.py` | do utilities that host generation charge less | `hosting_utilities`, `hosting_groups`, `hosting_cross_section`, `hosting_panel` |
+| `08_hosting.py` | price and bill of utilities that host generation | `hosting_utilities`, `hosting_groups`, `hosting_cross_section`, `hosting_panel` |
 | `09_event_study.py` | utility price around plant openings and retirements | `event_study_paths`, `event_study_pooled` |
-| `10_wholesale.py` | day-ahead price at plant nodes against the load zone, and the plants matched to a node against the rest | `node_basis_plants`, `node_basis_summary`, `node_basis_households`, `node_match` |
-| `11_returns_costs.py` | property tax of host counties, all counties and without Texas, and the same counties in 2012, 2017 and 2022; air, emissions and outages by band | `host_county_taxes`, `host_county_groups`, `host_county_tax_panel`, `costs_by_band`, `costs_gradient` |
-| `12_credit.py` | what a bill credit by distance would cost and who would get it | `credit_flat`, `credit_recipients`, `credit_levy` |
-| `12b_placement.py` | who lived within 5 km of the plants operating, opened and closed, 1985-2024, against the rest of the state | `placement_gaps`, `placement_sites` |
-| `12c_blocks.py` | people near plants counted from census blocks and block groups, beside tract centres | `blocks_bands`, `blocks_plants` |
+| `10_wholesale.py` | day-ahead price at plant nodes vs load zone, matched vs unmatched plants | `node_basis_plants`, `node_basis_summary`, `node_basis_households`, `node_match` |
+| `11_returns_costs.py` | property tax of host counties (2022 and 2012-2022 panel), air, emissions and outages by band | `host_county_taxes`, `host_county_groups`, `host_county_tax_panel`, `costs_by_band`, `costs_gradient` |
+| `12_credit.py` | cost of a bill credit by distance and who gets it | `credit_flat`, `credit_recipients`, `credit_levy` |
+| `12b_placement.py` | poverty, income and people of colour within 5 km of plants operating, opened and closed, 1985-2024 | `placement_gaps`, `placement_sites` |
+| `12c_blocks.py` | people near plants from blocks and block groups vs tract centres | `blocks_bands`, `blocks_plants` |
 
 #### Pipeline 3: Checks and figures
 
 | Script | What it does | Writes |
 |---|---|---|
-| `13_validation.py` | checks on the data and on the main results, one row each | `results/validation.csv`, `results/validation_placebo.csv` |
-| `14_figures.py` | figures 1 to 8 of the paper and Figures S1 and S2 | `figures/fig01` to `fig09`, `fig14` |
+| `13_validation.py` | checks on the data and main results, one row each | `results/validation.csv`, `results/validation_placebo.csv` |
+| `14_figures.py` | paper Figures 1-7, S1, S2 and S7 | `figures/fig01` to `fig09`, `fig14` |
 | `15_map_layers.py` | layers for the QGIS project: plants, tract centres, counties, states | `qgis/power_people.gpkg` |
-| `16_maps.py` | maps for the supplement: price of each tract, capacity and property tax of each county, node prices, a bill credit | `figures/fig10` to `fig13` |
+| `16_maps.py` | supplement maps: tract price, county capacity and property tax, node prices, bill credit | `figures/fig10` to `fig13` |
 
-`common.py` holds the shared routines (distances, weighted statistics, the regression with absorbed fixed effects), `did.py` the two event-study estimators, `figstyle.py` the figure style and `paths.py` the folders.
+`common.py` = shared routines (distances, weighted stats, regression with absorbed fixed effects), `did.py` = event-study estimators, `figstyle.py` = figure style, `paths.py` = folders.
 
 ### Expected Run Time (Full Reproduction)
 
-About 20 minutes on a laptop once the raw files are in `data_raw/`, most of it in the count by census block (`12c_blocks.py`) and the 1,000 placebo draws of `13_validation.py`. The download depends on the connection.
+About 20 minutes on a laptop once the raw files are in `data_raw/`, mostly the block counts (`12c_blocks.py`) and the 1,000 placebo draws (`13_validation.py`). Download time depends on the connection.
 
-### Where each figure in the paper comes from
+### Figures in the paper
 
 | Figure | File | Tables behind it |
 |---|---|---|
@@ -143,7 +136,7 @@ About 20 minutes on a laptop once the raw files are in `data_raw/`, most of it i
 | S3 | `figures/fig10_price_map.png` | `tracts`, `plants` |
 | S4 | `figures/fig11_tax_map.png` | `county_finance` |
 | S5 | `figures/fig12_node_map.png` | `node_basis_plants` |
-| S6 | `figures/fig13_credit_map.png` | `tracts` (the credit of `12_credit.py`, 25% of the bill within 5 km, paid inside each utility) |
+| S6 | `figures/fig13_credit_map.png` | `tracts` (credit of 25% within 5 km, paid inside each utility) |
 | S7 | `figures/fig05_node_prices.png` | `node_basis_summary` |
 
 ## Directory Structure
@@ -154,21 +147,21 @@ Power_People/
 ├── common.py, did.py, figstyle.py, paths.py
 ├── run_all.sh
 ├── requirements.txt
-├── assets/            poster.png, the drawing at the top of this page
-├── data_raw/           raw files as downloaded (README.md lists every source; download_log.csv every file)
-├── data_processed/     tables built by scripts 01-06 and 10-11 (README.md lists them)
-├── results/            result tables behind the numbers in the paper
+├── assets/            poster.png
+├── data_raw/           raw files (README.md = sources, download_log.csv = files)
+├── data_processed/     tables built by scripts 01-06 and 10-11 (README.md)
+├── results/            result tables
 ├── figures/            figures as PNG
-└── qgis/               power_people.qgz, a map project with the plants, the tract centres by distance band, counties and the state price gap
+└── qgis/               power_people.qgz (plants, tract centres by band, counties, states)
 ```
 
 ## Data Sources
 
-Every input is public. [`data_raw/README.md`](data_raw/README.md) lists each source with its publisher, content, folder, address and licence.
+All inputs are public. [`data_raw/README.md`](data_raw/README.md) lists each source with publisher, content, folder, address and licence.
 
-- Utilities, prices and plants: Form EIA-861, EIA-860 and EIA-923 (through the PUDL release of Catalyst Cooperative), HIFLD electric retail service territories, the NREL list of the utilities that serve each ZIP code (OpenEI, 2023), eGRID.
-- Wholesale prices: day-ahead prices of NYISO, ISO-NE and MISO at generator nodes and load zones, 2022 and 2023. Files for SPP, CAISO and ERCOT are stored and not used yet.
-- Households and places: ACS 2019-2023 tract tables, tract files of the 1990 census (STF3A), the 2000 census (SF3) and ACS 2006-2010 from the Census Bureau's file server, DOE LEAD Tool 2022, Census tract and block-group centres of population, 2020 census blocks and the ZIP code tabulation area relationship file, Censuses of Governments 2012, 2017 and 2022 with county population estimates, EJScreen 2024, NOAA county degree days.
+- Utilities, prices and plants: EIA-861, EIA-860 and EIA-923 (PUDL, Catalyst Cooperative), HIFLD retail service territories, NREL utility rates by ZIP code (OpenEI, 2023), eGRID
+- Wholesale prices: NYISO, ISO-NE and MISO day-ahead prices at generator nodes and load zones, 2022 and 2023 (SPP, CAISO and ERCOT files downloaded but not used)
+- Households and places: ACS 2019-2023 tracts, 1990 STF3A, 2000 SF3 and ACS 2006-2010 tracts, DOE LEAD 2022, tract and block-group centres of population, 2020 blocks, ZCTA-tract relationship file, Censuses of Governments 2012, 2017, 2022 + county population estimates, EJScreen 2024, NOAA county degree days
 
 ## License
 

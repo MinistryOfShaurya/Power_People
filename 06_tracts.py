@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-One table of census tracts: who lives there, how far the nearest plants are, and what households pay
+One table of census tracts: who lives there, distance to the nearest plants, what households pay
 
-Distance runs from the tract's centre of population to the nearest plant of each kind operating at the end of YEAR.
-The headline definition of a plant is 25 MW or more of any fuel. The price is that of the utility that serves the tract
-(05_territories.py); the customer-weighted price of the county is kept beside it as a second measure.
+Distance = tract centre of population -> nearest plant of each kind operating at end of YEAR
+Main definition of a plant = 25 MW or more, any fuel
+Price = utility serving the tract (05_territories.py), county customer-weighted price kept beside it
 
 Output: data_processed/tracts.parquet
 """
@@ -63,15 +63,15 @@ t['supplier_share_state'] = t.state_fips.map(STATE_FIPS).map(Q.supplier_share)
 # ---- is the nearest plant on the tract's own utility ----
 H = pd.read_csv(os.path.join(PROC, 'plant_utility.csv')).set_index('plant_id').host_utility_id
 t['near_host_utility'] = t.near_plant_id.map(H)
-t['near_same_utility'] = (t.near_host_utility == t.utility_id_eia).astype(float).where(t.utility_id_eia.notna())    # plant stands in the territory of the tract's utility
+t['near_same_utility'] = (t.near_host_utility == t.utility_id_eia).astype(float).where(t.utility_id_eia.notna())    # plant inside the territory of the tract's utility
 t['near_run_by_own_utility'] = (t.near_utility_id_eia == t.utility_id_eia).astype(float).where(t.utility_id_eia.notna())
-t['d_own'] = np.nan                               # distance to the nearest plant that the tract's own utility runs
+t['d_own'] = np.nan                               # km to the nearest plant run by the tract's own utility
 big = P[(P.cap_mw >= 25) & P.utility_id_eia.notna()]
 for u, p in big.groupby('utility_id_eia'):
     m = t.utility_id_eia == u
     if m.any(): t.loc[m, 'd_own'] = nearest_km(tree(p.lat, p.lon), t.lat[m], t.lon[m])[0][:, 0].round(3)
 
-# ---- climate: heating and cooling degree days of the county, mean of 2019-2023 (NOAA county series) ----
+# ---- climate: county heating and cooling degree days, mean 2019-2023 (NOAA) ----
 ids = pd.read_csv(os.path.join(RAW, 'climate', 'county-to-climdivs.txt'), sep=r'\s+', skiprows=3, names=['fips', 'ncdc', 'div'], dtype=str).set_index('ncdc').fips
 for k in ('hdd', 'cdd'):
     f = glob.glob(os.path.join(RAW, 'climate', f'climdiv-{k}ccy-*'))[0]
@@ -79,10 +79,10 @@ for k in ('hdd', 'cdd'):
     d = d[d[2].between(2019, 2023)]; d['dd'] = d.iloc[:, 3:].where(d.iloc[:, 3:] > -99).sum(axis=1)
     dd = d.groupby(0).dd.mean(); dd.index = dd.index.map(ids)
     t[k] = t.county_fips_2020.map(dd[dd.index.notna()])
-    t[k] = t[k].fillna(t.groupby('state_fips')[k].transform('mean')).fillna(t[k].mean())   # a few counties take the state mean; Alaska and Hawaii are not in the series and take one value each
+    t[k] = t[k].fillna(t.groupby('state_fips')[k].transform('mean')).fillna(t[k].mean())   # a few counties -> state mean, AK and HI not in the series -> one value each
 
 t['hh'] = t.households.fillna(t.lead_households)
-t['bill_acs'] = 12 * t.elec_cost_month                     # USD a year, households that pay for electricity themselves
+t['bill_acs'] = 12 * t.elec_cost_month                     # USD a year, households paying their own electricity
 t['burden_acs_pct'] = 100 * t.bill_acs / t.med_hh_income
 t.to_parquet(os.path.join(PROC, 'tracts.parquet'), index=False)
 w = t['pop']

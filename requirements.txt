@@ -1,4 +1,4 @@
-# Tested with Python 3.13 on macOS (arm64), full run from raw data.
+# Python 3.13, macOS arm64, full run from raw data
 numpy==2.5.3
 pandas==3.0.5
 pyarrow==26.0.1

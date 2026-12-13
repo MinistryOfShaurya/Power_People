@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """
-Tracts of the 1990 and 2000 censuses and of the ACS 2006-2010: people, poverty, median household income and people of colour
+Tracts of the 1990 and 2000 censuses and ACS 2006-2010: people, poverty, median household income, people of colour
 
-The 1990 tables come from the STF3A dBase files of the Census Bureau's 1990 archive (summary level 140, tracts and block
-numbering areas), the 2000 tables from the Summary File 3 state files and the 2006-2010 tables from the ACS summary
-file, all from the Census Bureau's file server (data_raw/census_hist, fetched by 00_download.py hist). Each tract is
-placed at its centre of population: the published centres for 2000 and 2010 tracts; for 1990 tracts, the centre of the
-2000 tracts they became, weighted by the 2000 population of each piece (relationship file us2kpop.txt).
-
-Poverty is the share of people for whom poverty status is determined who are below the poverty line. People of colour
-are everyone except white people who are not Hispanic. Income is in dollars of 1989, 1999 and 2010.
+Input : data_raw/census_hist (00_download.py hist)
+        1990 STF3A dBase files, 2000 SF3 state files, ACS 2006-2010 summary file (summary level 140)
+Tract location = centre of population. 1990 tracts -> centre of the 2000 tracts they became, weighted by 2000 pop (us2kpop.txt)
+Poverty = share below the line among people with poverty status. People of colour = all but non-Hispanic white
+Income in USD of 1989, 1999, 2010
 
 Output: data_processed/tracts_hist.parquet   year, geoid, state_fips, lat, lon, pop, poverty_rate, med_hh_income, nonwhite_share
 """
@@ -21,7 +18,7 @@ D = os.path.join(RAW, 'census_hist')
 
 
 def dbf(path, keep, sumlev=None):
-    """Columns `keep` of a dBase III file, as text; with sumlev, only the records of that summary level."""
+    """Columns `keep` of a dBase III file as text, only records of summary level sumlev if given"""
     b = open(path, 'rb').read()
     n, hl, rl = int.from_bytes(b[4:8], 'little'), int.from_bytes(b[8:10], 'little'), int.from_bytes(b[10:12], 'little')
     fields, pos = {}, 1
@@ -45,10 +42,10 @@ def tract_code(s):
 
 
 def stf3a():
-    """1990 tracts and block numbering areas (summary level 140) from STF3A segments 01, 14 and 22."""
+    """1990 tracts and BNAs (summary level 140) from STF3A segments 01, 14, 22"""
     ID = ['SUMLEV', 'STATEFP', 'CNTY', 'TRACTBNA']
-    P12 = [f'P012{i:04d}' for i in range(1, 11)]                  # Hispanic origin by race; cell 1 = not Hispanic, white
-    P117 = [f'P117{i:04d}' for i in range(1, 25)]                 # poverty status in 1989 by age; cells 13-24 below the line
+    P12 = [f'P012{i:04d}' for i in range(1, 11)]                  # Hispanic origin by race, cell 1 = non-Hispanic white
+    P117 = [f'P117{i:04d}' for i in range(1, 25)]                 # poverty status in 1989 by age, cells 13-24 below the line
     parts = []
     for f01 in sorted(glob.glob(os.path.join(D, 'stf3a', 'CD90_3A_*', 'stf301??.dbf'))):      # a CD can hold several states
         f14, f22 = f01.replace('stf301', 'stf314'), f01.replace('stf301', 'stf322')
@@ -63,8 +60,8 @@ def stf3a():
 
 
 def sf3_2000():
-    """2000 tracts (summary level 140, all of the tract) from SF3 files 00001 (P7), 00006 (P53) and 00007 (P87).
-    The cells of a file follow the order of its tables and of the cells within each table, as in the variable list."""
+    """2000 tracts (summary level 140) from SF3 files 00001 (P7), 00006 (P53), 00007 (P87)
+    cells in table order and cell order of the variable list"""
     v = json.load(open(os.path.join(D, 'variables_2000.json')))['variables']
     files = {'00001': (1, 14, 248, ['P007001', 'P007003']), '00006': (51, 67, 250, ['P053001']), '00007': (68, 91, 213, ['P087001', 'P087002'])}
     cols = {}
@@ -93,7 +90,7 @@ def sf3_2000():
 
 
 def acs2010():
-    """ACS 2006-2010 tracts (summary level 140) from the state files of the summary file; columns from the lookup file."""
+    """ACS 2006-2010 tracts (summary level 140) from the state summary files, columns from the lookup file"""
     L = pd.read_csv(os.path.join(D, 'acs2010', 'Sequence_Number_and_Table_Number_Lookup.txt'), dtype=str, encoding='latin-1')
     L.columns = [c.strip() for c in L.columns]
     want = {'B03002': [1, 3], 'B17001': [1, 2], 'B19013': [1]}

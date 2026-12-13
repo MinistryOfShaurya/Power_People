@@ -1,24 +1,17 @@
 #!/usr/bin/env python3
 """
-Where plants opened and closed, and who lived near them, 1985-2024
+Where plants opened and closed and who lived near them, 1985-2024
 
-Each plant site whose operating capacity reached 25 MW is placed with the tracts whose centre of population lies within
-5 km of it. Each opening or closure is measured with the census nearest to its year: 1990 (events of 1985-1994),
-2000 (1995-2004), the ACS 2006-2010 (2005-2014) and the ACS 2019-2023 (2015-2024). In each census year the poverty rate,
-the log median household income and the share of people of colour of the tracts near a group of sites are compared with
-the other tracts of the same state (state effects, weights = people, standard errors clustered by state), as in
-poverty_near_plants.csv.
+Site = plant whose operating capacity reached 25 MW. Near = tract centre of population within 5 km
+Census for each window: 1990 (1985-94), 2000 (1995-2004), ACS 2006-10 (2005-14), ACS 2019-23 (2015-24)
+Poverty, log median income, people of colour near a group of sites vs other tracts of the state
+    (state effects, people weights, clustered by state, as in poverty_near_plants.csv)
+Groups: fleet operating, opened in the window (all + by kind), closed in the window, places of the 1990 fleet
+Sites placed only at a county centre left out (mostly units retired before 2005)
+Anyone within 5 km also counted from block-group centres (2000 for 1990 and 2000, 2010, 2020) and 2020 blocks (12c_blocks.py)
 
-Groups of sites: the fleet operating in the census year; sites first opened in the window around it, all and by kind;
-sites whose last unit retired in that window; and the places of the sites that operated in 1990, followed through the
-later censuses. Sites placed only at a county centre (mostly units retired before 2005) are left out.
-
-Whether anyone lives within 5 km of a site is also counted from block-group centres of population, which split each tract
-into about three parts: those of 2000 for the 1990 and 2000 censuses (no 1990 file is published), of 2010 and of 2020;
-for 2020 also from census blocks (12c_blocks.py).
-
-Output: results/placement_gaps.csv    gaps in poverty, income and people of colour, by census year, group and kind
-        results/placement_sites.csv   sites, capacity and people within 5 km, by census year, group and kind
+Output: results/placement_gaps.csv    gaps in poverty, income, people of colour by census year, group and kind
+        results/placement_sites.csv   sites, capacity, people within 5 km by census year, group and kind
 """
 import numpy as np, pandas as pd
 from common import *

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-DOE LEAD 2022 by census tract: households, income, electricity and other energy spending, by income band
-Reads the tract file inside each state zip (data_raw/lead) without unpacking it.
+DOE LEAD 2022 by tract: households, income, electricity and other energy spending by income band
+Reads the tract file inside each state zip (data_raw/lead) without unzipping
 
 Output: data_processed/lead_tract_cells.parquet   tract x income band x tenure x electric heat x building type
-        data_processed/lead_tract.csv             one row per tract, all households and those at or below 80% of AMI
+        data_processed/lead_tract.csv             one row per tract, all households and those at or below 80% AMI
 """
 import glob, os, sys, zipfile
 import numpy as np, pandas as pd
@@ -52,7 +52,7 @@ def summary(c, pre=''):
     o[pre + 'households'] = s.units
     o[pre + 'income_per_hh'] = s.hincp_x_units / s.hincp_units.where(s.hincp_units > 0)   # means are over the units with data
     o[pre + 'elec_per_hh'] = s.elep_x_units / s.elep_units.where(s.elep_units > 0)           # USD a year
-    # burden is left empty where the mean income is under 1 USD
+    # burden left empty where mean income < 1 USD
     o[pre + 'elec_burden_pct'] = 100 * s.elep_x_units / s.hincp_x_units.where(s.hincp_x_units > s.hincp_units)
     o[pre + 'energy_burden_pct'] = 100 * (s.elep_x_units + s.gasp_x_units + s.fulp_x_units) / s.hincp_x_units.where(s.hincp_x_units > s.hincp_units)
     return o

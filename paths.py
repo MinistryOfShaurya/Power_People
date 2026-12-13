@@ -1,7 +1,6 @@
 """
-Project paths. Defaults to this file's directory.
-
-PROJECT_DIR overrides PP_ROOT; PP_ROOT overrides the default.
+Project paths, default = this folder
+PROJECT_DIR overrides PP_ROOT, PP_ROOT overrides the default
 """
 import os
 from pathlib import Path
