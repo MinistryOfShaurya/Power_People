@@ -358,7 +358,7 @@ for fe in ['state_fips', 'county_fips']:
                      (M.state != 'NY', 'without New York'), ((M.price_900_main / M.res_price).between(0.75, 1 / 0.75), 'tariff within 0.75-1.33 of EIA price')]:
         for y in ['ltar', 'lp']: grad(M[sub], y, fe, 'main; ' + lab)
     for k in ['iou', 'coop', 'public']:
-        for y in ['ltar', 'lp']: grad(M[M.kind == k], y, fe, 'main; ' + k)
+        for y in ['ltar', 'lp', 'gap']: grad(M[M.kind == k], y, fe, 'main; ' + k)
 for y in ['ltar', 'lp']:
     for fe in ['state_fips', 'county_fips']: grad(M, y, fe, 'main sample', cluster='utility_id_eia')
 pd.DataFrame(GR).to_csv(os.path.join(OUT, 'urdb_gradients.csv'), index=False)

@@ -76,5 +76,14 @@ zones,"largest zone price difference within 5 km vs beyond 5 km, %",0.8278611745
 zones,zones with a URDB price,28.0,20.0,40.0,True
 bills,utilities in the verified July-2022 bill check,12.0,10.0,20.0,True
 bills,"URDB standard bill over the July-2022 all-in bill, median of verified rows",1.0000450856627592,0.9,1.1,True
-programmes,programmes in the census,28.0,20.0,40.0,True
+programmes,programmes in the inventory,28.0,20.0,40.0,True
 programmes,programmes with a category from A to D,1.0,1.0,1.0,True
+public power,"main allocation in 07h minus the public-power estimate of 07d, within counties",0.0,-1e-06,1e-06,True
+public power,"owner x distance, all interacted: public term minus (public - investor-owned) of 07d",-7.993605777301127e-14,-1e-06,1e-06,True
+public power,counties left out one at a time,288.0,150.0,500.0,True
+public power,"main utility listed for the ZIP area with most of the tract, household share",0.908646287867806,0.8,1.0,True
+tariffs,"public power, within counties: tariff-minus-EIA estimate minus the difference of the two",-2.7755575615628914e-14,-1e-06,1e-06,True
+event study,subgroups in the opening family,13.0,13.0,13.0,True
+event study,"adjusted p below the unadjusted p, count",0.0,0.0,0.0,True
+credit,"flat credit in the targeted table minus the flat-credit table, USD billion",0.0,-1e-09,1e-09,True
+credit,credit to all low-income households: share of the cost within 2 km,0.0309440608460082,0.0,0.1,True

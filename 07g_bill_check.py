@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hand checks: July-2022 bills from tariff documents, and the census of host-benefit programmes
+Hand checks: July-2022 bills from tariff documents, and the inventory of host-benefit programmes
 
 Bills at 900 and 600 kWh a month read from each utility's own tariff sheets and rider statements (data_processed/bill_check_2022.csv)
     base = customer and energy charges, all-in = with every rider and the default supply price, taxes left out

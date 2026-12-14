@@ -16,6 +16,7 @@ One row per check: what, value, range, pass
    11  concentration among counties, bill decomposition
    12  event-study estimators on a simulated panel with a known effect
    13  one state left out, rate schedules, price zones, hand checks of bills and programmes
+   14  public power checks, tariff gap by owner type, adjusted p of the event-study subgroups, targeted credits
 Ranges are own tolerances, not external benchmarks
 
 Output: results/validation.csv, results/validation_placebo.csv
@@ -211,8 +212,31 @@ BC = pd.read_csv(os.path.join(OUT, 'bill_check_summary.csv')).set_index('sample'
 check('bills', 'utilities in the verified July-2022 bill check', BC.utilities['verified rows'], 10, 20)
 check('bills', 'URDB standard bill over the July-2022 all-in bill, median of verified rows', BC.median_urdb_over_allin['verified rows'], 0.9, 1.1)
 HP = pd.read_csv(os.path.join(PROC, 'host_benefit_programs.csv'))
-check('programmes', 'programmes in the census', len(HP), 20, 40)
+check('programmes', 'programmes in the inventory', len(HP), 20, 40)
 check('programmes', 'programmes with a category from A to D', HP.category.isin(list('ABCD')).mean(), 1, 1)
+
+# ---- 14. public power, tariff gap by owner, subgroup p values, targeted credits ----
+PP = pd.read_csv(os.path.join(OUT, 'public_power_checks.csv'))
+LP = pd.read_csv(os.path.join(OUT, 'loso_price_gradient.csv')); LP = LP[LP.state_left_out == 'none'].set_index(['group', 'fixed_effects']).coef_0_2
+pc = lambda c, s_, fe, term='0-2 km': PP[(PP.check == c) & (PP['sample'] == s_) & (PP.fixed_effects == fe) & (PP.term == term)].coef_0_2.iat[0]
+check('public power', 'main allocation in 07h minus the public-power estimate of 07d, within counties', pc('allocation', 'main allocation', 'county') - LP['public power', 'county'], -1e-6, 1e-6)
+check('public power', 'owner x distance, all interacted: public term minus (public - investor-owned) of 07d', pc('owner x distance', 'owner effects and controls interacted', 'county x owner', 'public_0-2 km')
+      - (LP['public power', 'county'] - LP['investor-owned', 'county']), -1e-6, 1e-6)
+LC = pd.read_csv(os.path.join(OUT, 'public_power_loco.csv'), dtype={'county_left_out': str})
+check('public power', 'counties left out one at a time', len(LC), 150, 500)
+ZF = pd.read_csv(os.path.join(PROC, 'tract_price_zip.csv'), dtype={'geoid': str}).dropna(subset=['main_listed_main_zip'])
+check('public power', 'main utility listed for the ZIP area with most of the tract, household share',
+      wmean(ZF.main_listed_main_zip, ZF.geoid.map(t.set_index('geoid').hh)), 0.8, 1.0)
+gp = UG[(UG['sample'] == 'main; public') & (UG.band == '0-2 km') & (UG.fixed_effects == 'county') & (UG.cluster_by == 'state_fips')].set_index('outcome').coef
+check('tariffs', 'public power, within counties: tariff-minus-EIA estimate minus the difference of the two', gp['tariff minus EIA-861 price'] - (gp['tariff price at 900 kWh'] - gp['EIA-861 average price']), -1e-6, 1e-6)
+EP = pd.read_csv(os.path.join(OUT, 'event_study_pooled.csv')).dropna(subset=['p_holm'])
+check('event study', 'subgroups in the opening family', EP[EP.event == 'opening'].family_size.iat[0], 13, 13)
+check('event study', 'adjusted p below the unadjusted p, count', int(((EP.p_holm < EP.p - 1e-12) | (EP.p_bh < EP.p - 1e-12)).sum()), 0, 0)
+CT = pd.read_csv(os.path.join(OUT, 'credit_targeted.csv')).set_index('scheme')
+CF = pd.read_csv(os.path.join(OUT, 'credit_flat.csv'))
+cf = CF[(CF.plants == '25 MW or more') & (CF.radius_km == 2) & (CF.credit_share_of_bill == 0.25) & (CF['pool'] == 'country')].iloc[0]
+check('credit', 'flat credit in the targeted table minus the flat-credit table, USD billion', CT.cost_usd_billion['flat: all households within 2 km'] - cf.cost_usd_billion, -1e-9, 1e-9)
+check('credit', 'credit to all low-income households: share of the cost within 2 km', CT.cost_share_to_households_within_2km['affordability: all low-income households, no distance rule'], 0, 0.1)
 
 V = pd.DataFrame(R); V.to_csv(os.path.join(OUT, 'validation.csv'), index=False)
 print(f'{int(V.passed.sum())} of {len(V)} checks passed')

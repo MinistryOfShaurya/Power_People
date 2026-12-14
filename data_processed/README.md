@@ -21,7 +21,7 @@ Tables built by the scripts, and four built by hand. Large script tables are not
 | `tract_utility_shares_alt.parquet` | The same under the other allocation runs (off_map 0.25 and 2, ties reversed) | `05_territories.py` |
 | `plant_utility.csv` | Plant: main utility of the nearest tract | `05_territories.py` |
 | `tracts.parquet` | Analysis table: one row per tract, distances to plants under each definition, prices, bills, controls | `06_tracts.py` |
-| `tract_price_zip.csv` | Tract: price of the utilities NREL lists for the tract's ZIP codes | `06b_territory_check.py` |
+| `tract_price_zip.csv` | Tract: price of the utilities NREL lists for the tract's ZIP codes, and whether the tract's main utility is on those lists | `06b_territory_check.py` |
 | `blocks_2020.parquet` | One row per 2020 census block with people: tract, people, housing units, internal point | `common.py`, on first use |
 | `tract_block_bands.parquet` | Tract: share of its people in each distance band under each definition of a plant, from census blocks | `06c_block_bands.py` |
 | `plant_blocks.csv` | Plant of 25 MW or more: people and households within 2, 5 and 10 km, from census blocks | `06c_block_bands.py` |

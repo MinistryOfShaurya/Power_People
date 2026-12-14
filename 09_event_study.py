@@ -9,6 +9,7 @@ Stacked design (utility + state-by-year effects, corrective weights, clustered b
     + Callaway and Sant'Anna, not-yet-treated controls from all states or from the same census division
 Dose form: price change per log point of 1 + kW per residential customer of the host
 mde_80 = smallest change detected at 5% four times in five (2.8 s.e.)
+p_holm, p_bh = p adjusted over the subgroups of the price estimate (host and plant definitions, sizes, owners, wind and solar), one family per event
 
 Output: results/event_study_paths.csv   coefficient by year relative to the event
         results/event_study_pooled.csv  average change after the event
@@ -159,5 +160,14 @@ for s in SPECS:
 P = pd.concat(paths, ignore_index=True); Q = pd.concat(pooled, ignore_index=True)
 for d in (P, Q): d['outcome'] = d.outcome.map(OUTC)
 Q['mde_80'] = 2.8 * Q.se
+# subgroups of the price estimate tested together (one family per event): Holm and Benjamini-Hochberg adjusted p
+FAMILY = [s['label'] for s in SPECS[1:13]] + ['wind and solar']
+fam = (Q.design == 'stacked') & (Q.outcome == OUTC['lp']) & Q.label.isin(FAMILY)
+for ev, d in Q[fam].groupby('event'):
+    p = d.p.to_numpy(); o = np.argsort(p); m = len(p)
+    holm = np.minimum(1, np.maximum.accumulate((m - np.arange(m)) * p[o]))
+    bh = np.minimum(1, np.minimum.accumulate(((m / np.arange(1, m + 1)) * p[o])[::-1])[::-1])
+    Q.loc[d.index[o], 'p_holm'] = holm; Q.loc[d.index[o], 'p_bh'] = bh; Q.loc[d.index, 'family_size'] = m
+    print(ev, '| subgroups tested together', m, '| smallest p', round(p.min(), 3), '-> Holm', round(holm.min(), 3), ', Benjamini-Hochberg', round(bh.min(), 3))
 P[['event', 'label', 'outcome', 'design', 'rel', 'coef', 'se']].to_csv(os.path.join(OUT, 'event_study_paths.csv'), index=False)
-Q[['event', 'label', 'outcome', 'design', 'coef', 'se', 'mde_80', 'p', 'treated', 'controls']].to_csv(os.path.join(OUT, 'event_study_pooled.csv'), index=False)
+Q[['event', 'label', 'outcome', 'design', 'coef', 'se', 'mde_80', 'p', 'p_holm', 'p_bh', 'family_size', 'treated', 'controls']].to_csv(os.path.join(OUT, 'event_study_pooled.csv'), index=False)

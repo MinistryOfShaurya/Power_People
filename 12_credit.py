@@ -4,12 +4,14 @@ Cost of a bill credit by distance and who would get it
 
 (a) flat credit: households within a radius of a plant get a share of the bill off, paid by the rest of the utility, state or country
 (b) levy on generation: plants of 25 MW+ pay a fixed USD per MWh, shared equally among households within 5 km
+(c) the flat credit aimed at low-income households or graded by technology, beside a credit to low-income households everywhere
 Who is within a radius = 2020 census blocks (06c_block_bands.py). Bills = ACS reported bills of households paying their own
 (cost also at utility-reported bills)
 
 Output: results/credit_flat.csv        eligible households, cost, surcharge on everyone else, by radius, plant size and pool
         results/credit_recipients.csv  who is eligible (income, tenure, owner type of utility) by radius and plant size
         results/credit_levy.csv        credit per household under the levy, and the levy per MW of capacity
+        results/credit_targeted.csv    credit aimed at low-income households or graded by technology, and a credit to all low-income households
 """
 import numpy as np, pandas as pd
 from common import *
@@ -95,5 +97,34 @@ for levy in (0.5, 1.0, 2.0):                                   # USD per MWh gen
                  **{f'levy_usd_per_mw_year_{k}': levy * P.net_gen_mwh[P.main_group.isin(g)].sum() / P.cap_mw[P.main_group.isin(g)].sum()       # the levy as a fee per MW of capacity
                     for k, g in [('all', P.main_group.unique()), ('wind', ['wind']), ('solar', ['solar'])]}})
 L = pd.DataFrame(rows); L.to_csv(os.path.join(OUT, 'credit_levy.csv'), index=False)
+
+# ---- (c) credits aimed at income or at technology, against an affordability credit with no distance rule ----
+# low-income = at or below 80% of area median income (LEAD); payers of each group taken in the tract's proportion
+# cost at ACS bills (tract mean) and at LEAD electricity spending of the group; surcharge = cost over the bills of everyone else in the country
+e25, efos = within('d25', 2), within('d_fossil', 2)
+eoth = (e25 - efos).clip(lower=0)                               # within 2 km of a 25 MW+ plant, none of them fossil
+low = t.lead_low_income_share.fillna(0); pr = t.payers / t.hh
+SCHEMES = [('flat: all households within 2 km', [(0.25, e25)], 1.0, 'lead_elec_per_hh'),
+           ('fossil only: households within 2 km of a fossil plant', [(0.25, efos)], 1.0, 'lead_elec_per_hh'),
+           ('by technology: within 2 km of a fossil plant, other plants only', [(0.25, efos), (0.10, eoth)], 1.0, 'lead_elec_per_hh'),
+           ('income-targeted: low-income households within 2 km', [(0.25, e25)], low, 'lead_low_elec_per_hh'),
+           ('affordability: all low-income households, no distance rule', [(0.25, pd.Series(1.0, index=t.index))], low, 'lead_low_elec_per_hh')]
+rows = []
+for lab, tiers, grp, spend in SCHEMES:
+    hh_e = sum(e for _, e in tiers) * grp * t.hh
+    pay_e = hh_e * pr
+    cost = sum(sh * e * grp * t.bill_total for sh, e in tiers)
+    cost_lead = sum(sh * e * grp * pr * t.hh * t[spend].fillna(t.bill_acs) for sh, e in tiers)
+    near = sum(sh * np.minimum(e, e25) * grp * t.bill_total for sh, e in tiers)      # part of the cost paid to households within 2 km
+    lowc = sum(sh * e * low * t.bill_total for sh, e in tiers)                # part paid to low-income households (all of it when targeted)
+    rec = sum(e * grp * t.bill_total for _, e in tiers)
+    rows.append({'scheme': lab, 'credit_share_of_bill': '; '.join(f'{100 * sh:.0f}%' for sh, _ in tiers),
+                 'eligible_households': hh_e.sum(), 'eligible_payers': pay_e.sum(), 'eligible_low_income_households': (sum(e for _, e in tiers) * low * t.hh).sum(),
+                 'cost_usd_billion': cost.sum() / 1e9, 'cost_usd_billion_at_lead_spending': cost_lead.sum() / 1e9,
+                 'credit_per_payer_usd': cost.sum() / pay_e.sum(), 'credit_per_payer_usd_at_lead_spending': cost_lead.sum() / pay_e.sum(),
+                 'cost_share_to_households_within_2km': near.sum() / cost.sum(), 'cost_share_to_low_income': lowc.sum() / cost.sum(),
+                 'surcharge_country_pct': 100 * cost.sum() / (t.bill_total.sum() - rec.sum())})
+C = pd.DataFrame(rows); C.to_csv(os.path.join(OUT, 'credit_targeted.csv'), index=False)
+print(C.round(3).to_string(index=False))
 print(F[(F.plants == '25 MW or more') & (F.credit_share_of_bill == 0.25)].round(3).to_string(index=False))
 print(L.round(3).T.to_string())

@@ -9,7 +9,7 @@ Also for the other allocation runs (05_territories.py)
 Second tract price = mean price of the listed utilities, ZIP areas weighted by shared land, utilities equally
 
 Output: results/allocation_validation.csv  share placed with a listed utility, by run, band, owner type and retail choice
-        data_processed/tract_price_zip.csv  tract price from the ZIP list
+        data_processed/tract_price_zip.csv  tract price from the ZIP list, and whether the tract's main utility is listed for its ZIP areas
 """
 import numpy as np, pandas as pd
 from common import *
@@ -75,5 +75,14 @@ P = L.merge(U[['utility_id_eia', 'state', 'res_price']], on=['utility_id_eia', '
 P['w'] = P.land / P.groupby(['geoid', 'zip']).utility_id_eia.transform('size')
 g = P.assign(pw=P.res_price * P.w).groupby('geoid')[['pw', 'w']].sum()
 out = pd.DataFrame({'geoid': g.index, 'res_price_zip': (g.pw / g.w).to_numpy(), 'zip_utilities': P.groupby('geoid').utility_id_eia.nunique().reindex(g.index).to_numpy()})
+# main utility of the tract (largest share) listed for any overlapping ZIP area / for the ZIP area with most of the tract
+mu = X0.sort_values(['geoid', 'share', 'utility_id_eia'], ascending=[True, False, True], kind='mergesort').drop_duplicates('geoid')[['geoid', 'utility_id_eia']]
+mu = mu[mu.geoid.isin(covered) & (mu.utility_id_eia != REP)].merge(any_, on=['geoid', 'utility_id_eia'], how='left').merge(main, on=['geoid', 'utility_id_eia'], how='left')
+mu = mu.fillna({'listed_any': 0, 'listed_main': 0}).rename(columns={'listed_any': 'main_listed_any_zip', 'listed_main': 'main_listed_main_zip'})
+out = out.merge(mu.drop(columns='utility_id_eia'), on='geoid', how='outer')
+for c in ['zip_utilities', 'main_listed_any_zip', 'main_listed_main_zip']:
+    out[c] = out[c].astype('Int64')
 out.to_csv(os.path.join(PROC, 'tract_price_zip.csv'), index=False)
-print('tracts with a price from the ZIP code list', len(out), '| households', round(100 * t.hh[t.geoid.isin(out.geoid)].sum() / t.hh.sum(), 1), '%')
+print('main utility listed for the ZIP area with most of the tract:', round(100 * wmean(mu.main_listed_main_zip, mu.geoid.map(t.set_index('geoid').hh)), 1), '% of households checked')
+priced = out.geoid[out.res_price_zip.notna()]
+print('tracts with a price from the ZIP code list', len(priced), '| households', round(100 * t.hh[t.geoid.isin(priced)].sum() / t.hh.sum(), 1), '%')
