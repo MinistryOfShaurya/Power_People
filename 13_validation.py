@@ -15,6 +15,7 @@ One row per check: what, value, range, pass
    10  block groups 2000, 2010, 2020 and blocks 2020: people vs published counts, band shares of tracts
    11  concentration among counties, bill decomposition
    12  event-study estimators on a simulated panel with a known effect
+   13  one state left out, rate schedules, price zones, hand checks of bills and programmes
 Ranges are own tolerances, not external benchmarks
 
 Output: results/validation.csv, results/validation_placebo.csv
@@ -183,6 +184,35 @@ first = g[g > 0]; truth = float((0.02 + 0.002 * (first - 2005)).mean()); ev = pd
 est = did.stacked(sim, first, ev, 'y')[1].loc['post', 'coef']; cst = did.cs(sim[['us', 'year', 'y']], first, 'y', n_boot=20)[0].coef.iloc[-1]
 check('simulation', 'stacked design: estimate minus the true mean effect (true 0.033)', est - truth, -0.004, 0.004)
 check('simulation', 'group-time estimator: estimate minus the true mean effect', cst - truth, -0.006, 0.006)
+
+# ---- 13. one state left out, rate schedules, price zones, hand checks ----
+PG = pd.read_csv(os.path.join(OUT, 'price_gradient.csv')); PG = PG[(PG.band == '0-2 km') & (PG.plants == '25 MW or more') & (PG.outcome == 'price')].set_index('spec')
+LO = pd.read_csv(os.path.join(OUT, 'loso_price_gradient.csv')); LO = LO[(LO.group == 'all') & (LO.state_left_out == 'none')].set_index('fixed_effects')
+check('states', 'all states, within states: one-state-out table minus the main estimate', LO.coef_0_2['state'] - PG.coef['state, density and income'], -1e-6, 1e-6)
+check('states', 'all states, within counties: one-state-out table minus the main estimate', LO.coef_0_2['county'] - PG.coef['county, density and income'], -1e-6, 1e-6)
+UC = pd.read_csv(os.path.join(OUT, 'urdb_counts.csv')).set_index('what').n
+check('tariffs', 'residential schedules in force in 2022', UC.filter(like='one record per').iat[0], 5000, 6500)
+check('tariffs', 'schedules in force in 2022 with a bill of 4-80 c/kWh, share', UC.filter(like='4-80').iat[0] / UC.filter(like='one record per').iat[0], 0.9, 1.0)
+HT = pd.read_csv(os.path.join(OUT, 'urdb_host_terms.csv')).set_index('what').schedules
+check('tariffs', 'schedules naming a host, plant or credit term that the hand review does not cover', HT['any term, not in the hand review'], 0, 0)
+UV = pd.read_csv(os.path.join(OUT, 'urdb_coverage.csv'))
+check('tariffs', 'households with a standard schedule, share', UV[(UV.kind == 'all') & (UV.households == 'all households')].share_main_sample.iat[0], 0.7, 0.9)
+UE = pd.read_csv(os.path.join(OUT, 'urdb_vs_eia861.csv')).set_index('sample')
+check('tariffs', 'tariff at 900 kWh over EIA-861 price, median, main sample', UE.median_ratio['main sample'], 0.8, 1.1)
+UG = pd.read_csv(os.path.join(OUT, 'urdb_gradients.csv'))
+u = UG[(UG['sample'] == 'all tracts (as in 07_gradients.py)') & (UG.band == '0-2 km')].set_index('fixed_effects').coef
+check('tariffs', 'all tracts in 07e minus the main estimate, within states', u['state'] - PG.coef['state, density and income'], -1e-6, 1e-6)
+ZN = pd.read_csv(os.path.join(OUT, 'zone_near_far.csv'))
+check('zones', 'utilities with price zones', len(ZN), 6, 6)
+check('zones', 'largest zone price difference within 5 km vs beyond 5 km, %', ZN.within_5km_vs_beyond_5km_pct.abs().max(), 0, 5)
+ZP = pd.read_csv(os.path.join(OUT, 'zone_prices.csv'))
+check('zones', 'zones with a URDB price', len(ZP), 20, 40)
+BC = pd.read_csv(os.path.join(OUT, 'bill_check_summary.csv')).set_index('sample')
+check('bills', 'utilities in the verified July-2022 bill check', BC.utilities['verified rows'], 10, 20)
+check('bills', 'URDB standard bill over the July-2022 all-in bill, median of verified rows', BC.median_urdb_over_allin['verified rows'], 0.9, 1.1)
+HP = pd.read_csv(os.path.join(PROC, 'host_benefit_programs.csv'))
+check('programmes', 'programmes in the census', len(HP), 20, 40)
+check('programmes', 'programmes with a category from A to D', HP.category.isin(list('ABCD')).mean(), 1, 1)
 
 V = pd.DataFrame(R); V.to_csv(os.path.join(OUT, 'validation.csv'), index=False)
 print(f'{int(V.passed.sum())} of {len(V)} checks passed')

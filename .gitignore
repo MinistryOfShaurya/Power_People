@@ -12,6 +12,11 @@ data_processed/*
 !data_processed/plants.csv
 !data_processed/tracts.parquet
 !data_processed/tract_block_bands.parquet
+# tables built by hand (sources in data_processed/README.md)
+!data_processed/rate_zones/
+!data_processed/bill_check_2022.csv
+!data_processed/host_benefit_programs.csv
+!data_processed/urdb_host_term_review.csv
 # PDF copies from the figure scripts, PNGs kept
 /figures/*.pdf
 # map layers from 15_map_layers.py (about 50 MB), project file kept

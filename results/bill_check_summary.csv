@@ -1,0 +1,4 @@
+sample,rows,utilities,median_urdb_over_allin,median_eia_over_allin,urdb_within_10pct,near_vs_far_pct,zone_A_vs_F_pct
+verified rows,13,12,1.0000450856627592,1.0895753714771077,9.0,,
+"verified rows, URDB main sample",12,11,0.9982468564753065,1.0697620451996164,8.0,,
+"Niagara Mohawk zones A and F, July-2022 all-in price: within 5 km vs beyond 5 km (%)",2,1,,,,-0.6356469582601942,-17.4305927114916

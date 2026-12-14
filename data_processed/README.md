@@ -1,6 +1,6 @@
 # Processed data
 
-Tables built by the scripts. Large ones are not in the repository, `bash run_all.sh` writes them again.
+Tables built by the scripts, and four built by hand. Large script tables are not in the repository, `bash run_all.sh` writes them again.
 
 | File | Content | Built by |
 |---|---|---|
@@ -28,3 +28,14 @@ Tables built by the scripts. Large ones are not in the repository, `bash run_all
 | `node_prices.csv` | Market x node x year: mean day-ahead price and hours | `10_wholesale.py` |
 | `county_finance.csv` | County: property tax, all local taxes, people, capacity by technology | `11_returns_costs.py` |
 | `tract_costs.csv` | Tract: air measures, traffic and emissions within 10 km | `11_returns_costs.py` |
+
+## Built by hand
+
+In the repository. Each row names the documents read, with their addresses.
+
+| File | Content | Sources |
+|---|---|---|
+| `rate_zones/zone_crosswalk_*.csv` | Tract to price zone for the six utilities whose standard residential rate differed by zone in 2022 (Niagara Mohawk, Ameren Illinois, PG&E, SDG&E, LADWP, Tacoma Power) | each utility's tariff, see `rate_zones/README.md` |
+| `bill_check_2022.csv` | Standard residential bill at 900 and 600 kWh a month in July 2022 for 14 utilities (15 rows, Niagara Mohawk in two zones): customer and energy charges, then with every rider and the default supply price. `verified` = yes for the 13 rows recomputed from the saved documents (12 utilities, Niagara Mohawk in two zones) | tariff sheets, rider statements and commission tables of each utility, mostly as archived by the Internet Archive (`source_urls`) |
+| `host_benefit_programs.csv` | 28 programmes that return money to places or people near US plants: A bill credit to households, B payment to a local government or fund, C payment to neighbours, D cheaper power through local ownership or allocation. `verified` = yes for the 25 confirmed in a primary source | statutes, commission orders, utility tariffs, programme pages (`primary_source_url`, `other_source_url`) |
+| `urdb_host_term_review.csv` | The 324 residential rate records in force in 2022 that name a host, plant, generating station, nuclear, wind, solar farm, community benefit, credit, discount, PILOT, good neighbour or proximity term, each read and given a category | URDB record text and the tariff it links |

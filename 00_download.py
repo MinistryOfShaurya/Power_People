@@ -413,6 +413,8 @@ EXTRA = [
     ('https://data.openei.org/files/8541/User%20guide%20for%20Utility-Scale%20Solar%20Generation%20and%20Market%20Value%20Data%20File%202025.pdf',
      'lbnl/User guide for Utility-Scale Solar Generation and Market Value Data File 2025.pdf'),
     ('https://data.openei.org/files/8541/2025%20Utility-Scale%20Solar%20Data%20Update%20%281%29.xlsx', 'lbnl/2025 Utility-Scale Solar Data Update.xlsx'),
+    # OpenEI Utility Rate Database, every rate record (updated by OpenEI: the copy used is in the archive named in README.md)
+    ('https://apps.openei.org/USURDB/download/usurdb.csv.gz', 'urdb/usurdb.csv.gz'),
 ]
 
 GROUPS = dict(pudl=pudl, eia=eia, census=census, acs=acs, hist=hist, blockgroups=blockgroups, blocks=blocks, lead=lead, govfin=govfin, nyiso=nyiso, isone=isone, miso=miso,

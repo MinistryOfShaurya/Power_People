@@ -3,10 +3,10 @@
 Figures from the result tables
 
 Main text
-    fig01_capacity_by_county      concentration of capacity among counties, 1990-2024, and the counties that received new capacity
+    fig01_capacity_by_county      share of capacity and generation held by the counties with the fewest residents per MW, 1990 and 2024
     fig02_residents_by_distance   plants, residents within 5 km by county, residents by distance band and technology
     fig03_siting_since_1985       capacity opened since 1985, plants with residents nearby, poverty and people of colour by census
-    fig04_price_by_distance       utility price by distance band, by specification, by ownership type, by year
+    fig04_price_by_distance       utility price by distance band, by specification, by ownership type within states and counties, by year
     fig05_bills_and_burden        reported bills by distance band, burden by income
     fig06_plant_openings          utilities hosting generation, price of the host utility around plant openings
     fig07_bill_credit             households within the radius of a credit, surcharge, credit under a levy
@@ -15,6 +15,7 @@ Supplement
     figS2_price_by_state_and_year price within 5 km and beyond 25 km, by state and by year
     figS3_property_tax_and_air    property tax of host counties, air quality by distance band
     figS4_node_prices             node price minus load-zone price
+    figS9_counties_over_time      residents of the counties holding 25, 50 and 75% of capacity, density and poverty of the counties that received new capacity
 Differences in log outcomes are in log points (100 x the log difference), intervals are 95% with standard errors clustered by state
 """
 import numpy as np, pandas as pd
@@ -53,32 +54,36 @@ def bandbars(ax, values, ylabel, fmt='{:.1f}'):
 
 # ============ fig01_capacity_by_county ============
 HC = R('host_concentration'); HL = R('host_lorenz'); HD = R('host_dynamics')
-fig, axs = plt.subplots(2, 2, figsize=(W2, 118 * MM), gridspec_kw={'wspace': 0.36, 'hspace': 0.5})
-a = axs[0, 0]; a.plot([0, 25], [0, 25], color=GREY, lw=0.5)
+fig, a = plt.subplots(figsize=(W1, 70 * MM))
+a.plot([0, 25], [0, 25], color=GREY, lw=0.5)
 for m, y, c, ls, lab in [('capacity', 1990, GREY, '--', 'Capacity, 1990'), ('capacity', 2024, INK, '-', 'Capacity, 2024'), ('generation', 2024, ACCENT, ':', 'Generation, 2024')]:
     g = HL[(HL.measure == m) & (HL.year == y) & (HL.kind == 'all')]; a.plot(100 * g.people_share, 100 * g.share_held, color=c, ls=ls, label=lab)
 a.set_xlim(0, 25); a.set_ylim(0, 100); a.set_xlabel('Cumulative share of residents (%)'); a.set_ylabel('Cumulative share held (%)')
-a.legend(loc='center right'); letter(a, 'a', x=-0.16)
-a = axs[0, 1]; k = HC[(HC.measure == 'capacity') & (HC.kind == 'all')].sort_values('year'); x = np.arange(len(k))
+a.legend(loc='center right')
+save(fig, 'fig01_capacity_by_county')
+
+# ============ figS9_counties_over_time ============
+fig, axs = plt.subplots(1, 3, figsize=(W2, 62 * MM), gridspec_kw={'wspace': 0.55, 'width_ratios': [1, 1.2, 1]})
+a = axs[0]; k = HC[(HC.measure == 'capacity') & (HC.kind == 'all')].sort_values('year'); x = np.arange(len(k))
 for q, c in [(75, CONTRAST), (50, INK), (25, ACCENT)]:
     v = 100 * k[f'people_share_holding_{q}pct']; a.plot(x, v, marker='o', color=c); a.text(x[-1] + 0.12, v.iat[-1], f'Counties holding\n{q}% of capacity', color=c, fontsize=5.8, va='center' if q > 25 else 'bottom')
-a.set_xticks(x); a.set_xticklabels(k.year.astype(int)); a.set_xlim(-0.3, len(k) + 0.9); a.set_ylim(0, None)
-a.set_ylabel('Share of residents (%)'); letter(a, 'b', x=-0.16)
-a = axs[1, 0]; o = HD[(HD.move == 'opened') & (HD.kind == 'all')].sort_values('window'); pp = HD[HD.move == 'people'].sort_values('window').iloc[-1]
+a.set_xticks(x); a.set_xticklabels(k.year.astype(int), fontsize=5.5); a.set_xlim(-0.3, len(k) + 0.9); a.set_ylim(0, None)
+a.set_ylabel('Share of residents (%)'); letter(a, 'a', x=-0.2, y=1.3)
+a = axs[1]; o = HD[(HD.move == 'opened') & (HD.kind == 'all')].sort_values('window'); pp = HD[HD.move == 'people'].sort_values('window').iloc[-1]
 DL = ['under 10 people per km2', '10 to 50', '50 to 200', '200 or more']; DC = ['#1F4E79', '#5289B5', '#9EC3DC', '#DDE8F1']
 bottom = np.zeros(len(o) + 1)
 for dl, c, lab in zip(DL, DC, ['Under 10', '10–50', '50–200', '200 or more']):
     v = 100 * np.r_[o['share_' + dl].to_numpy(), pp['share_' + dl]]; a.bar(range(len(v)), v, bottom=bottom, color=c, width=0.7, label=lab); bottom += v
-a.axvline(len(o) - 0.5, color=GREY, lw=0.5, ls=':'); a.set_xticks(range(len(o) + 1)); a.set_xticklabels([w.replace('-', '–\n') for w in o.window] + ['Residents,\n2019–23'], fontsize=6)
+a.axvline(len(o) - 0.5, color=GREY, lw=0.5, ls=':'); a.set_xticks(range(len(o) + 1)); a.set_xticklabels([w.replace('-', '–\n') for w in o.window] + ['Resi-\ndents'], fontsize=5.5)
 a.set_ylim(0, 100); a.set_xlabel('Years of opening'); a.set_ylabel('Share of capacity opened (%)')
-a.legend(title='Residents per km$^2$ of the county', title_fontsize=6, fontsize=5.8, ncol=4, loc='lower center', bbox_to_anchor=(0.5, 1.0), columnspacing=0.9, handlelength=1.0); letter(a, 'c', x=-0.16, y=1.14)
-a = axs[1, 1]
+a.legend(title='Residents per km$^2$ of the county', title_fontsize=6, fontsize=5.8, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.0), columnspacing=0.9, handlelength=1.0); letter(a, 'b', x=-0.2, y=1.3)
+a = axs[2]
 for kd, c, lab in [('all', INK, 'All capacity'), ('fossil', GROUP_COLOR['fossil'], 'Fossil'), ('wind', GROUP_COLOR['wind'], 'Wind'), ('solar', GROUP_COLOR['solar'], 'Solar')]:
     g = HD[(HD.move == 'opened') & (HD.kind == kd) & (HD.gw >= 1)].set_index('window').reindex(o.window)          # windows with 1 GW or more
     a.plot(range(len(o)), g.poverty_minus_state, marker='o', color=c, lw=1.4 if kd == 'all' else 0.9, label=lab)
-zero(a); a.set_xticks(range(len(o))); a.set_xticklabels([w.replace('-', '–') for w in o.window], fontsize=6); a.set_xlabel('Years of opening')
-a.set_ylabel('County minus state poverty rate\n(points)'); a.legend(fontsize=5.8, ncol=2, loc='upper left'); letter(a, 'd', x=-0.16)
-save(fig, 'fig01_capacity_by_county')
+zero(a); a.set_xticks(range(len(o))); a.set_xticklabels([w.replace('-', '–\n') for w in o.window], fontsize=5.5); a.set_xlabel('Years of opening')
+a.set_ylabel('County minus state poverty rate\n(points)'); a.legend(fontsize=5.8, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.0)); letter(a, 'c', x=-0.2, y=1.3)
+save(fig, 'figS9_counties_over_time')
 
 # ============ fig02_residents_by_distance ============
 B = R('band_profile')
@@ -163,8 +168,18 @@ bandbars(axs[0, 0], b.res_price.to_numpy(), 'Residential price (cents per kWh)')
 coefplot(axs[0, 1], P, ['raw', 'state', SD, CD, CD + '; residents within 10 km, reference 5-10 km'],
          ['No controls', 'State', 'State, density and income', 'County, density and income', 'County, residents within 10 km (reference 5–10 km)'])
 axs[0, 1].set_ylim(*YL); axs[0, 1].legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=5.8, columnspacing=1.0, handletextpad=0.2); letter(axs[0, 1], 'b', x=-0.16, y=1.2)
-coefplot(axs[1, 0], P, [SD + '; ' + KIND_LABEL[k] for k in ('iou', 'coop', 'public')], ['Investor-owned', 'Cooperative', 'Public power'], colors=[KIND_COLOR[k] for k in ('iou', 'coop', 'public')])
-axs[1, 0].legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=5.8, columnspacing=1.0); letter(axs[1, 0], 'c', x=-0.2, y=1.12)
+# within 2 km by ownership type, within states (filled) and within counties (open), from 07d_leave_one_out.py
+LO = R('loso_price_gradient'); LO = LO[LO.state_left_out == 'none']; a = axs[1, 0]
+OWNERS = [('investor-owned', 'iou', 'Investor-owned'), ('cooperative', 'coop', 'Cooperative'), ('public power', 'public', 'Public power')]
+for j, fe in enumerate(['state', 'county']):
+    for i, (g, k, _) in enumerate(OWNERS):
+        r = LO[(LO.group == g) & (LO.fixed_effects == fe)].iloc[0]
+        a.errorbar(i + (j - 0.5) * 0.3, r.coef_0_2, yerr=1.96 * r.se_0_2, fmt='o' if fe == 'state' else 's', color=KIND_COLOR[k], mfc=KIND_COLOR[k] if fe == 'state' else 'white',
+                   ms=3.5, lw=0.9, capsize=0)
+zero(a); a.set_xticks(range(3)); a.set_xticklabels([o[2] for o in OWNERS]); a.set_xlim(-0.6, 2.6); a.set_ylabel(f'Difference within 2 km\n({LP})')
+from matplotlib.lines import Line2D
+a.legend([Line2D([], [], ls='', marker='o', color=INK, ms=3.5), Line2D([], [], ls='', marker='s', color=INK, mfc='white', ms=3.5)], ['Within states', 'Within counties'],
+         loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=5.8, columnspacing=1.0); letter(a, 'c', x=-0.2, y=1.12)
 a = axs[1, 1]; a.fill_between(Y.year, Y.within_state_0_2km - 1.96 * Y.se_0_2km, Y.within_state_0_2km + 1.96 * Y.se_0_2km, color=INK, alpha=0.12, lw=0)
 a.plot(Y.year, Y.within_state_0_2km, color=INK, marker='o', label='All utilities')
 for kd, lab in [('investor-owned', 'Investor-owned'), ('public power', 'Public power')]:

@@ -29,6 +29,10 @@ run 06c_block_bands       # share of each tract's residents in each distance ban
 
 step "2. Results"
 run 07_gradients          # prices, bills and burden by distance band
+run 07d_leave_one_out     # price near plants: one state left out, operator of the nearest plant, New York
+run 07e_rate_schedules    # residential rate schedules (URDB) by distance band
+run 07f_rate_zones        # price zones inside six utilities
+run 07g_bill_check        # hand checks: July-2022 bills, host-benefit programmes
 run 08_hosting            # utilities that host generation
 run 09_event_study        # plant openings and retirements
 run 10_wholesale          # node vs load zone prices

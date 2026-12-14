@@ -1,0 +1,5 @@
+utility_id_eia,state,name,kind,res_price,res_customers,own_gen_share,short,hh_0_2,own_plant_share_0_2
+3413,WA,PUD No 1 of Chelan County,public,3.3956200782348893,40899.0,0.8258524697350954,Chelan County PUD,1309.9484431503495,1.0
+5326,WA,PUD No 1 of Douglas County,public,3.064563427349003,16211.0,0.8687812162571101,Douglas County PUD,233.89229646515489,0.0
+11811,NY,Town of Massena - (NY),public,6.220563847429519,8198.0,0.0,Massena Electric,1894.0552951501224,0.0
+14624,WA,PUD No 2 of Grant County,public,5.559248306117157,41052.0,0.7082976737699139,Grant County PUD,7.9264002891864545,0.0

@@ -26,9 +26,11 @@ Plants = 25 MW or more, operating at the end of 2022 unless the row says otherwi
 | Residential price within 2 km and beyond 25 km of a plant | 20.1 and 14.4 cents/kWh | `results/band_profile.csv` |
 | Share of the price difference that lies between states | 95% | `results/gap_decomposition.csv` |
 | Price within 2 km minus beyond 25 km, same state, density and income, 2022 | +0.1 (s.e. 2.7) log points | `results/price_gradient.csv` |
-| Same, mean of 2001-2024 | +2.0 (s.e. 1.9) log points | `results/gradient_periods.csv` |
-| Same, investor-owned utilities and public power, 2022 | +4.1 (s.e. 2.7) and -6.6 (s.e. 3.7) log points | `results/price_gradient.csv` |
+| Same, without New York | -3.0 (s.e. 1.3) log points | `results/loso_price_gradient.csv` |
 | Same within counties, 2022 | -3.8 (s.e. 1.3) log points | `results/price_gradient.csv` |
+| Same within counties, public power and investor-owned utilities | -5.3 (s.e. 1.7) and -0.6 (s.e. 0.6) log points | `results/loso_price_gradient.csv` |
+| Residential rate schedules in force in 2022, and those with a price or credit tied to a plant | 5,718 and none | `results/urdb_counts.csv`, `results/urdb_host_terms.csv` |
+| Zone price within 5 km minus beyond 5 km, six utilities with price zones | -0.8% to +0.4% | `results/zone_near_far.csv` |
 | Reported bill within 2 km minus beyond 25 km, same state, housing and climate | +0.4 (s.e. 1.1) log points | `results/bill_gradient.csv` |
 | Host utility price after a plant of 100 MW or more opens | +0.1 (s.e. 0.7) log points | `results/event_study_pooled.csv` |
 | Credit of 25% of the bill within 2 km: households reached, cost a year, added to other bills | 4.0 million, 1.6 billion USD, 0.7% | `results/credit_flat.csv` |
@@ -98,6 +100,10 @@ Scripts are numbered in run order. Each starts with a short header listing its o
 | Script | What it does | Writes (in `results/`) |
 |---|---|---|
 | `07_gradients.py` | prices, bills and burden by distance band, by ownership type and by year | `band_profile`, `band_profile_centres`, `price_gradient`, `price_inference`, `bill_gradient`, `bill_decomposition`, `burden_gradient`, `burden_by_income`, `gap_decomposition`, `choice_variance`, `state_gradient`, `own_utility_gradient`, `gradient_by_year`, `gradient_by_year_groups`, `gradient_periods`, `county_price_spread`, `poverty_near_plants`, `poverty_by_state` |
+| `07d_leave_one_out.py` | price near plants with each state left out, by operator of the nearest plant, yearly series without New York, prices of public utilities in host areas, New York households near plants by utility | `loso_price_gradient`, `price_own_plant`, `gradient_periods_ny`, `host_utility_prices`, `new_york_near_plants` |
+| `07e_rate_schedules.py` | standard residential bill of each utility from its rate schedules (URDB), tariff price by distance band, schedules that name a host, plant or credit | `urdb_counts`, `urdb_host_terms`, `urdb_standard_bill_2022`, `urdb_coverage`, `urdb_vs_eia861`, `urdb_gradients`, `urdb_composition`, `urdb_loso`, `urdb_zone_schedules` |
+| `07f_rate_zones.py` | price zones inside six utilities: zone price near plants vs farther | `zone_prices`, `zone_near_far`, `zone_gradients` |
+| `07g_bill_check.py` | July-2022 bills from tariff documents vs URDB and EIA-861, census of host-benefit programmes | `bill_check`, `bill_check_summary`, `host_programs` |
 | `08_hosting.py` | price and bill of utilities that host generation | `hosting_utilities`, `hosting_groups`, `hosting_cross_section`, `hosting_panel` |
 | `09_event_study.py` | utility price around plant openings and retirements | `event_study_paths`, `event_study_pooled`, `event_study_sample` |
 | `10_wholesale.py` | day-ahead price at plant nodes vs load zone, matched vs unmatched plants | `node_basis_plants`, `node_basis_summary`, `node_basis_households`, `node_match` |
@@ -112,7 +118,7 @@ Scripts are numbered in run order. Each starts with a short header listing its o
 | Script | What it does | Writes |
 |---|---|---|
 | `13_validation.py` | checks on the data and main results, one row each | `results/validation.csv`, `results/validation_placebo.csv` |
-| `14_figures.py` | paper Figures 1-7 and S1-S4 | `figures/fig01` to `fig07`, `figS1` to `figS4` |
+| `14_figures.py` | paper Figures 1-7, S1-S4 and S9 | `figures/fig01` to `fig07`, `figS1` to `figS4`, `figS9` |
 | `15_map_layers.py` | layers for the QGIS project: plants, tract centres, counties, states | `qgis/power_people.gpkg` |
 | `16_maps.py` | supplement maps: tract price, county capacity and property tax, node prices, bill credit | `figures/figS5` to `figS8` |
 
@@ -126,7 +132,7 @@ About 30 minutes on a laptop once the raw files are in `data_raw/`, mostly the c
 
 | Figure | File | Tables behind it |
 |---|---|---|
-| 1 | `figures/fig01_capacity_by_county.png` | `host_lorenz`, `host_concentration`, `host_dynamics` |
+| 1 | `figures/fig01_capacity_by_county.png` | `host_lorenz` |
 | 2 | `figures/fig02_residents_by_distance.png` | `band_profile`; maps from `plants`, `tracts`, `tract_block_bands` |
 | 3 | `figures/fig03_siting_since_1985.png` | `siting_sites`, `siting_gaps` |
 | 4 | `figures/fig04_price_by_distance.png` | `band_profile`, `price_gradient`, `gradient_by_year`, `gradient_by_year_groups` |
@@ -141,6 +147,7 @@ About 30 minutes on a laptop once the raw files are in `data_raw/`, mostly the c
 | S6 | `figures/figS6_tax_map.png` | `county_finance` |
 | S7 | `figures/figS7_node_map.png` | `node_basis_plants` |
 | S8 | `figures/figS8_credit_map.png` | `tracts`, `tract_block_bands` (credit of 25% within 5 km, paid inside each utility) |
+| S9 | `figures/figS9_counties_over_time.png` | `host_concentration`, `host_dynamics` |
 
 ## Directory Structure
 
@@ -152,7 +159,7 @@ Power_People/
 ├── requirements.txt
 ├── assets/            poster.png
 ├── data_raw/           raw files (README.md = sources, download_log.csv = files)
-├── data_processed/     tables built by scripts 01-06c and 10-11 (README.md)
+├── data_processed/     tables built by scripts 01-06c and 10-11, and by hand (README.md)
 ├── results/            result tables
 ├── figures/            figures as PNG
 └── qgis/               power_people.qgz (plants, tract centres by band, counties, states)
@@ -163,11 +170,13 @@ Power_People/
 All inputs are public. [`data_raw/README.md`](data_raw/README.md) lists each source with publisher, content, folder, address and licence.
 **Users are responsible for complying with the terms of use for each data source they access.**
 
-- Utilities, prices and plants: EIA-861, EIA-860 and EIA-923 (PUDL, Catalyst Cooperative), HIFLD retail service territories, NREL utility rates by ZIP code (OpenEI, 2023), eGRID
+- Utilities, prices and plants: EIA-861, EIA-860 and EIA-923 (PUDL, Catalyst Cooperative), HIFLD retail service territories, NREL utility rates by ZIP code (OpenEI, 2023), Utility Rate Database (OpenEI), eGRID
 - Wholesale prices: NYISO, ISO-NE and MISO day-ahead prices at generator nodes and load zones, 2022 and 2023
 - Households and places: ACS 2019-2023 tracts, 1990 STF3A, 2000 SF3 and ACS 2006-2010 tracts, DOE LEAD 2022, tract and block-group centres of population, 2020 blocks, ZCTA-tract relationship file, Censuses of Governments 2012, 2017, 2022 + county population estimates, EJScreen 2024, NOAA county degree days
 
-HIFLD Open has closed and EPA has removed EJScreen. `00_download.py` reads the last HIFLD territories from a public ArcGIS copy and EJScreen 2024 from Internet Archive copies of the EPA files.
+HIFLD Open has closed and EPA has removed EJScreen. `00_download.py` reads the last HIFLD territories from a public ArcGIS copy and EJScreen 2024 from Internet Archive copies of the EPA files. These two inputs and the copy of the Utility Rate Database used (OpenEI updates it) are archived at Zenodo: **DOI to be added**.
+
+Four tables in `data_processed/` were built by hand: price zones of six utilities, July-2022 bills of 14 utilities, a census of 28 host-benefit programmes and a review of the rate schedules that name a host, plant or credit. [`data_processed/README.md`](data_processed/README.md) gives their sources.
 
 `data_processed/generators.csv` (EIA-860 units) is built by `01_build_plants.py` of the companion repository [Locational-dynamics-of-US-electricity-generation](https://github.com/MinistryOfShaurya/Locational-dynamics-of-US-electricity-generation).
 
