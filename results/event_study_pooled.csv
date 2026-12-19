@@ -72,6 +72,9 @@ opening,"plant operated by the host utility, weighted by customers",log resident
 retirement,"all plants, weighted by customers",log residential price,stacked,0.0016308854154500451,0.014438145535732751,0.040426807500051704,0.9100832039925035,,,,101,1202
 opening,wind and solar,log residential price,stacked,-0.007095737692723676,0.009141338253569168,0.02559574710999367,0.43777842662219446,1.0,0.5691119546088528,13.0,114,1056
 opening,wind and solar,log residential price,group-time,-0.012810095958153191,0.010635872859282183,0.02978044400599011,,,,,90,984
+opening,"all plants, hosts with no other opening within 6 years",log residential price,stacked,0.008974971278674056,0.008900691102527508,0.024921935087077022,0.3135088061195277,,,,100,1056
+opening,"plant operated by the host utility, hosts with no other opening within 6 years",log residential price,stacked,0.011559124119442455,0.024387050921720207,0.06828374258081657,0.6356062221806533,,,,22,1056
+retirement,"all plants, hosts with no other retirement within 6 years",log residential price,stacked,0.01281113120169573,0.01223647403039669,0.03426212728511073,0.2953240128973673,,,,61,1202
 opening,plant operated by the host utility,log residential bill,stacked,0.004084002038829999,0.01535914695103952,0.04300561146291065,0.7903662197858741,,,,41,1056
 opening,plant operated by the host utility,log commercial price,stacked,0.0007243780132662715,0.020115605691359,0.0563236959358052,0.9712804003282,,,,41,1056
 opening,plant operated by the host utility,log industrial price,stacked,-0.024377760181308997,0.02521357955320334,0.07059802274896936,0.3338544610556602,,,,41,1056

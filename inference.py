@@ -1,6 +1,6 @@
 """
 Checks on one coefficient of a fit from common.fe_ols(..., arrays=True):
-wild cluster bootstrap-t interval, equivalence margin, Conley standard error, effective number of groups
+wild cluster bootstrap-t interval, wild bootstrap p with the null imposed, equivalence margin, Conley standard error, effective number of groups
 """
 import numpy as np, pandas as pd
 from scipy import stats
@@ -23,6 +23,25 @@ def wild(r, term, reps=999, seed=1, level=0.95):
         ts[i] = d[j] / np.sqrt(Vb[j, j])
     b, se = r.loc[term, 'coef'], r.loc[term, 'se']; lo, hi = np.quantile(ts, [(1 - level) / 2, (1 + level) / 2])
     return b - hi * se, b - lo * se, float((np.abs(ts) >= abs(b / se)).mean())
+
+
+def wild_null(r, term, reps=1999, seed=1):
+    """Wild cluster bootstrap with the null b = 0 imposed (restricted residuals, Rademacher weights), clusters of the fit
+    returns p of the t statistic"""
+    a = r.attrs; Xw, e, Xi, g = a['Xw'], a['e'], a['XtXi'], a['g']; n, k = Xw.shape; G = g.max() + 1; j = list(r.index).index(term)
+    Yw = Xw @ r.coef.to_numpy() + e
+    keep = [i for i in range(k) if i != j]
+    br = np.linalg.lstsq(Xw[:, keep], Yw, rcond=None)[0]; er = Yw - Xw[:, keep] @ br       # fit with the term left out
+    S = np.zeros((G, k)); np.add.at(S, g, Xw * er[:, None])
+    A = np.zeros((G, k, k)); np.add.at(A, g, Xw[:, :, None] * Xw[:, None, :])
+    adj = (G / (G - 1)) * ((n - 1) / (n - k)); rng = np.random.default_rng(seed); ts = np.empty(reps)
+    for i in range(reps):
+        v = rng.choice([-1.0, 1.0], G); d = Xi @ (S.T @ v)                           # coefficient of the draw (zero under the null)
+        Sb = v[:, None] * S - A @ d
+        Vb = Xi @ (Sb.T @ Sb) @ Xi * adj
+        ts[i] = d[j] / np.sqrt(Vb[j, j])
+    t0 = r.loc[term, 'coef'] / r.loc[term, 'se']
+    return float((np.abs(ts) >= abs(t0)).mean())
 
 
 def equivalence(r, term, alpha=0.05):

@@ -1,0 +1,20 @@
+part,rule
+source,"OpenEI Utility Rate Database, data_raw/urdb/usurdb.csv.gz"
+records,"sector Residential, with an EIA utility number"
+dates,"in force some day of 2022: start date on or before 31 Dec 2022, end date (or the day before the start of the record that supersedes it) on or after 1 Jan 2022"
+fields,name and description of the record
+case,"case ignored, except PILOT"
+not searched,"riders and tariff sheets outside the record text, municipal ordinances, Texas retail products, payments made outside a tariff"
+term: host,\bhost
+term: plant,\bplants?\b
+term: generating station,generating station
+term: nuclear,nuclear
+term: wind,\bwind\b
+term: solar farm,solar farm
+term: community benefit,community benefit
+term: credit,\bcredits?\b
+term: discount,discount
+term: PILOT,\bPILOT\b|payments? in lieu
+term: good neighbor,good[- ]neighbou?r
+term: proximity,proximity|near(by)? the (plant|station|facility)
+place in name or description,\bzones?\b|territor|\bregions?\b|\barea\b|rate area|district|division|baseline|\bcity\b|\btowns?\b|count(y|ies)\b|township|village|borough|(inside|outside|within|beyond)\s+(the\s+)?(city|corporate|town|village)?\s*limits|\binside\b|\boutside\b|\burban\b|\brural\b|island

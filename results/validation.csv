@@ -76,8 +76,9 @@ zones,"largest zone price difference within 5 km vs beyond 5 km, %",0.8278611745
 zones,zones with a URDB price,28.0,20.0,40.0,True
 bills,utilities in the verified July-2022 bill check,12.0,10.0,20.0,True
 bills,"URDB standard bill over the July-2022 all-in bill, median of verified rows",1.0000450856627592,0.9,1.1,True
-programmes,programmes in the inventory,28.0,20.0,40.0,True
+programmes,programmes in the inventory,29.0,20.0,40.0,True
 programmes,programmes with a category from A to D,1.0,1.0,1.0,True
+programmes,programmes with a form of payment and an eligibility rule,1.0,1.0,1.0,True
 public power,"main allocation in 07h minus the public-power estimate of 07d, within counties",0.0,-1e-06,1e-06,True
 public power,"owner x distance, all interacted: public term minus (public - investor-owned) of 07d",-7.993605777301127e-14,-1e-06,1e-06,True
 public power,counties left out one at a time,288.0,150.0,500.0,True
@@ -87,3 +88,17 @@ event study,subgroups in the opening family,13.0,13.0,13.0,True
 event study,"adjusted p below the unadjusted p, count",0.0,0.0,0.0,True
 credit,"flat credit in the targeted table minus the flat-credit table, USD billion",0.0,-1e-09,1e-09,True
 credit,credit to all low-income households: share of the cost within 2 km,0.0309440608460082,0.0,0.1,True
+inference,"wild bootstrap p with the null imposed, within counties, 0-2 km",0.0175087543771885,0.0,1.0,True
+public power,"p with the null imposed, main allocation, within counties: 07h minus 07",0.0,-1e-09,1e-09,True
+public power,"main allocation, sample of that allocation minus the fixed sample, within counties",0.0,-1e-09,1e-09,True
+counties,"2015-2024: counties poorer than their state, share",0.5615653833916641,0.45,0.65,True
+counties,2015-2024: land in counties poorer than their state minus the county share,0.06167182753846823,0.0,0.2,True
+counties,2015-2024: land null between its 2.5% and 97.5% draws,1.0,1.0,1.0,True
+new sites,"2015-2024: GW of first openings, 12e minus 12b",0.0,-1e-06,1e-06,True
+new sites,"2015-2024: GW of the county series, 12e minus 12d",0.0,-1e-06,1e-06,True
+new sites,"2015-2024: parts of the capacity added sum to the whole, GW",5.684341886080802e-14,-1e-06,1e-06,True
+new sites,"2015-2024: poverty gap from tract centres, 12e minus 12b",0.0,-1e-06,1e-06,True
+new sites,2015-2024: sites with residents within 5 km on blocks minus the block share of 12b,0.0,-1e-09,1e-09,True
+event study,openings: hosts with no other opening within 6 years over all hosts,0.5882352941176471,0.3,0.9,True
+credit,"flat credit per eligible household over credit per paying household, 2 km, 25%",0.9039691888323554,0.8,1.0,True
+credit,"levy of 1 USD/MWh: money paid with the cap plus money above the bills minus the fund, USD billion",4.440892098500626e-16,-0.01,0.01,True

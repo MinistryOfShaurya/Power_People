@@ -9,7 +9,7 @@ Also for the other allocation runs (05_territories.py)
 Second tract price = mean price of the listed utilities, ZIP areas weighted by shared land, utilities equally
 
 Output: results/allocation_validation.csv  share placed with a listed utility, by run, band, owner type and retail choice
-        data_processed/tract_price_zip.csv  tract price from the ZIP list, and whether the tract's main utility is listed for its ZIP areas
+        data_processed/tract_price_zip.csv  tract price from the ZIP list, owner type of its largest utility, and whether the tract's main utility is listed for its ZIP areas
 """
 import numpy as np, pandas as pd
 from common import *
@@ -70,11 +70,15 @@ V = pd.DataFrame(rows); V.to_csv(os.path.join(OUT, 'allocation_validation.csv'),
 print(V[V.group.isin(['all', 'within 5 km', 'tracts where the list names two or more utilities'])].round(3).to_string(index=False))
 
 # ---- a second tract price from the list ----
-U = pd.read_csv(os.path.join(PROC, 'utility_year.csv'), usecols=['utility_id_eia', 'state', 'year', 'res_price']); U = U[U.year == YEAR]
-P = L.merge(U[['utility_id_eia', 'state', 'res_price']], on=['utility_id_eia', 'state'])
+U = pd.read_csv(os.path.join(PROC, 'utility_year.csv'), usecols=['utility_id_eia', 'state', 'year', 'res_price', 'kind']); U = U[U.year == YEAR]
+P = L.merge(U[['utility_id_eia', 'state', 'res_price', 'kind']], on=['utility_id_eia', 'state'])
 P['w'] = P.land / P.groupby(['geoid', 'zip']).utility_id_eia.transform('size')
 g = P.assign(pw=P.res_price * P.w).groupby('geoid')[['pw', 'w']].sum()
 out = pd.DataFrame({'geoid': g.index, 'res_price_zip': (g.pw / g.w).to_numpy(), 'zip_utilities': P.groupby('geoid').utility_id_eia.nunique().reindex(g.index).to_numpy()})
+# owner type of the utility with the largest weight in that price
+kz = P.groupby(['geoid', 'utility_id_eia', 'kind'], dropna=False).w.sum().reset_index() \
+    .sort_values(['geoid', 'w', 'utility_id_eia'], ascending=[True, False, True], kind='mergesort').drop_duplicates('geoid').set_index('geoid').kind
+out['main_kind_zip'] = out.geoid.map(kz)
 # main utility of the tract (largest share) listed for any overlapping ZIP area / for the ZIP area with most of the tract
 mu = X0.sort_values(['geoid', 'share', 'utility_id_eia'], ascending=[True, False, True], kind='mergesort').drop_duplicates('geoid')[['geoid', 'utility_id_eia']]
 mu = mu[mu.geoid.isin(covered) & (mu.utility_id_eia != REP)].merge(any_, on=['geoid', 'utility_id_eia'], how='left').merge(main, on=['geoid', 'utility_id_eia'], how='left')

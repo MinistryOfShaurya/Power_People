@@ -7,7 +7,7 @@ Households shared among the candidates by a linear programme, state by state:
     households placed with each utility close to its reported customers, few placed outside a mapped territory
 Ties: cooperatives -> least dense tracts, municipal utilities -> densest
 Texas retail providers = one seller across the delivery-only areas
-Other runs: off_map lower and higher, ties reversed (checked in 06b_territory_check.py)
+Other runs: county lists only, mapped territories taken as exact, off_map lower and higher, ties reversed (checked in 06b_territory_check.py)
 
 Output: data_processed/tract_utility.csv                  tract -> price, bill, use (share weighted), main utility
         data_processed/tract_utility_shares.parquet       tract x utility shares
@@ -113,13 +113,13 @@ def run(c, **kw):
 price = lambda X: X.assign(ps=X.res_price * X.share).groupby('geoid')[['ps', 'share']].sum().pipe(lambda g: g.ps / g.share)
 # two other rules kept beside the main one: county lists only, mapped territories taken as exact
 listed = cand[cand.listed]
-alt_list = price(run(listed.assign(mapped=True))[0])
+Xl = run(listed.assign(mapped=True))[0]; alt_list = price(Xl)
 both = cand[cand.listed & cand.mapped]; exact = pd.concat([both, listed[~listed.geoid.isin(both.geoid)]], ignore_index=True)
 Xm, Km = run(exact.assign(mapped=True)); alt_map = price(Xm)
 # off_map halved and quadrupled, ties reversed
 ALT = {'off_map_0.25': dict(off_map=0.25), 'off_map_2': dict(off_map=2.0), 'ties_reversed': dict(flip=True)}
 alt_runs = {k: run(cand, **kw)[0] for k, kw in ALT.items()}
-pd.concat([x[['geoid', 'utility_id_eia', 'state', 'share']].assign(run=k) for k, x in alt_runs.items()], ignore_index=True) \
+pd.concat([x[['geoid', 'utility_id_eia', 'state', 'share']].assign(run=k) for k, x in {'list': Xl, 'map': Xm, **alt_runs}.items()], ignore_index=True) \
   .to_parquet(os.path.join(PROC, 'tract_utility_shares_alt.parquet'), index=False)
 X, K = run(cand)
 X[['geoid', 'utility_id_eia', 'state', 'share', 'hh', 'kind', 'res_price', 'listed', 'mapped']].to_parquet(os.path.join(PROC, 'tract_utility_shares.parquet'), index=False)

@@ -42,6 +42,7 @@ run 12_credit             # a bill credit by distance
 run 12b_siting            # where plants opened and closed, and who lived near them
 run 12c_blocks            # people near plants from blocks and block groups
 run 12d_host_counties     # concentration of capacity among counties, where new capacity went
+run 12e_new_sites         # residents and poverty near sites opened in each decade, from 2020 blocks
 
 step "3. Checks and figures"
 run 13_validation

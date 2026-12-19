@@ -5,7 +5,7 @@ Figures from the result tables
 Main text
     fig01_capacity_by_county      share of capacity and generation held by the counties with the fewest residents per MW, 1990 and 2024
     fig02_residents_by_distance   plants, residents within 5 km by county, residents by distance band and technology
-    fig03_siting_since_1985       capacity opened since 1985, plants with residents nearby, poverty and people of colour by census
+    fig03_siting_since_1985       capacity opened since 1985, residents near new plants per GW, poverty and people of colour by census
     fig04_price_by_distance       utility price by distance band, by specification, by ownership type within states and counties, by year
     fig05_bills_and_burden        reported bills by distance band, burden by income
     fig06_plant_openings          utilities hosting generation, price of the host utility around plant openings
@@ -58,6 +58,12 @@ fig, a = plt.subplots(figsize=(W1, 70 * MM))
 a.plot([0, 25], [0, 25], color=GREY, lw=0.5)
 for m, y, c, ls, lab in [('capacity', 1990, GREY, '--', 'Capacity, 1990'), ('capacity', 2024, INK, '-', 'Capacity, 2024'), ('generation', 2024, ACCENT, ':', 'Generation, 2024')]:
     g = HL[(HL.measure == m) & (HL.year == y) & (HL.kind == 'all')]; a.plot(100 * g.people_share, 100 * g.share_held, color=c, ls=ls, label=lab)
+a.axhline(40, color=GREY, lw=0.5, ls=':'); X40 = {}                         # the counties that hold 40% of capacity
+for y, c in [(1990, GREY), (2024, INK)]:
+    g = HL[(HL.measure == 'capacity') & (HL.year == y) & (HL.kind == 'all')].sort_values('share_held')
+    x40 = 100 * np.interp(0.4, g.share_held, g.people_share); print(f'residents of the counties holding 40% of capacity, {y}: {x40:.2f}%')
+    a.plot([x40, x40], [0, 40], color=c, lw=0.6, ls=':'); a.plot(x40, 40, marker='o', ms=3, color=c); X40[y] = x40
+a.text(4.2, 36, f'Counties holding 40% of capacity:\n{X40[1990]:.1f}% of residents in 1990, {X40[2024]:.1f}% in 2024', fontsize=5.8, va='top')
 a.set_xlim(0, 25); a.set_ylim(0, 100); a.set_xlabel('Cumulative share of residents (%)'); a.set_ylabel('Cumulative share held (%)')
 a.legend(loc='center right')
 save(fig, 'fig01_capacity_by_county')
@@ -139,14 +145,13 @@ a = axs[0, 0]; o = PS[PS.group == 'opened']; bottom = np.zeros(4)
 for k, c in KC.items():
     v = o[o.kind == k].set_index('census_year').reindex(CY).gw.fillna(0).to_numpy(); a.bar(range(4), v, bottom=bottom, color=c, width=0.7, label=k.capitalize()); bottom += v
 a.set_xticks(range(4)); a.set_xticklabels(WIN); a.set_xlabel('Years of opening'); a.set_ylabel('Capacity of new plants (GW)'); a.legend(fontsize=5.8, loc='upper left'); letter(a, 'a', x=-0.22)
-a = axs[0, 1]
+a = axs[0, 1]; NS = R('new_sites_residents'); OPEN = ['opened 1985-1994', 'opened 1995-2004', 'opened 2005-2014', 'opened 2015-2024']   # from 12e_new_sites.py
 for k, c in [('all', INK)] + list(KC.items()):
-    g = o[(o.kind == k) & (o.sites >= 10)].set_index('census_year').reindex(CY)
-    a.plot(range(4), 100 * g.share_with_people_bg, marker='o', color=c, lw=1.4 if k == 'all' else 0.9, label='All new plants' if k == 'all' else k.capitalize())
-    if k == 'all': a.plot(range(4), 100 * g.share_with_people, marker='o', mfc='white', ls=':', color=c, lw=0.9, label='All, tract centres')
-a.set_xticks(range(4)); a.set_xticklabels(WIN); a.set_xlabel('Years of opening'); a.set_ylabel('Plants with a block-group centre\nof population within 5 km (%)')
-a.set_ylim(0, 122); a.set_yticks(range(0, 101, 20)); a.spines['left'].set_bounds(0, 100)            # room for the legend above the lines
-a.legend(fontsize=5.8, ncol=3, loc='upper center', handlelength=1.6, columnspacing=1.0); letter(a, 'b', x=-0.22)
+    g = NS[(NS.kind == k) & (NS.sites >= 10)].set_index('group').reindex(OPEN)
+    a.plot(range(4), g.residents_per_gw / 1000, marker='o', color=c, lw=1.4 if k == 'all' else 0.9, label='All new plants' if k == 'all' else k.capitalize())
+a.set_yscale('log'); a.set_ylim(1, 5000); a.set_yticks([1, 10, 100, 1000]); a.set_yticklabels(['1', '10', '100', '1,000']); a.minorticks_off()   # room for the legend above the lines
+a.set_xticks(range(4)); a.set_xticklabels(WIN); a.set_xlabel('Years of opening')
+a.set_ylabel('Residents within 5 km per GW\nof new capacity (thousands)'); a.legend(fontsize=5.8, ncol=3, loc='upper center', handlelength=1.6, columnspacing=1.0); letter(a, 'b', x=-0.22)
 for a, out, lab, let in [(axs[1, 0], 'poverty rate, points', 'Difference in poverty rate\nwithin 5 km (points)', 'c'),
                          (axs[1, 1], 'people of colour, points', 'Difference in share of people\nof colour within 5 km (points)', 'd')]:
     for j, (g_, k, c, m, name) in enumerate([('fleet operating', 'all', INK, 'o', 'All plants operating'), ('places of the 1990 fleet', 'all', GREY, 's', 'Sites of the plants of 1990'),
@@ -193,8 +198,8 @@ G = R('bill_gradient'); G = G[(G.plants == H25) & (G.outcome == 'bill households
 fig, axs = plt.subplots(1, 3, figsize=(W2, 62 * MM), gridspec_kw={'width_ratios': [0.8, 1.5, 1.1], 'wspace': 0.46})
 bandbars(axs[0], b.bill_acs.to_numpy(), 'Reported electricity bill (USD a year)', fmt='{:,.0f}'); letter(axs[0], 'a', x=-0.3)
 coefplot(axs[1], G, ['raw', 'state', 'state, density and income', 'state, density, income, housing and climate', 'county, density, income, housing and climate'],
-         ['No controls', 'State', 'State, density and income', 'State, density, income, housing and climate', 'County, density, income, housing and climate'])
-axs[1].set_ylim(*YL); axs[1].legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=5.8, columnspacing=1.0, handletextpad=0.2); letter(axs[1], 'b', y=1.2)
+         ['No controls', 'State', 'State, density, income', 'State, all controls', 'County, all controls'])     # all controls: density, income, housing and climate
+axs[1].set_ylim(*YL); axs[1].legend(loc='upper right', ncol=1, fontsize=5.8, handletextpad=0.2); letter(axs[1], 'b')
 a = axs[2]; AMI = ['0-30%', '30-60%', '60-80%', '80-100%', '100-150%', '150%+']
 for k, c in zip(BAND_LABEL, NEAR_FAR):
     g = I[I.band == k].set_index('ami').reindex(AMI); a.plot(range(len(AMI)), g.elec_burden_pct, marker='o', color=c, label=k.replace('-', '–'))
@@ -226,22 +231,22 @@ save(fig, 'fig06_plant_openings')
 
 # ============ fig07_bill_credit ============
 F = R('credit_flat'); L = R('credit_levy')
-fig, axs = plt.subplots(1, 3, figsize=(W2, 58 * MM), gridspec_kw={'wspace': 0.45})
+fig, axs = plt.subplots(1, 3, figsize=(W2, 58 * MM), gridspec_kw={'wspace': 0.55})
 a = axs[0]; f = F[(F.pool == 'country') & (F.credit_share_of_bill == 0.25)]
 for j, (p, c) in enumerate([('25 MW or more', CONTRAST), ('100 MW or more', TEAL), ('500 MW or more', OCHRE)]):
     g = f[f.plants == p].set_index('radius_km').reindex([2, 5, 10]); a.bar(np.arange(3) + (j - 1) * 0.27, 100 * g.eligible_share, 0.27, color=c, label=p)
 a.set_xticks(range(3)); a.set_xticklabels(['2 km', '5 km', '10 km']); a.set_xlabel('Radius of the credit'); a.set_ylabel('Households within the radius (%)'); a.legend(fontsize=5.8); letter(a, 'a', x=-0.22)
 a = axs[1]; f = F[(F.plants == '25 MW or more') & (F.credit_share_of_bill == 0.25)]
-for j, (p, c, lab) in enumerate([('utility', INK, 'Recovered within the utility'), ('state', ACCENT, 'Within the state'), ('country', CONTRAST, 'Across the country')]):
+for j, (p, c, lab) in enumerate([('utility', INK, 'Within the utility'), ('state', ACCENT, 'Within the state'), ('country', CONTRAST, 'Across the country')]):
     g = f[f.pool == p].set_index('radius_km').reindex([2, 5, 10]); x = np.arange(3) + (j - 1) * 0.27
     a.bar(x, g.surcharge_mean_pct, 0.27, color=c, label=lab); a.plot(x, g.surcharge_p90_pct, ls='none', marker='_', color=GREY, ms=6, label='90th percentile' if j == 2 else None)
 a.set_xticks(range(3)); a.set_xticklabels(['2 km', '5 km', '10 km']); a.set_xlabel('Radius of the credit'); a.set_ylabel('Surcharge on the bills of\nother customers (%)')
-a.legend(fontsize=5.8, ncol=2, loc='lower center', bbox_to_anchor=(0.5, 1.0), columnspacing=1.0, handlelength=1.2); letter(a, 'b', x=-0.26, y=1.2)
-a = axs[2]; l = L[L.levy_usd_per_mwh == 1.0].iloc[0]; v = [l.credit_p10_usd, l.credit_median_usd, l.credit_mean_usd, l.credit_p90_usd, l.credit_p99_usd]
-a.plot(v, range(5), ls='none', marker='o', ms=4, color=CONTRAST); a.plot(v[2], 2, ls='none', marker='o', ms=4, color=ACCENT)
-a.set_xscale('log'); a.set_yticks(range(5)); a.set_yticklabels(['10th percentile', 'Median', 'Mean', '90th percentile', '99th percentile'])
+a.set_ylim(0, 40); a.legend(fontsize=5.8, ncol=1, loc='upper left', handlelength=1.2); letter(a, 'b', x=-0.26)
+a = axs[2]; l = L[L.levy_usd_per_mwh == 1.0].iloc[0]; v = [l.credit_p10_usd, l.credit_median_usd, l.credit_mean_usd, l.capped_credit_mean_usd, l.credit_p90_usd, l.credit_p99_usd]
+a.plot(v, range(6), ls='none', marker='o', ms=4, color=CONTRAST); a.plot(v[2:4], [2, 3], ls='none', marker='o', ms=4, color=ACCENT)
+a.set_xscale('log'); a.set_yticks(range(6)); a.set_yticklabels(['10th percentile', 'Median', 'Mean', 'Mean, capped\nat the bill', '90th percentile', '99th percentile'])
 for i, x in enumerate(v): a.text(x * 1.35, i, f'{x:,.0f}' if x >= 10 else f'{x:.1f}', va='center', fontsize=6)
-a.set_xlim(min(v) / 2, max(v) * 8); a.set_ylim(-0.6, 4.6); a.invert_yaxis(); a.set_xlabel('Credit per household (USD a year)'); letter(a, 'c', x=-0.62)
+a.set_xlim(min(v) / 2, max(v) * 8); a.set_ylim(-0.6, 5.6); a.invert_yaxis(); a.set_xlabel('Credit per household (USD a year)'); letter(a, 'c', x=-0.62)
 save(fig, 'fig07_bill_credit')
 
 # ============ figS1_state_maps ============

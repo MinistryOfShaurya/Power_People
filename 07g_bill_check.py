@@ -7,10 +7,13 @@ Bills at 900 and 600 kWh a month read from each utility's own tariff sheets and 
     only rows marked verified = yes are compared
 Programmes that return money to places or people near plants (data_processed/host_benefit_programs.csv)
     A bill credit to households, B payment to a local government or fund, C payment to neighbours, D cheaper power through local ownership or allocation
+    also by form of payment (bill credit, electricity-indexed cheque, cash, payment to a government or fund, cheaper power)
+    and by who is eligible (households of the host town, owners or residents near the plant, local governments, all customers of a utility)
 
 Output: results/bill_check.csv          each utility: tariff bill vs URDB standard bill (07e) vs EIA-861 average price
         results/bill_check_summary.csv  medians over the verified rows
         results/host_programs.csv       programmes by category and verification
+        results/host_programs_by_form.csv  programmes by form of payment and who is eligible
 """
 import numpy as np, pandas as pd
 from common import *
@@ -44,5 +47,7 @@ pd.DataFrame(S).to_csv(os.path.join(OUT, 'bill_check_summary.csv'), index=False)
 
 H = pd.read_csv(os.path.join(PROC, 'host_benefit_programs.csv'))
 H.groupby(['category', 'verified']).size().rename('programmes').reset_index().to_csv(os.path.join(OUT, 'host_programs.csv'), index=False)
+H.groupby(['payment_form', 'eligibility']).size().rename('programmes').reset_index().to_csv(os.path.join(OUT, 'host_programs_by_form.csv'), index=False)
 print(pd.DataFrame(S).round(3).to_string(index=False))
-print('programmes:', len(H), '| verified:', int((H.verified == 'yes').sum()), '| bill credits to households (A):', int((H.category == 'A').sum()))
+print('programmes:', len(H), '| verified:', int((H.verified == 'yes').sum()), '| bill credits to households (A):', int((H.category == 'A').sum()),
+      '| paid to households of the host town:', int((H.eligibility == 'households of the host town').sum()))

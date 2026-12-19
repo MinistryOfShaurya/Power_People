@@ -8,6 +8,9 @@ Concentration: counties ranked by capacity per resident, highest first
     -> share of people living in the counties that hold a given share of capacity, Gini coefficient
 Host county = 25 MW or more operating at year end
 Windows as in 12b_siting.py: 1985-94, 1995-2004, 2005-14, 2015-24
+Base rates beside each share: counties, land and people in counties poorer than their state at the same census
+Interval: receiving counties resampled (999 draws). Land null: each receiving county's capacity moved to a county
+    of the same state drawn in proportion to land area (999 draws)
 
 Output: results/host_concentration.csv   concentration by year and kind (capacity 1990-2024, generation 2001-2024)
         results/host_lorenz.csv          the curves behind it
@@ -114,6 +117,30 @@ K = pd.DataFrame(conc); K.to_csv(os.path.join(OUT, 'host_concentration.csv'), in
 pd.concat(curves, ignore_index=True).to_csv(os.path.join(OUT, 'host_lorenz.csv'), index=False)
 
 # ---- capacity opened and retired in each window ----
+def interval(x, kk, reps=999, seed=1):
+    """95% intervals of the capacity share in poorer counties and of the capacity-weighted poverty gap, receiving counties resampled"""
+    r = x[x > 0]; v = r.to_numpy(); poor = (kk.poverty > kk.poverty_state).loc[r.index].to_numpy(float)
+    gap = 100 * (kk.poverty - kk.poverty_state).loc[r.index].to_numpy(); ok = np.isfinite(gap)
+    B = np.random.default_rng(seed).integers(0, len(v), (reps, len(v))); xb = v[B]
+    sh = (xb * poor[B]).sum(1) / xb.sum(1); gp = (xb * np.where(ok, gap, 0)[B]).sum(1) / (xb * ok[B]).sum(1)
+    return (*np.quantile(sh, [0.025, 0.975]), *np.quantile(gp, [0.025, 0.975]))
+
+
+def land_null(x, kk, reps=999, seed=1):
+    """Share in poorer counties if each receiving county's capacity had gone to a county of its state drawn by land area
+    returns mean, 2.5% and 97.5% of the draws, share of draws at least as high as observed"""
+    rng = np.random.default_rng(seed); poor = (kk.poverty > kk.poverty_state).to_numpy(float); land = kk.land_km2.fillna(0).to_numpy()
+    st = kk.state.to_numpy(); r = np.flatnonzero(x.to_numpy() > 0); v = x.to_numpy()[r]
+    num = np.zeros(reps)
+    for s in np.unique(st[r]):
+        pool = np.flatnonzero((st == s) & (land > 0)); vs = v[st[r] == s]
+        if len(pool) == 0: continue
+        dr = rng.choice(pool, size=(reps, len(vs)), p=land[pool] / land[pool].sum())
+        num += (vs * poor[dr]).sum(1)
+    sh = num / v.sum(); obs = (v * poor[r]).sum() / v.sum()
+    return sh.mean(), *np.quantile(sh, [0.025, 0.975]), float((sh >= obs).mean())
+
+
 rows = []
 for a, b, cy in WINDOWS:
     k = POP[cy]; before = capacity(a - 1).reindex(k.index).fillna(0)
@@ -123,6 +150,7 @@ for a, b, cy in WINDOWS:
             g = G[G[col].between(a, b) & G.group.isin(groups)]
             if g.cap_mw.sum() < 100: continue
             x = g.groupby('fips').cap_mw.sum().reindex(k.index).fillna(0); x = x[k.people > 0]; kk = k.loc[x.index]; w = x / x.sum()
+            lo_s, hi_s, lo_g, hi_g = interval(x, kk); nm, nlo, nhi, npv = land_null(x, kk)
             r = {'window': f'{a}-{b}', 'census': cy, 'move': move, 'kind': kind, 'gw': x.sum() / 1e3, 'counties': int((x > 0).sum()),
                  'share_in_counties_hosting_before': x[before.loc[x.index] >= 25].sum() / x.sum(),
                  'new_host_counties': int(((x >= 25) & (before.loc[x.index] < 25)).sum()) if move == 'opened' else np.nan,
@@ -131,7 +159,11 @@ for a, b, cy in WINDOWS:
                  'poverty_weighted': 100 * wmean(kk.poverty, x), 'poverty_us': 100 * wmean(kk.poverty, kk.people),
                  'poverty_minus_state': 100 * wmean(kk.poverty - kk.poverty_state, x),
                  'share_in_counties_poorer_than_state': x[kk.poverty > kk.poverty_state].sum() / x.sum(),
-                 'people_share_in_counties_poorer_than_state': kk.people[kk.poverty > kk.poverty_state].sum() / kk.people.sum()}
+                 'people_share_in_counties_poorer_than_state': kk.people[kk.poverty > kk.poverty_state].sum() / kk.people.sum(),
+                 'county_share_poorer_than_state': (kk.poverty > kk.poverty_state).mean(),
+                 'land_share_poorer_than_state': kk.land_km2[kk.poverty > kk.poverty_state].sum() / kk.land_km2.sum(),
+                 'share_poorer_low': lo_s, 'share_poorer_high': hi_s, 'poverty_minus_state_low': lo_g, 'poverty_minus_state_high': hi_g,
+                 'land_null_share_poorer': nm, 'land_null_low': nlo, 'land_null_high': nhi, 'land_null_p_at_least': npv}
             for c in DENS_LABEL:
                 r['share_' + c] = x[kk.dens_class == c].sum() / x.sum()
             rows.append(r)
@@ -162,5 +194,6 @@ print(K[(K.kind == 'all')][['measure', 'year', 'total', 'host_counties_25mw', 'c
                               'people_share_holding_50pct', 'share_held_by_top_3pct_of_people', 'share_held_by_top_10pct_of_people', 'gini']].round(3).to_string(index=False))
 print(K[(K.measure == 'capacity') & K.kind.isin(['fossil', 'wind and solar'])][['year', 'kind', 'total', 'people_share_holding_50pct', 'share_held_by_top_3pct_of_people', 'gini']].round(3).to_string(index=False))
 print(D[D.move != 'people'][['window', 'move', 'kind', 'gw', 'share_in_counties_hosting_before', 'new_host_counties', 'density_median_weighted', 'poverty_minus_state',
-                             'share_in_counties_poorer_than_state', 'people_share_in_counties_poorer_than_state', 'share_' + DENS_LABEL[0], 'share_' + DENS_LABEL[-1]]].round(3).to_string(index=False))
+                             'share_in_counties_poorer_than_state', 'share_poorer_low', 'share_poorer_high', 'county_share_poorer_than_state', 'land_share_poorer_than_state',
+                             'people_share_in_counties_poorer_than_state', 'land_null_share_poorer', 'land_null_p_at_least', 'share_' + DENS_LABEL[0], 'share_' + DENS_LABEL[-1]]].round(3).to_string(index=False))
 print(Pf[(Pf.weights != 'weighted by people')][['year', 'term', 'outcome', 'coef', 'se', 'counties_in_group', 'people_share_in_group']].round(3).to_string(index=False))

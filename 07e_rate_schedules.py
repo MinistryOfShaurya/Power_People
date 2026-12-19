@@ -8,6 +8,7 @@ Then the same distance model as 07_gradients.py (Eq. 1) with the tariff price in
 
 Output: results/urdb_counts.csv            schedules in force in 2022
         results/urdb_host_terms.csv        schedules naming a place, a plant, a host or a credit, and what the named ones are (hand review)
+        results/urdb_search_rule.csv       the search behind it: records, fields, dates and the pattern of each term
         results/urdb_standard_bill_2022.csv  standard schedule and bill of each utility x state
         results/urdb_coverage.csv          share of households (all, within 2 km, within 5 km) with a standard schedule
         results/urdb_vs_eia861.csv         tariff price at 900 kWh vs EIA-861 average price, by sample
@@ -72,6 +73,14 @@ H += [{'what': 'term: ' + k, 'schedules': int(r22['h_' + k].sum())} for k in TER
 H += [{'what': 'any term', 'schedules': int(r22.host_any.sum())}, {'what': 'any term, not in the hand review', 'schedules': int(cats.isna().sum())}]
 H += [{'what': 'reviewed as: ' + c, 'schedules': int(n)} for c, n in cats.value_counts().items()]
 pd.DataFrame(H).to_csv(os.path.join(OUT, 'urdb_host_terms.csv'), index=False)
+rule = [{'part': 'source', 'rule': 'OpenEI Utility Rate Database, data_raw/urdb/usurdb.csv.gz'},
+        {'part': 'records', 'rule': 'sector Residential, with an EIA utility number'},
+        {'part': 'dates', 'rule': 'in force some day of 2022: start date on or before 31 Dec 2022, end date (or the day before the start of the record that supersedes it) on or after 1 Jan 2022'},
+        {'part': 'fields', 'rule': 'name and description of the record'},
+        {'part': 'case', 'rule': 'case ignored, except PILOT'},
+        {'part': 'not searched', 'rule': 'riders and tariff sheets outside the record text, municipal ordinances, Texas retail products, payments made outside a tariff'}]
+rule += [{'part': 'term: ' + k, 'rule': p} for k, p in TERMS.items()] + [{'part': 'place in name or description', 'rule': GEO}]
+pd.DataFrame(rule).to_csv(os.path.join(OUT, 'urdb_search_rule.csv'), index=False)
 
 # ---- 3. bill of every record at 900 and 600 kWh a month ----
 PER = sorted({int(m.group(1)) for c in r.columns for m in [re.match(r'energyratestructure/period(\d+)/', c)] if m})

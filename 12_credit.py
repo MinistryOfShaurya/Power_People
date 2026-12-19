@@ -6,11 +6,13 @@ Cost of a bill credit by distance and who would get it
 (b) levy on generation: plants of 25 MW+ pay a fixed USD per MWh, shared equally among households within 5 km
 (c) the flat credit aimed at low-income households or graded by technology, beside a credit to low-income households everywhere
 Who is within a radius = 2020 census blocks (06c_block_bands.py). Bills = ACS reported bills of households paying their own
-(cost also at utility-reported bills)
+(cost also at utility-reported bills, and with 300 or 400 USD a month for the open top band of the ACS, 325 in the main bill)
+Each tract's bill, share paying their own bill and income mix are given to all of its households within the radius
+The levy step needs the 2020 blocks (00_download.py blocks); without them it is skipped
 
 Output: results/credit_flat.csv        eligible households, cost, surcharge on everyone else, by radius, plant size and pool
         results/credit_recipients.csv  who is eligible (income, tenure, owner type of utility) by radius and plant size
-        results/credit_levy.csv        credit per household under the levy, and the levy per MW of capacity
+        results/credit_levy.csv        credit per household under the levy, also capped at the bill, and the levy per MW of capacity
         results/credit_targeted.csv    credit aimed at low-income households or graded by technology, and a credit to all low-income households
 """
 import numpy as np, pandas as pd
@@ -21,6 +23,7 @@ t = t[(t.hh > 0) & t.bill_acs.notna()].copy()
 t['payers'] = t.elec_charged_hh.fillna(t.hh).clip(upper=t.hh)     # households that pay an electricity bill of their own
 t['bill_total'] = t.bill_acs * t.payers                 # USD a year, bill-paying households x mean reported bill
 t['bill_total_861'] = t.res_bill * t.payers             # same at the utility's mean bill
+for v in (300, 400): t[f'bill_total_{v}'] = 12 * (t.elec_cost_month + t.elec_cost_ge250_share * (v - 325)) * t.payers   # open top band at v USD a month
 BB = pd.read_parquet(os.path.join(PROC, 'tract_block_bands.parquet')).set_index('geoid')
 SIZE = {'d25': '25 MW or more', 'd100': '100 MW or more', 'd500': '500 MW or more', 'd_fossil': 'fossil, 25 MW or more'}
 POOL = {'utility': ['utility_id_eia', 'state_fips'], 'state': ['state_fips'], 'country': []}
@@ -52,7 +55,9 @@ for col, lab in SIZE.items():
                              'eligible_households': eh.sum(), 'eligible_share': eh.sum() / t.hh.sum(),
                              'eligible_payers': (t.payers * e).sum(),                                   # households that would see the credit on their own bill
                              'cost_usd_billion': cost.sum() / 1e9, 'cost_usd_billion_at_utility_bills': share * (t.bill_total_861 * e).sum() / 1e9,
-                             'credit_per_household_usd': wmean(share * t.bill_acs, t.payers * e),
+                             'cost_usd_billion_top_band_300': share * (t.bill_total_300 * e).sum() / 1e9, 'cost_usd_billion_top_band_400': share * (t.bill_total_400 * e).sum() / 1e9,
+                             'credit_per_household_usd': wmean(share * t.bill_acs, t.payers * e),             # per household paying its own bill
+                             'credit_per_eligible_household_usd': cost.sum() / eh.sum(),
                              'surcharge_mean_pct': wmean(s, wo), 'surcharge_p90_pct': wquant(s, wo, 0.9),
                              'surcharge_low_income_mean_pct': wmean(s, wo * t.lead_low_income_share),       # the same on households at or below 80% of area median income
                              'payers_low_income_share': wmean(t.lead_low_income_share, wo),
@@ -68,35 +73,45 @@ pd.DataFrame(who).to_csv(os.path.join(OUT, 'credit_recipients.csv'), index=False
 
 # ---- (b) levy on generation, shared within 5 km of each plant, block by block ----
 P = pd.read_csv(os.path.join(PROC, 'plants.csv')); P = P[(P.cap_mw >= 25) & (P.net_gen_mwh > 0)].reset_index(drop=True)
-b = blocks2020(); key = t.geoid_2020.fillna(t.geoid)
-ratio = (t.hh / t['pop']).where(t['pop'] > 0).groupby(key).first(); bills = t.bill_acs.groupby(key).first()
-b['hh'] = b['pop'] * b.tract_geoid.map(ratio); b['bill'] = b.tract_geoid.map(bills); b = b[b.hh.notna() & b.bill.notna()].reset_index(drop=True)
-hh = b.hh.to_numpy(float); bill = b.bill.to_numpy(float)
-ind = tree(b.lat, b.lon).query_radius(np.radians(np.c_[P.lat, P.lon]), r=5 / R_EARTH)
-P['hh_5km'] = [hh[i].sum() for i in ind]
-Pt = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'), columns=['lat', 'lon', 'hh']); Pt = Pt[Pt.hh > 0]
-P['hh_5km_tract'] = radius_sum(tree(Pt.lat, Pt.lon), Pt.hh, P.lat, P.lon, 5)                    # the same from tract centres, for comparison
-rows = []
-for levy in (0.5, 1.0, 2.0):                                   # USD per MWh generated
-    credit = np.zeros(len(b))
-    for i, g, n in zip(ind, P.net_gen_mwh.to_numpy(), P.hh_5km.to_numpy()):
-        if n > 0: credit[i] += levy * g / n
-    e = credit > 0; pct = 100 * credit[e] / bill[e]
-    q = lambda x, a: wquant(x, hh[e], a)
-    rows.append({'levy_usd_per_mwh': levy, 'plants': len(P), 'plants_with_no_household_within_5km': int((P.hh_5km == 0).sum()),
-                 'generation_share_of_those_plants': P.net_gen_mwh[P.hh_5km == 0].sum() / P.net_gen_mwh.sum(),
-                 'plants_with_no_household_within_5km_tract_centres': int((P.hh_5km_tract == 0).sum()),
-                 'generation_share_of_those_plants_tract_centres': P.net_gen_mwh[P.hh_5km_tract == 0].sum() / P.net_gen_mwh.sum(),
-                 'levy_usd_billion': levy * P.net_gen_mwh.sum() / 1e9, 'fund_usd_billion': levy * P.net_gen_mwh[P.hh_5km > 0].sum() / 1e9,
-                 'eligible_households': hh[e].sum(),
-                 'credit_mean_usd': np.average(credit[e], weights=hh[e]), 'credit_p10_usd': q(credit[e], 0.1), 'credit_median_usd': q(credit[e], 0.5),
-                 'credit_p90_usd': q(credit[e], 0.9), 'credit_p99_usd': q(credit[e], 0.99), 'credit_median_pct_of_bill': q(pct, 0.5),
-                 'households_credit_above_bill_share': hh[e][pct >= 100].sum() / hh[e].sum(),
-                 'fund_share_to_top_tenth_of_households': (credit[e] * hh[e])[credit[e] >= q(credit[e], 0.9)].sum() / (credit[e] * hh[e]).sum(),
-                 'fund_share_above_the_bill': (np.clip(credit[e] - bill[e], 0, None) * hh[e]).sum() / (credit[e] * hh[e]).sum(),      # money left once every bill is paid in full
-                 **{f'levy_usd_per_mw_year_{k}': levy * P.net_gen_mwh[P.main_group.isin(g)].sum() / P.cap_mw[P.main_group.isin(g)].sum()       # the levy as a fee per MW of capacity
-                    for k, g in [('all', P.main_group.unique()), ('wind', ['wind']), ('solar', ['solar'])]}})
-L = pd.DataFrame(rows); L.to_csv(os.path.join(OUT, 'credit_levy.csv'), index=False)
+try:
+    b = blocks2020()
+except AssertionError as err:
+    print('levy skipped:', err); b = None
+L = None
+if b is not None:
+    key = t.geoid_2020.fillna(t.geoid)
+    ratio = (t.hh / t['pop']).where(t['pop'] > 0).groupby(key).first(); bills = t.bill_acs.groupby(key).first()
+    b['hh'] = b['pop'] * b.tract_geoid.map(ratio); b['bill'] = b.tract_geoid.map(bills); b = b[b.hh.notna() & b.bill.notna()].reset_index(drop=True)
+    hh = b.hh.to_numpy(float); bill = b.bill.to_numpy(float)
+    ind = tree(b.lat, b.lon).query_radius(np.radians(np.c_[P.lat, P.lon]), r=5 / R_EARTH)
+    P['hh_5km'] = [hh[i].sum() for i in ind]
+    Pt = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'), columns=['lat', 'lon', 'hh']); Pt = Pt[Pt.hh > 0]
+    P['hh_5km_tract'] = radius_sum(tree(Pt.lat, Pt.lon), Pt.hh, P.lat, P.lon, 5)                    # the same from tract centres, for comparison
+    rows = []
+    for levy in (0.5, 1.0, 2.0):                                   # USD per MWh generated
+        credit = np.zeros(len(b))
+        for i, g, n in zip(ind, P.net_gen_mwh.to_numpy(), P.hh_5km.to_numpy()):
+            if n > 0: credit[i] += levy * g / n
+        e = credit > 0; pct = 100 * credit[e] / bill[e]; capped = np.minimum(credit[e], bill[e])    # credit no larger than the bill
+        q = lambda x, a: wquant(x, hh[e], a)
+        rows.append({'levy_usd_per_mwh': levy, 'plants': len(P), 'plants_with_no_household_within_5km': int((P.hh_5km == 0).sum()),
+                     'generation_share_of_those_plants': P.net_gen_mwh[P.hh_5km == 0].sum() / P.net_gen_mwh.sum(),
+                     'plants_with_no_household_within_5km_tract_centres': int((P.hh_5km_tract == 0).sum()),
+                     'generation_share_of_those_plants_tract_centres': P.net_gen_mwh[P.hh_5km_tract == 0].sum() / P.net_gen_mwh.sum(),
+                     'levy_usd_billion': levy * P.net_gen_mwh.sum() / 1e9, 'fund_usd_billion': levy * P.net_gen_mwh[P.hh_5km > 0].sum() / 1e9,
+                     'eligible_households': hh[e].sum(),
+                     'credit_mean_usd': np.average(credit[e], weights=hh[e]), 'credit_p10_usd': q(credit[e], 0.1), 'credit_median_usd': q(credit[e], 0.5),
+                     'credit_p90_usd': q(credit[e], 0.9), 'credit_p99_usd': q(credit[e], 0.99), 'credit_median_pct_of_bill': q(pct, 0.5),
+                     'households_credit_above_bill_share': hh[e][pct >= 100].sum() / hh[e].sum(),
+                     'fund_share_to_top_tenth_of_households': (credit[e] * hh[e])[credit[e] >= q(credit[e], 0.9)].sum() / (credit[e] * hh[e]).sum(),
+                     'fund_share_above_the_bill': (np.clip(credit[e] - bill[e], 0, None) * hh[e]).sum() / (credit[e] * hh[e]).sum(),      # money left once every bill is paid in full
+                     'capped_credit_mean_usd': np.average(capped, weights=hh[e]), 'capped_credit_p10_usd': q(capped, 0.1), 'capped_credit_median_usd': q(capped, 0.5),
+                     'capped_credit_p90_usd': q(capped, 0.9), 'capped_paid_usd_billion': (capped * hh[e]).sum() / 1e9,
+                     'capped_credit_p10_pct_of_bill': q(np.minimum(pct, 100), 0.1), 'capped_credit_median_pct_of_bill': q(np.minimum(pct, 100), 0.5),
+                     'capped_credit_p90_pct_of_bill': q(np.minimum(pct, 100), 0.9),
+                     **{f'levy_usd_per_mw_year_{k}': levy * P.net_gen_mwh[P.main_group.isin(g)].sum() / P.cap_mw[P.main_group.isin(g)].sum()       # the levy as a fee per MW of capacity
+                        for k, g in [('all', P.main_group.unique()), ('wind', ['wind']), ('solar', ['solar'])]}})
+    L = pd.DataFrame(rows); L.to_csv(os.path.join(OUT, 'credit_levy.csv'), index=False)
 
 # ---- (c) credits aimed at income or at technology, against an affordability credit with no distance rule ----
 # low-income = at or below 80% of area median income (LEAD); payers of each group taken in the tract's proportion
@@ -122,9 +137,10 @@ for lab, tiers, grp, spend in SCHEMES:
                  'eligible_households': hh_e.sum(), 'eligible_payers': pay_e.sum(), 'eligible_low_income_households': (sum(e for _, e in tiers) * low * t.hh).sum(),
                  'cost_usd_billion': cost.sum() / 1e9, 'cost_usd_billion_at_lead_spending': cost_lead.sum() / 1e9,
                  'credit_per_payer_usd': cost.sum() / pay_e.sum(), 'credit_per_payer_usd_at_lead_spending': cost_lead.sum() / pay_e.sum(),
+                 'credit_per_eligible_household_usd': cost.sum() / hh_e.sum(),
                  'cost_share_to_households_within_2km': near.sum() / cost.sum(), 'cost_share_to_low_income': lowc.sum() / cost.sum(),
                  'surcharge_country_pct': 100 * cost.sum() / (t.bill_total.sum() - rec.sum())})
 C = pd.DataFrame(rows); C.to_csv(os.path.join(OUT, 'credit_targeted.csv'), index=False)
 print(C.round(3).to_string(index=False))
 print(F[(F.plants == '25 MW or more') & (F.credit_share_of_bill == 0.25)].round(3).to_string(index=False))
-print(L.round(3).T.to_string())
+if L is not None: print(L.round(3).T.to_string())

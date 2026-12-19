@@ -59,7 +59,7 @@ def hosts(e, how='tract', share=0.10):
 
 
 def run(label, event, y='lp', mw=100, groups=None, own=None, kind=None, how='tract', share=0.10, rel_size=None, cs=True, w=None, per_kw=False,
-        corrective=True, ref=-1, lead=0, trend=False, division=False):
+        corrective=True, ref=-1, lead=0, trend=False, division=False, single=False):
     e = E[(E.event == event) & (E.mw >= mw)]
     if groups: e = e[e.group.isin(groups)]
     m = hosts(e, how, share)
@@ -74,6 +74,10 @@ def run(label, event, y='lp', mw=100, groups=None, own=None, kind=None, how='tra
     if first.between(G0, G1).sum() < 10: return None
     anyev = hosts(E[(E.event == event) & (E.mw >= min(mw, 100))], how, share)       # every event of this kind, whoever runs the plant
     anyev = anyev[anyev.us.isin(set(Uk.us))]; first_any = anyev.groupby('us').year.min()
+    if single:                                        # hosts with no other event of this kind in the POST years after their first
+        a = anyev[anyev.us.isin(first.index)]; a = a[(a.year > a.us.map(first)) & (a.year <= a.us.map(first) + POST)]
+        first = first[~first.index.isin(a.us)]
+        if first.between(G0, G1).sum() < 10: return None
     dose = None
     if per_kw:                                        # log(1 + kW of the first event per residential customer of the host)
         dose = np.log1p(1000 * m[m.year == m.us.map(first)].groupby('us').mw.sum() / cust.reindex(first.index))
@@ -117,6 +121,9 @@ SPECS += [dict(label='all plants, weighted by customers', event='opening', w='cu
           dict(label='plant operated by the host utility, weighted by customers', event='opening', own=True, w='cust_2010', cs=False),
           dict(label='all plants, weighted by customers', event='retirement', w='cust_2010', cs=False),
           dict(label='wind and solar', event='opening', groups=['wind', 'solar']),
+          dict(label='all plants, hosts with no other opening within 6 years', event='opening', single=True, cs=False),
+          dict(label='plant operated by the host utility, hosts with no other opening within 6 years', event='opening', own=True, single=True, cs=False),
+          dict(label='all plants, hosts with no other retirement within 6 years', event='retirement', single=True, cs=False),
           dict(label='plant operated by the host utility', event='opening', own=True, y='lb', cs=False),
           dict(label='plant operated by the host utility', event='opening', own=True, y='lc', cs=False),
           dict(label='plant operated by the host utility', event='opening', own=True, y='li', cs=False),

@@ -10,8 +10,9 @@ mde_80 = smallest difference detected at 5% four times in five (2.8 s.e.)
 
 Output: results/band_profile.csv          who lives in each band and what they pay, 13 definitions of a plant
         results/price_gradient.csv        log price on bands, by specification and definition of a plant
-        results/price_inference.csv       main price estimates: intervals by state and by utility, wild bootstrap, equivalence margin, Conley s.e.
+        results/price_inference.csv       main price estimates: intervals by state and by utility, wild bootstrap (interval; p with the null imposed), equivalence margin, Conley s.e.
         results/county_price_spread.csv   counties where tract prices differ (used by the county specs)
+        results/band_share_distribution.csv  tracts with none, part or all of their residents in each band
         results/bill_gradient.csv         log bill (ACS B25132), utility bill and use on bands
         results/bill_decomposition.csv    what moves the bill difference when housing and climate are held constant (Gelbach 2016)
         results/burden_gradient.csv       burden (ACS, LEAD all, LEAD low income) on bands
@@ -174,7 +175,7 @@ for s, fe in [(ST, ('state',)), (CO, ('county_fips',))]:
         rows.append({'spec': s, 'band': k, 'coef': 100 * b, 'se_state': 100 * se, 'low_state': 100 * (b - q * se), 'high_state': 100 * (b + q * se), 'states': G_,
                      'se_utility': 100 * su, 'low_utility': 100 * (bu - qu * su), 'high_utility': 100 * (bu + qu * su), 'utilities': Gu,
                      'mde_80_state': 280 * se, 'mde_80_utility': 280 * su, 'equivalence_margin_state': 100 * inference.equivalence(r, 'b_' + k),
-                     'wild_low': 100 * lo, 'wild_high': 100 * hi, 'wild_p': pw, 'se_conley_100km': 100 * inference.conley(r, 'b_' + k, t.lat, t.lon),
+                     'wild_low': 100 * lo, 'wild_high': 100 * hi, 'wild_p': pw, 'wild_p_null': inference.wild_null(r, 'b_' + k), 'se_conley_100km': 100 * inference.conley(r, 'b_' + k, t.lat, t.lon),
                      'effective_states': ns, 'states_with_half_of_households': hs, 'effective_utilities': nu, 'utilities_with_half_of_households': hu})
 I = pd.DataFrame(rows); I.to_csv(os.path.join(OUT, 'price_inference.csv'), index=False)
 
@@ -184,7 +185,13 @@ c = t.groupby('county_fips').agg(lo=('res_price', 'min'), hi=('res_price', 'max'
 c['differs'] = c.hi / c.lo > 1.01; c['both'] = c.smax - c.smin > 0.1
 pd.DataFrame([{'counties_group': k, 'counties': len(x), 'households_share': x.hh.sum() / c.hh.sum()} for k, x in
               [('all counties', c), ('tract prices differ by more than 1%', c[c.differs]), ('share of residents within 2 km of a plant differs between tracts', c[c.both]),
-               ('both conditions', c[c.differs & c.both])]]).to_csv(os.path.join(OUT, 'county_price_spread.csv'), index=False)
+               ('both conditions', c[c.differs & c.both]), ('share of residents within 2 km of a plant differs at all', c[c.smax > c.smin])]]) \
+  .to_csv(os.path.join(OUT, 'county_price_spread.csv'), index=False)
+# how the band shares are spread: tracts with none, some or all residents in each band
+pd.DataFrame([{'band': k, 'tracts': len(t), 'tracts_share_zero': int((t['d25|' + k] == 0).sum()), 'tracts_share_one': int((t['d25|' + k] == 1).sum()),
+               'tracts_share_between': int(t['d25|' + k].between(0, 1, inclusive='neither').sum()), 'households_in_band': (t.hh * t['d25|' + k]).sum(),
+               'households_in_band_from_tracts_all_in_band': (t.hh * t['d25|' + k])[t['d25|' + k] == 1].sum()} for k in BAND_LABEL]) \
+  .to_csv(os.path.join(OUT, 'band_share_distribution.csv'), index=False)
 
 # ---- 3. bills and use ----
 AC = 'bill households report (ACS)'; HC = 'state, density, income, housing and climate'

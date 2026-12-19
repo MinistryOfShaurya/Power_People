@@ -1,0 +1,35 @@
+unit,reference,sample,kind,term,outcome,coef,se,p,n,residents_in_term
+blocks,no site within 5 km,all blocks,all,new only,"poverty rate, points",1.3916843799548986,0.5408968489488943,0.01309907402594176,97639,4990715.0
+blocks,no site within 5 km,all blocks,all,older only,"poverty rate, points",4.587293491084657,0.5630900052442208,9.875601936544852e-11,97639,52895425.0
+blocks,no site within 5 km,all blocks,all,both,"poverty rate, points",2.5433724853355013,0.7556613716729051,0.001473807050037867,97639,3947247.0
+blocks,no site within 5 km,all blocks,all,new only,"median household income, log x 100",-7.29246659519781,3.185610476917188,0.02632722712920836,97075,4990715.0
+blocks,no site within 5 km,all blocks,all,older only,"median household income, log x 100",-16.027494173632835,2.5106157662526116,5.520878673001203e-08,97075,52895425.0
+blocks,no site within 5 km,all blocks,all,both,"median household income, log x 100",-10.690338098080357,3.289568936869631,0.002068650637738953,97075,3947247.0
+blocks,no site within 5 km,all blocks,all,new only,"people of colour, points",5.765091616344325,3.5123336789527246,0.10699371612752888,97832,4990715.0
+blocks,no site within 5 km,all blocks,all,older only,"people of colour, points",11.851337710386217,1.1892881597155776,1.808389585266861e-13,97832,52895425.0
+blocks,no site within 5 km,all blocks,all,both,"people of colour, points",9.315560845331406,2.306147930467587,0.00018436518435076458,97832,3947247.0
+blocks,all other blocks of the state,all blocks,all,near new,"poverty rate, points",1.0435819600407201,0.45987223385013465,0.027597856112170683,97639,8937962.0
+blocks,all other blocks of the state,all blocks,all,near new,"median household income, log x 100",-5.805782995111529,2.1468679521970113,0.009331181709309985,97075,8937962.0
+blocks,all other blocks of the state,all blocks,all,near new,"people of colour, points",5.113122209045455,2.1477836577433567,0.02113366431784063,97832,8937962.0
+blocks,no site within 5 km,blocks near a new site or near no site,all,near new,"poverty rate, points",1.7073796058775945,0.46748399132089774,0.0006220922084365795,77476,8937962.0
+blocks,no site within 5 km,blocks near a new site or near no site,all,near new,"median household income, log x 100",-8.787426124431885,2.3244734915748797,0.0004185085532049136,77065,8937962.0
+blocks,no site within 5 km,blocks near a new site or near no site,all,near new,"people of colour, points",7.128546127338299,2.3066212938593846,0.00326196970153025,77616,8937962.0
+blocks,no site within 5 km,blocks near a new site of this kind or near no site,fossil,near,"poverty rate, points",1.622495775038503,1.13123844860309,0.15772167857169808,73828,3256754.0
+blocks,no site within 5 km,blocks near a new site of this kind or near no site,wind,near,"poverty rate, points",4.37199349429682,2.275569084072348,0.06040707436850553,73171,207522.0
+blocks,no site within 5 km,blocks near a new site of this kind or near no site,solar,near,"poverty rate, points",1.1742682294353761,0.7696992413653441,0.13340581415731725,74307,2229993.0
+blocks,no site within 5 km,blocks near a new site of this kind or near no site,other,near,"poverty rate, points",2.0402837424186258,0.7049223959091585,0.005617593193095306,73927,3991901.0
+tract centres,all other tracts of the state,all tracts,all,new,"poverty rate, points",0.967160487190933,0.4691641425974619,0.04447801964952354,83421,9057231.0
+tract centres,all other tracts of the state,all tracts,all,new,"median household income, log x 100",-5.859401377243235,2.1847762434862457,0.00989300335929807,82917,9057231.0
+tract centres,all other tracts of the state,all tracts,all,new,"people of colour, points",5.087621402991164,2.1222506629529985,0.02029501366802196,83611,9057231.0
+tract centres,no site within 5 km,tracts near a new site or near no site,all,new,"poverty rate, points",1.6282554621513468,0.4700277661849948,0.001100200985829089,69823,9057231.0
+tract centres,no site within 5 km,tracts near a new site or near no site,all,new,"median household income, log x 100",-8.846371347934658,2.366057590088411,0.00047621478675234007,69453,9057231.0
+tract centres,no site within 5 km,tracts near a new site or near no site,all,new,"people of colour, points",7.0986567634626905,2.275114092194224,0.0029995185194664565,69965,9057231.0
+tract centres,no site within 5 km,all tracts,all,new only,"poverty rate, points",1.3679582316047765,0.5811100647718899,0.022540633545143202,83421,5057720.0
+tract centres,no site within 5 km,all tracts,all,older only,"poverty rate, points",4.640943466555891,0.5817679819462268,1.8032625151895812e-10,83421,52378258.0
+tract centres,no site within 5 km,all tracts,all,both,"poverty rate, points",2.4077398954736657,0.728803699447072,0.0017683434604521848,83421,3999511.0
+tract centres,no site within 5 km,all tracts,all,new only,"median household income, log x 100",-7.6246517378843945,3.249498365396628,0.022959534617545782,82917,5057720.0
+tract centres,no site within 5 km,all tracts,all,older only,"median household income, log x 100",-16.311082600506214,2.531292271179915,4.450782420649858e-08,82917,52378258.0
+tract centres,no site within 5 km,all tracts,all,both,"median household income, log x 100",-10.453409720525912,3.411175683128182,0.0035097129265569803,82917,3999511.0
+tract centres,no site within 5 km,all tracts,all,new only,"people of colour, points",5.49411723387002,3.4792640962247856,0.12061868252069033,83611,5057720.0
+tract centres,no site within 5 km,all tracts,all,older only,"people of colour, points",12.045389246454306,1.2240452424543409,2.7525734666496197e-13,83611,52378258.0
+tract centres,no site within 5 km,all tracts,all,both,"people of colour, points",9.654003817722552,2.4204137686331095,0.00021696425869343786,83611,3999511.0

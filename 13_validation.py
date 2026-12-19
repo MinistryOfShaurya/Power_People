@@ -17,7 +17,9 @@ One row per check: what, value, range, pass
    12  event-study estimators on a simulated panel with a known effect
    13  one state left out, rate schedules, price zones, hand checks of bills and programmes
    14  public power checks, tariff gap by owner type, adjusted p of the event-study subgroups, targeted credits
+   15  bootstrap with the null imposed, base rates of the county series, new sites on blocks vs 12b, single-event hosts, credit per household
 Ranges are own tolerances, not external benchmarks
+A check whose input file is missing is listed as skipped (passed left empty)
 
 Output: results/validation.csv, results/validation_placebo.csv
 """
@@ -33,13 +35,19 @@ def check(group, what, value, lo, hi):
     print(('ok   ' if ok else 'FAIL ') + f'{group:10s} {what}: {value:.6g}')
 
 
+def skip(group, what, why):
+    R.append({'check': group, 'what': what, 'value': np.nan, 'lowest_allowed': np.nan, 'highest_allowed': np.nan, 'passed': None, 'skipped': why})
+    print(f'skip {group:10s} {what}: {why}')
+
+
 U = pd.read_csv(os.path.join(PROC, 'utility_year.csv'))
 t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'))
 
 # ---- 1. raw EIA-861 ----
 for y in (2020, 2023):
     f = os.path.join(RAW, 'eia861', f'f861{y}.zip')
-    if not os.path.exists(f): continue
+    if not os.path.exists(f):
+        skip('eia861', f'{y}: utility prices vs the raw file', 'data_raw/eia861/f861' + f'{y}.zip not found'); continue
     with zipfile.ZipFile(f) as z:
         raw = pd.read_excel(z.open(f'Sales_Ult_Cust_{y}.xlsx'), sheet_name='States', header=2)
     raw = raw.iloc[:, [1, 3, 6, 7, 8, 9, 10, 11]]; raw.columns = ['id', 'part', 'state', 'own', 'ba', 'rev', 'mwh', 'cust']
@@ -214,6 +222,7 @@ check('bills', 'URDB standard bill over the July-2022 all-in bill, median of ver
 HP = pd.read_csv(os.path.join(PROC, 'host_benefit_programs.csv'))
 check('programmes', 'programmes in the inventory', len(HP), 20, 40)
 check('programmes', 'programmes with a category from A to D', HP.category.isin(list('ABCD')).mean(), 1, 1)
+check('programmes', 'programmes with a form of payment and an eligibility rule', (HP.payment_form.notna() & HP.eligibility.notna()).mean(), 1, 1)
 
 # ---- 14. public power, tariff gap by owner, subgroup p values, targeted credits ----
 PP = pd.read_csv(os.path.join(OUT, 'public_power_checks.csv'))
@@ -238,5 +247,41 @@ cf = CF[(CF.plants == '25 MW or more') & (CF.radius_km == 2) & (CF.credit_share_
 check('credit', 'flat credit in the targeted table minus the flat-credit table, USD billion', CT.cost_usd_billion['flat: all households within 2 km'] - cf.cost_usd_billion, -1e-9, 1e-9)
 check('credit', 'credit to all low-income households: share of the cost within 2 km', CT.cost_share_to_households_within_2km['affordability: all low-income households, no distance rule'], 0, 0.1)
 
+# ---- 15. checks added in the last revision ----
+PI = pd.read_csv(os.path.join(OUT, 'price_inference.csv')).set_index(['spec', 'band'])
+check('inference', 'wild bootstrap p with the null imposed, within counties, 0-2 km', PI.wild_p_null['county, density and income', '0-2 km'], 0, 1)
+pn = lambda s_, fe: PP[(PP.check == 'allocation') & (PP['sample'] == s_) & (PP.fixed_effects == fe)].p_wild_null.iat[0]
+check('public power', 'p with the null imposed, main allocation, within counties: 07h minus 07', pn('main allocation', 'county') -
+      PP[(PP.check == 'high-confidence tracts') & (PP['sample'] == 'public power') & (PP.fixed_effects == 'county')].p_wild_null.iat[0], -1e-9, 1e-9)
+check('public power', 'main allocation, sample of that allocation minus the fixed sample, within counties',
+      PP[(PP.check == 'allocation, public-power tracts of that allocation') & (PP['sample'] == 'main allocation') & (PP.fixed_effects == 'county')].coef_0_2.iat[0]
+      - pc('allocation', 'main allocation', 'county'), -1e-9, 1e-9)
+HD = pd.read_csv(os.path.join(OUT, 'host_dynamics.csv')); hd = HD[(HD.window == '2015-2024') & (HD.move == 'opened') & (HD.kind == 'all')].iloc[0]
+check('counties', '2015-2024: counties poorer than their state, share', hd.county_share_poorer_than_state, 0.45, 0.65)
+check('counties', '2015-2024: land in counties poorer than their state minus the county share', hd.land_share_poorer_than_state - hd.county_share_poorer_than_state, 0, 0.2)
+check('counties', '2015-2024: land null between its 2.5% and 97.5% draws', float(hd.land_null_low <= hd.land_null_share_poorer <= hd.land_null_high), 1, 1)
+NC = pd.read_csv(os.path.join(OUT, 'new_sites_capacity.csv')).set_index('capacity').gw
+SS = pd.read_csv(os.path.join(OUT, 'siting_sites.csv')); ss = SS[(SS.group == 'opened') & (SS.kind == 'all') & (SS.window == '2015-2024')].iloc[0]
+check('new sites', '2015-2024: GW of first openings, 12e minus 12b', NC['the same, site location known'] - ss.gw, -1e-6, 1e-6)
+check('new sites', '2015-2024: GW of the county series, 12e minus 12d', NC['units within 20 km of a 2020 county (county series)'] - hd.gw, -1e-6, 1e-6)
+check('new sites', '2015-2024: parts of the capacity added sum to the whole, GW', NC['units at sites first opened in the window'] + NC['units at sites that opened earlier']
+      + NC['units at sites that never reached 25 MW'] - NC['all units opened'], -1e-6, 1e-6)
+NP = pd.read_csv(os.path.join(OUT, 'new_sites_poverty.csv'))
+SG = pd.read_csv(os.path.join(OUT, 'siting_gaps.csv'))
+sg = SG[(SG.group == 'opened') & (SG.kind == 'all') & (SG.census_year == 2020) & SG.outcome.str.startswith('poverty')].coef.iat[0]
+npv = NP[(NP.unit == 'tract centres') & (NP.reference == 'all other tracts of the state') & NP.outcome.str.startswith('poverty')].coef.iat[0]
+check('new sites', '2015-2024: poverty gap from tract centres, 12e minus 12b', npv - sg, -1e-6, 1e-6)
+NR = pd.read_csv(os.path.join(OUT, 'new_sites_residents.csv'))
+nr = NR[(NR.group == 'opened 2015-2024') & (NR.kind == 'all')].iloc[0]
+check('new sites', '2015-2024: sites with residents within 5 km on blocks minus the block share of 12b', nr.share_with_residents - ss.share_with_people_block, -1e-9, 1e-9)
+EQ = pd.read_csv(os.path.join(OUT, 'event_study_pooled.csv'))
+eq = lambda lab: EQ[(EQ.event == 'opening') & (EQ.label == lab) & (EQ.design == 'stacked') & (EQ.outcome == 'log residential price')].treated.iat[0]
+check('event study', 'openings: hosts with no other opening within 6 years over all hosts', eq('all plants, hosts with no other opening within 6 years') / eq('all plants'), 0.3, 0.9)
+check('credit', 'flat credit per eligible household over credit per paying household, 2 km, 25%', cf.credit_per_eligible_household_usd / cf.credit_per_household_usd, 0.8, 1.0)
+CL = pd.read_csv(os.path.join(OUT, 'credit_levy.csv')).set_index('levy_usd_per_mwh')
+check('credit', 'levy of 1 USD/MWh: money paid with the cap plus money above the bills minus the fund, USD billion',
+      CL.capped_paid_usd_billion[1.0] + CL.fund_share_above_the_bill[1.0] * CL.fund_usd_billion[1.0] - CL.fund_usd_billion[1.0], -0.01, 0.01)
+
 V = pd.DataFrame(R); V.to_csv(os.path.join(OUT, 'validation.csv'), index=False)
-print(f'{int(V.passed.sum())} of {len(V)} checks passed')
+run_ = V.passed.notna()
+print(f'{int(V.passed[run_].astype(bool).sum())} of {int(run_.sum())} checks passed' + (f', {int((~run_).sum())} skipped for missing files' if (~run_).any() else ''))
