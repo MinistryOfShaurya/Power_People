@@ -8,6 +8,15 @@ blocks,no site within 5 km,all blocks,all,both,"median household income, log x 1
 blocks,no site within 5 km,all blocks,all,new only,"people of colour, points",5.765091616344325,3.5123336789527246,0.10699371612752888,97832,4990715.0
 blocks,no site within 5 km,all blocks,all,older only,"people of colour, points",11.851337710386217,1.1892881597155776,1.808389585266861e-13,97832,52895425.0
 blocks,no site within 5 km,all blocks,all,both,"people of colour, points",9.315560845331406,2.306147930467587,0.00018436518435076458,97832,3947247.0
+blocks,only a site operating in 2014,all blocks,all,new only,"poverty rate, points",-3.195609111129742,0.9537996665414383,0.001542016996849581,97639,4990715.0
+blocks,only a site operating in 2014,all blocks,all,no site,"poverty rate, points",-4.5872934910846475,0.5630900052442179,9.875601936544059e-11,97639,269530846.0
+blocks,only a site operating in 2014,all blocks,all,both,"poverty rate, points",-2.043921005749165,0.8211447175823949,0.016179168072362034,97639,3947247.0
+blocks,only a site operating in 2014,all blocks,all,new only,"median household income, log x 100",8.735027578435115,4.3638299669886305,0.050759036928941896,97075,4990715.0
+blocks,only a site operating in 2014,all blocks,all,no site,"median household income, log x 100",16.02749417363291,2.510615766252623,5.520878673001203e-08,97075,269530846.0
+blocks,only a site operating in 2014,all blocks,all,both,"median household income, log x 100",5.337156075552501,3.1913650791511783,0.10069768776783264,97075,3947247.0
+blocks,only a site operating in 2014,all blocks,all,new only,"people of colour, points",-6.08624609404185,4.040207325723326,0.1382518297905447,97832,4990715.0
+blocks,only a site operating in 2014,all blocks,all,no site,"people of colour, points",-11.851337710386169,1.1892881597155724,1.808389585266861e-13,97832,269530846.0
+blocks,only a site operating in 2014,all blocks,all,both,"people of colour, points",-2.535776865054748,2.0760344065306287,0.22764289261739074,97832,3947247.0
 blocks,all other blocks of the state,all blocks,all,near new,"poverty rate, points",1.0435819600407201,0.45987223385013465,0.027597856112170683,97639,8937962.0
 blocks,all other blocks of the state,all blocks,all,near new,"median household income, log x 100",-5.805782995111529,2.1468679521970113,0.009331181709309985,97075,8937962.0
 blocks,all other blocks of the state,all blocks,all,near new,"people of colour, points",5.113122209045455,2.1477836577433567,0.02113366431784063,97832,8937962.0
@@ -33,3 +42,12 @@ tract centres,no site within 5 km,all tracts,all,both,"median household income, 
 tract centres,no site within 5 km,all tracts,all,new only,"people of colour, points",5.49411723387002,3.4792640962247856,0.12061868252069033,83611,5057720.0
 tract centres,no site within 5 km,all tracts,all,older only,"people of colour, points",12.045389246454306,1.2240452424543409,2.7525734666496197e-13,83611,52378258.0
 tract centres,no site within 5 km,all tracts,all,both,"people of colour, points",9.654003817722552,2.4204137686331095,0.00021696425869343786,83611,3999511.0
+tract centres,only a site operating in 2014,all tracts,all,new only,"poverty rate, points",-3.272985234951093,1.0181305641218696,0.0022891699328110564,83421,5057720.0
+tract centres,only a site operating in 2014,all tracts,all,no site,"poverty rate, points",-4.640943466555885,0.5817679819462245,1.803262515189456e-10,83421,270868851.0
+tract centres,only a site operating in 2014,all tracts,all,both,"poverty rate, points",-2.2332035710822136,0.8084063146803337,0.00800525276194962,83421,3999511.0
+tract centres,only a site operating in 2014,all tracts,all,new only,"median household income, log x 100",8.68643086262184,4.433135287066558,0.05564909703736637,82917,5057720.0
+tract centres,only a site operating in 2014,all tracts,all,no site,"median household income, log x 100",16.311082600506264,2.5312922711799226,4.4507824206498805e-08,82917,270868851.0
+tract centres,only a site operating in 2014,all tracts,all,both,"median household income, log x 100",5.857672879980348,3.304364707613848,0.08236914364189593,82917,3999511.0
+tract centres,only a site operating in 2014,all tracts,all,new only,"people of colour, points",-6.5512720125842545,4.054989863223408,0.11247249767652608,83611,5057720.0
+tract centres,only a site operating in 2014,all tracts,all,no site,"people of colour, points",-12.045389246454297,1.2240452424543427,2.7525734666498197e-13,83611,270868851.0
+tract centres,only a site operating in 2014,all tracts,all,both,"people of colour, points",-2.3913854287317795,2.1587593965515417,0.2732664614410673,83611,3999511.0

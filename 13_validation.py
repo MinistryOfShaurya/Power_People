@@ -282,6 +282,24 @@ CL = pd.read_csv(os.path.join(OUT, 'credit_levy.csv')).set_index('levy_usd_per_m
 check('credit', 'levy of 1 USD/MWh: money paid with the cap plus money above the bills minus the fund, USD billion',
       CL.capped_paid_usd_billion[1.0] + CL.fund_share_above_the_bill[1.0] * CL.fund_usd_billion[1.0] - CL.fund_usd_billion[1.0], -0.01, 0.01)
 
+# ---- 16. both ends of the comparison, new against older sites ----
+EB = 'both ends of the comparison'
+pe = lambda s_, fe='county', col='coef_0_2': PP[(PP.check == EB) & (PP['sample'] == s_) & (PP.fixed_effects == fe) & (PP.term == '0-2 km')][col].iat[0]
+check('public power', 'public power, endpoint section minus the main allocation, within counties', pe('public power') - pc('allocation', 'main allocation', 'county'), -1e-6, 1e-6)
+check('public power', 'all tracts, endpoint section minus the all-utility estimate of 07d, within counties', pe('all tracts') - LP['all', 'county'], -1e-6, 1e-6)
+PC = pd.read_csv(os.path.join(OUT, 'public_power_contributions.csv')).set_index('group')
+check('public power', 'parts of the public-power estimate by kind of county, sum minus the estimate',
+      PC.contribution_log_points[['within 2 km and beyond 25 km', 'within 2 km, none beyond 25 km', 'beyond 25 km, none within 2 km', 'neither']].sum() - pe('public power'), -1e-6, 1e-6)
+check('public power', 'counties with both ends in the fit over those before singletons are dropped', pe('public power, counties with residents within 2 km and beyond 25 km', col='counties')
+      / PC.counties_before_singletons['within 2 km and beyond 25 km'], 0.5, 1)
+CS = pd.read_csv(os.path.join(OUT, 'county_price_spread.csv')).set_index('counties_group').counties
+check('public power', 'counties where price and share differ: complete cases (07h) over all tracts with a price (07)',
+      pe('all tracts, counties where price and the share within 2 km differ', col='counties') / CS['both conditions'], 0.9, 1)
+for u_, s_ in [('blocks', 'all blocks'), ('tract centres', 'all tracts')]:
+    q_ = NP[(NP.unit == u_) & (NP['sample'] == s_) & NP.outcome.str.startswith('poverty') & (NP.kind == 'all')].set_index(['reference', 'term']).coef
+    check('new sites', f'{u_}: new only against older only minus the difference of both against no site',
+          q_['only a site operating in 2014', 'new only'] - (q_['no site within 5 km', 'new only'] - q_['no site within 5 km', 'older only']), -1e-6, 1e-6)
+
 V = pd.DataFrame(R); V.to_csv(os.path.join(OUT, 'validation.csv'), index=False)
 run_ = V.passed.notna()
 print(f'{int(V.passed[run_].astype(bool).sum())} of {int(run_.sum())} checks passed' + (f', {int((~run_).sum())} skipped for missing files' if (~run_).any() else ''))

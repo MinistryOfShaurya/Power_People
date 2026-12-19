@@ -6,7 +6,7 @@ Sites as in 12b_siting.py: operating capacity reached 25 MW, site location known
 Residents: 2020 census blocks (12c_blocks.py), the same surface for every window
 Poverty (ACS 2019-23) of each block = poverty rate of its tract, blocks weighted by their residents
     categories of blocks: no site within 5 km (plant-free), only a site that operated in 2014 (older site),
-    only a site opened in 2015-2024 (new site), both
+    only a site opened in 2015-2024 (new site), both; plant-free blocks as reference, then blocks near only older sites
     state effects, clustered by state; also with tract centres, as in 12b_siting.py
 Wind farms enter as one point each (the plant's coordinates), not as turbines
 
@@ -112,6 +112,8 @@ B = B.merge(t.drop(columns='pop'), on='g20')
 for c in ['both', 'new only', 'older only']: B[c] = (B.cat == c).astype(float)
 B['near new'] = B['both'] + B['new only']
 gap(B, ['new only', 'older only', 'both'], 'no site within 5 km', 'blocks', 'pop_b', None, 'all blocks')
+B['no site'] = (B.cat == 'none').astype(float)                                  # the same regression, blocks near only older sites as reference
+gap(B, ['new only', 'no site', 'both'], 'only a site operating in 2014', 'blocks', 'pop_b', None, 'all blocks')
 gap(B, ['near new'], 'all other blocks of the state', 'blocks', 'pop_b', None, 'all blocks')
 gap(B[B.cat.isin(['new only', 'both', 'none'])], ['near new'], 'no site within 5 km', 'blocks', 'pop_b', None, 'blocks near a new site or near no site')
 for k in ['fossil', 'wind', 'solar', 'other']:
@@ -130,6 +132,8 @@ t['new only'] = t.new * (1 - t.older); t['older only'] = t.older * (1 - t.new); 
 gap(t, ['new'], 'all other tracts of the state', 'tract centres', 'pop', None, 'all tracts')
 gap(t[(t.older == 0) | (t.new == 1)], ['new'], 'no site within 5 km', 'tract centres', 'pop', None, 'tracts near a new site or near no site')
 gap(t, ['new only', 'older only', 'both'], 'no site within 5 km', 'tract centres', 'pop', None, 'all tracts')
+t['no site'] = (1 - t.new) * (1 - t.older)
+gap(t, ['new only', 'no site', 'both'], 'only a site operating in 2014', 'tract centres', 'pop', None, 'all tracts')
 P = pd.DataFrame(P); P.to_csv(os.path.join(OUT, 'new_sites_poverty.csv'), index=False)
 
 pd.set_option('display.width', 220)

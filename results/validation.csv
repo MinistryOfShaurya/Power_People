@@ -102,3 +102,10 @@ new sites,2015-2024: sites with residents within 5 km on blocks minus the block 
 event study,openings: hosts with no other opening within 6 years over all hosts,0.5882352941176471,0.3,0.9,True
 credit,"flat credit per eligible household over credit per paying household, 2 km, 25%",0.9039691888323554,0.8,1.0,True
 credit,"levy of 1 USD/MWh: money paid with the cap plus money above the bills minus the fund, USD billion",4.440892098500626e-16,-0.01,0.01,True
+public power,"public power, endpoint section minus the main allocation, within counties",0.0,-1e-06,1e-06,True
+public power,"all tracts, endpoint section minus the all-utility estimate of 07d, within counties",0.0,-1e-06,1e-06,True
+public power,"parts of the public-power estimate by kind of county, sum minus the estimate",1.7763568394002505e-15,-1e-06,1e-06,True
+public power,counties with both ends in the fit over those before singletons are dropped,0.9158878504672897,0.5,1.0,True
+public power,counties where price and share differ: complete cases (07h) over all tracts with a price (07),0.993127147766323,0.9,1.0,True
+new sites,blocks: new only against older only minus the difference of both against no site,1.687538997430238e-14,-1e-06,1e-06,True
+new sites,tract centres: new only against older only minus the difference of both against no site,2.1316282072803006e-14,-1e-06,1e-06,True

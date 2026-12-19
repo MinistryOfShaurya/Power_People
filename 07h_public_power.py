@@ -9,10 +9,15 @@ Same model as 07_gradients.py (Eq. 1), public-power tracts, 0-2 km band
     3. owner type x distance in one regression (investor-owned = reference)
     4. tracts where the mapped territory and the ZIP list (06b_territory_check.py) both give the main utility
     5. tracts served by one utility (99% of households or more)
+    6. both ends of the comparison in the county: public-power (and all) tracts of counties with residents within 2 km and beyond 25 km,
+       0-2 km against 5-10 km among tracts almost entirely within 10 km, public-power tracts left out, county x owner effects,
+       counties where price and the share within 2 km differ (the count of 07_gradients.py, after complete cases),
+       and the part of the public-power estimate that comes from each kind of county
 p_wild_null: wild cluster bootstrap with the null imposed (inference.py)
 
 Output: results/public_power_checks.csv   0-2 km estimate by check
         results/public_power_loco.csv     0-2 km estimate with each county left out
+        results/public_power_contributions.csv   part of the public-power estimate from each kind of county
 """
 import numpy as np, pandas as pd
 from common import *
@@ -41,7 +46,7 @@ def est(d, check, sample, fe, y='lp', x='b_0-2 km', X=XS):
     r = fe_ols(d, y, X, fe=[FE[fe]], w='hh', cluster='state', arrays=True)
     rows.append({'check': check, 'sample': sample, 'fixed_effects': fe, 'term': x.replace('b_', ''),
                  'coef_0_2': 100 * r.loc[x, 'coef'], 'se_0_2': 100 * r.loc[x, 'se'], 'p_0_2': r.loc[x, 'p'], 'p_wild_null': inference.wild_null(r, x),
-                 'n': r.attrs['n'], 'clusters': r.attrs['clusters'], 'hh_0_2': (d.hh * d['b_0-2 km']).sum()})
+                 'n': r.attrs['n'], 'clusters': r.attrs['clusters'], 'counties': d.loc[r.attrs['rows'], 'county_fips'].nunique(), 'hh_0_2': (d.hh * d['b_0-2 km']).sum()})
     return r
 
 
@@ -115,6 +120,56 @@ for fe in ['county', 'state']:
         est(dd, 'one-utility tracts', lab, fe)
 print('households in one-utility tracts:', round(100 * wmean(one, t.hh), 1), '% of all,', round(100 * wmean(one[pp.index], pp.hh * pp['b_0-2 km']), 1),
       '% of public-power households within 2 km')
+
+# ---- 6. both ends of the comparison in the county ----
+# complete cases, as fe_ols keeps them; a county has an end where some tract has residents in that band
+cc = t.dropna(subset=['lp', 'state', 'county_fips'] + XS)
+cc = cc[np.isfinite(cc[['lp'] + XS]).all(axis=1)].copy()
+FAR = 'b_' + BAND_LABEL[-1]
+
+
+def ends(d):
+    g = d.assign(hn=d.hh * d['b_0-2 km'], hf=d.hh * d[FAR]).groupby('county_fips')
+    return pd.DataFrame({'near': g['b_0-2 km'].max() > 0, 'far': g[FAR].max() > 0, 'hh_near': g.hn.sum(), 'hh_far': g.hf.sum(),
+                         'half_near': g['b_0-2 km'].max() >= 0.5, 'half_far': g[FAR].max() >= 0.5})
+
+
+EB = 'both ends of the comparison'
+for lab, d in [('all tracts', cc), ('public power', cc[cc.kind == 'public'])]:
+    E = ends(d)
+    est(d, EB, lab, 'county')
+    est(d[d.county_fips.isin(E.index[E.near & E.far])], EB, lab + ', counties with residents within 2 km and beyond 25 km', 'county')
+d = cc[cc.kind == 'public']; E = ends(d)
+est(d[d.county_fips.isin(E.index[(E.hh_near > 100) & (E.hh_far > 100)])], EB, 'public power, counties with over 100 households within 2 km and beyond 25 km', 'county')
+est(d[d.county_fips.isin(E.index[E.half_near & E.half_far])], EB, 'public power, counties with a tract at least half within 2 km and one at least half beyond 25 km', 'county')
+w10 = d[(d['b_0-2 km'] + d['b_2-5 km'] + d['b_5-10 km']) >= 0.99]          # reference band 5-10 km
+est(w10, EB, 'public power, tracts 99% or more within 10 km, 0-2 km against 5-10 km', 'county', X=['b_0-2 km', 'b_2-5 km'] + CTRL)
+est(cc[cc.kind != 'public'], EB, 'all tracts, public power left out', 'county')
+cc['county_fips_kind'] = cc.county_fips + '_' + cc.kind.astype(str)
+est(cc, EB, 'all tracts', 'county x owner')
+# the counties of county_price_spread.csv (07_gradients.py): price range above 1% and share within 2 km differing by more than 0.1, after complete cases
+sp = cc.groupby('county_fips').agg(lo=('res_price', 'min'), hi=('res_price', 'max'), smin=('b_0-2 km', 'min'), smax=('b_0-2 km', 'max'))
+est(cc[cc.county_fips.isin(sp.index[(sp.hi / sp.lo > 1.01) & (sp.smax - sp.smin > 0.1)])], EB, 'all tracts, counties where price and the share within 2 km differ', 'county')
+
+# part of the public-power estimate from each kind of county: near-band share residualised on the other regressors (within counties),
+# its weighted cross-product with the price split by county, divided by the same sum of squares (the parts add up to the estimate)
+r = fe_ols(d, 'lp', XS, fe=['county_fips'], w='hh', cluster='state', arrays=True)
+a = r.attrs; j = XS.index('b_0-2 km'); o = [i for i in range(len(XS)) if i != j]
+xr = a['Xw'][:, j] - a['Xw'][:, o] @ np.linalg.lstsq(a['Xw'][:, o], a['Xw'][:, j], rcond=None)[0]
+part = pd.Series(100 * xr * (a['Xw'] @ r.coef.to_numpy() + a['e']) / (xr @ xr), index=d.loc[a['rows'], 'county_fips'].to_numpy()).groupby(level=0).sum()
+kind = pd.Series(np.select([E.near & E.far, E.near & ~E.far, ~E.near & E.far], ['within 2 km and beyond 25 km', 'within 2 km, none beyond 25 km',
+                                                                                    'beyond 25 km, none within 2 km'], 'neither'), index=E.index)
+hn = (d.hh * d['b_0-2 km']).groupby(d.county_fips).sum()
+C = pd.DataFrame({'group': kind.reindex(part.index), 'part': part, 'hh_0_2': hn.reindex(part.index)}).groupby('group') \
+    .agg(contribution_log_points=('part', 'sum'), counties=('part', 'size'), hh_0_2=('hh_0_2', 'sum')).reset_index()
+C['counties_before_singletons'] = C.group.map(kind.value_counts())
+C['hh_0_2_share'] = C.group.map(hn.groupby(kind.reindex(hn.index)).sum() / hn.sum())
+named2 = {'36059': 'Nassau, NY', '06037': 'Los Angeles, CA'}
+C = pd.concat([C, pd.DataFrame([{'group': 'all counties', 'contribution_log_points': part.sum(), 'counties': len(part), 'hh_0_2': hn.reindex(part.index).sum(),
+                                 'counties_before_singletons': len(E), 'hh_0_2_share': 1.0}]),
+               pd.DataFrame([{'group': f'{named2[c]} ({kind[c]})', 'contribution_log_points': part[c], 'counties': 1, 'hh_0_2': hn[c]} for c in named2])], ignore_index=True)
+C.to_csv(os.path.join(OUT, 'public_power_contributions.csv'), index=False)
+print(C.round(3).to_string(index=False))
 
 R = pd.DataFrame(rows); R.to_csv(os.path.join(OUT, 'public_power_checks.csv'), index=False)
 print(R[['check', 'sample', 'fixed_effects', 'term', 'coef_0_2', 'se_0_2', 'p_0_2', 'p_wild_null', 'n']].round(3).to_string(index=False))
