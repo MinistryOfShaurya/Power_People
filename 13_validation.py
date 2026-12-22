@@ -137,16 +137,18 @@ E = E[(E.mw >= 100) & E.fips.notna() & E.year.between(2002, 2024) & (E.event == 
 E['host'] = E.plant_id.map(HOST); E = E.dropna(subset=['host']); E['us'] = E.host.astype(int).astype(str) + '_' + E.state
 E = E[E.us.isin(set(V.us))].reset_index(drop=True)
 rng = np.random.default_rng(7); pool = V.drop_duplicates('us').groupby('state').us.apply(list).to_dict(); rows = []
+hs = E.drop_duplicates('us')[['us', 'state']]         # the hosts; a host keeps all its openings in every draw
 for label, own in [('openings, all plants', np.ones(len(E), bool)), ('openings, plant operated by the host utility', (E.operator == E.host).to_numpy())]:
     po = did.stacked(V, E[own].groupby('us').year.min(), E[['us', 'year']], 'lp')[1]; est, se = po.loc['post', 'coef'], po.loc['post', 'se']
     draws = []
-    for _ in range(1000):                             # same events, each given to a random utility of the same state
-        f = E[['state', 'year']].copy()
-        f['us'] = [pool[s][rng.integers(len(pool[s]))] for s in f.state]
+    for _ in range(1000):                             # the openings of each host given together to one random utility of its state, hosts kept apart
+        m = {}
+        for s, d in hs.groupby('state'): m.update(zip(d.us, rng.choice(pool[s], size=len(d), replace=False)))
+        f = E[['state', 'year']].assign(us=E.us.map(m))
         draws.append(did.stacked(V, f[own].groupby('us').year.min(), f[['us', 'year']], 'lp')[1].loc['post', 'coef'])
     draws = np.array(draws); p = (np.abs(draws) >= abs(est)).mean()
     rows.append({'events': label, 'estimate_pct': 100 * est, 'se_pct': 100 * se, 'random_mean_pct': 100 * draws.mean(), 'random_sd_pct': 100 * draws.std(ddof=1),
-                 'share_of_random_draws_as_large': p, 'draws': len(draws)})
+                 'share_of_random_draws_as_large': p, 'draws': len(draws), 'hosts': int(E[own].us.nunique()), 'hosts_in_a_draw': int(f[own].us.nunique())})
     check('placebo', f'{label}: mean of estimates with random hosts, %', 100 * draws.mean(), -0.5, 0.5)
     check('placebo', f'{label}: spread of estimates with random hosts over the reported standard error', draws.std(ddof=1) / se, 0.5, 2.0)
 pd.DataFrame(rows).to_csv(os.path.join(OUT, 'validation_placebo.csv'), index=False)
@@ -344,6 +346,26 @@ if os.path.exists(os.path.join(OUT, 'hosting_cross_section_25mw.csv')):
           H25.utilities_hosting[H25.plants == 'plants of 25 MW or more'].iat[0] / H25.utilities_hosting[H25.plants == 'every plant'].iat[0], 0.3, 1.0)
 else: skip('hosting', 'hosting from plants of 25 MW or more', 'results/hosting_cross_section_25mw.csv (run 08_hosting.py)')
 check('plants', 'plants of 1 MW or more in the plant table', int((pd.read_csv(os.path.join(PROC, 'plants.csv')).cap_mw >= 1).sum()), 12000, 12200)
+
+# ---- 18. distance words in the rate records, storage sites, the tariff gap without two utilities ----
+f18 = [os.path.join(OUT, k) for k in ('urdb_distance_terms.csv', 'new_sites_storage.csv')]
+if all(os.path.exists(k) for k in f18):
+    DT = pd.read_csv(f18[0]).set_index(['field', 'term']).records
+    check('tariffs', 'records with a distance word or a term in a comment field that the hand review does not cover', DT[('either', 'any, not in the hand review')], 0, 0)
+    check('tariffs', 'records with a distance word or a term in a comment field', DT[('either', 'any')], 300, 700)
+    SS = pd.read_csv(f18[1]).set_index(['group', 'sites_counted']); NR = pd.read_csv(os.path.join(OUT, 'new_sites_residents.csv')).set_index(['group', 'kind'])
+    g_ = 'opened 2015-2024'
+    check('new sites', 'storage and other sites without storage minus the other sites of 2015-2024',
+          SS.sites[(g_, 'storage')] + SS.sites[(g_, 'other technologies without storage')] - NR.sites[(g_, 'other')], 0, 0)
+    check('new sites', 'residents near all sites of 2015-2024, storage table minus the residents table, million',
+          SS.residents_within_5km_m[(g_, 'all technologies')] - NR.residents_within_5km_m[(g_, 'all')], -1e-9, 1e-9)
+    check('new sites', 'residents near the sites of 2015-2024 without storage over all, share', SS.residents_within_5km_m[(g_, 'all technologies without storage')] /
+          SS.residents_within_5km_m[(g_, 'all technologies')], 0.3, 1.0)
+    GG = pd.read_csv(os.path.join(OUT, 'urdb_gradients.csv'))
+    GG = GG[(GG.band == '0-2 km') & (GG.outcome == 'tariff minus EIA-861 price') & (GG.fixed_effects == 'state') & (GG.cluster_by == 'state_fips')].set_index('sample').coef
+    check('tariffs', 'tariff minus average price within 2 km, within states: without two New York utilities minus the main sample, log points',
+          GG['main; without Consolidated Edison and Niagara Mohawk'] - GG['main sample'], 0, 5)
+else: skip('tariffs', 'distance words, storage sites and the tariff gap', 'results/urdb_distance_terms.csv, results/new_sites_storage.csv (run 07i_price_checks.py, 12e_new_sites.py)')
 
 V = pd.DataFrame(R); V.to_csv(os.path.join(OUT, 'validation.csv'), index=False)
 run_ = V.passed.notna()

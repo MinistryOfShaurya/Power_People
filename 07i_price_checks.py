@@ -15,12 +15,16 @@ Rate schedules (URDB records as in 07e_rate_schedules.py)
        record were worded like the programmes)
     7. utilities whose concurrent standard schedules name places (results/urdb_zone_schedules.csv), those with rates inside and outside a
        city, and the ones among them that operate a plant of 25 MW or more
+    8. words for a distance (mile, radius, feet, adjacent, vicinity, dam, power station, kilometre, reservoir) on the name and description of
+       the records in force in 2022, and every term on their three comment fields, which list the riders of a rate. Every matched record
+       was read and given one category (data_processed/urdb_distance_term_review.csv)
 
 Output: results/price_checks.csv             0-2 km estimate, intervals, margins and p values by check
         results/public_power_interaction.csv difference in the public-power estimate between counties with both ends and the others
         results/urdb_dates.csv               start years and end dates
         results/urdb_term_checks.csv         terms over every year and on the programme texts
         results/urdb_place_rates.csv         place-named standard schedules by utility, inside and outside rates
+        results/urdb_distance_terms.csv      distance words and comment fields: records matched and what they are
 """
 import re, warnings
 import numpy as np, pandas as pd
@@ -182,7 +186,33 @@ for (eid, st), d in Z.groupby(['eiaid', 'state']):
 Zr = pd.DataFrame(Zr); Zr['outside_over_inside_pct'] = 100 * (Zr.price_outside / Zr.price_inside - 1)
 Zr.to_csv(os.path.join(OUT, 'urdb_place_rates.csv'), index=False)
 io = Zr[Zr.price_inside.notna() & Zr.price_outside.notna()]
+
+# ---- 8. words for a distance, and every term on the comment fields ----
+DIST = {'mile': r'\bmiles?\b', 'radius': r'\bradius\b', 'feet': r'\b(feet|foot|ft)\b', 'adjacent': r'adjacent|adjoining|abutting', 'vicinity': r'vicinity',
+        'dam': r'\bdams?\b', 'power station': r'power (station|house|plant)|powerhouse', 'kilometre': r'\b(km|kilomet(er|re)s?)\b',
+        'reservoir': r'reservoir|hydro(electric)? project'}
+COMM = ['basicinformationcomments', 'energycomments', 'demandcomments']          # free text on the riders and adjustments of a record
+ctxt = r22[COMM].fillna('').agg(' '.join, axis=1)
+ALLT = {**TERMS, **DIST}
+d_nd = pd.concat([hits(text22, DIST[k]).rename(k) for k in DIST], axis=1)                         # distance words, name and description
+t_cm = pd.concat([hits(ctxt, ALLT[k], k == 'PILOT').rename(k) for k in ALLT], axis=1)             # every term, comment fields
+old = pd.concat([hits(text22, TERMS[k], k == 'PILOT') for k in TERMS], axis=1).any(axis=1)        # the records found by 07e_rate_schedules.py
+found = d_nd.any(axis=1) | t_cm.any(axis=1)
+Ds = [{'field': 'comment fields', 'term': 'records with any text in a comment field', 'records': int((ctxt.str.strip() != '').sum())}]
+Ds += [{'field': 'name and description', 'term': k, 'records': int(d_nd[k].sum())} for k in DIST]
+Ds += [{'field': 'comment fields', 'term': k, 'records': int(t_cm[k].sum())} for k in ALLT]
+Ds += [{'field': 'name and description', 'term': 'any word for a distance', 'records': int(d_nd.any(axis=1).sum())},
+       {'field': 'comment fields', 'term': 'any term', 'records': int(t_cm.any(axis=1).sum())},
+       {'field': 'either', 'term': 'any', 'records': int(found.sum())},
+       {'field': 'either', 'term': 'any, not among the records found by the terms of 07e_rate_schedules.py', 'records': int((found & ~old).sum())}]
+rev8 = pd.read_csv(os.path.join(PROC, 'urdb_distance_term_review.csv')).drop_duplicates('uri').set_index('uri').cat
+cat8 = ('https://apps.openei.org/USURDB/rate/view/' + r22.label[found]).map(rev8)
+Ds += [{'field': 'either', 'term': 'any, not in the hand review', 'records': int(cat8.isna().sum())}]
+Ds += [{'field': 'either', 'term': 'reviewed as: ' + c, 'records': int(n)} for c, n in cat8.value_counts().items()]
+pd.DataFrame(Ds).assign(of=len(r22)).to_csv(os.path.join(OUT, 'urdb_distance_terms.csv'), index=False)
+
 print(pd.DataFrame(Dt).round(4).to_string(index=False)); print(pd.DataFrame(Tm).to_string(index=False))
+print(pd.DataFrame(Ds).to_string(index=False))
 print('utilities with place-named standard schedules:', Zr.utility_id_eia.nunique(), '| utility x state pairs:', len(Zr), '| schedules:', len(Z), '| with an inside and an outside rate:', len(io),
       '| of those operating a plant of 25 MW or more:', int((io.plants_25mw_operated > 0).sum()))
 print(io[io.plants_25mw_operated > 0].round(2).to_string(index=False))

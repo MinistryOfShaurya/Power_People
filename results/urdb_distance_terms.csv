@@ -1,0 +1,47 @@
+field,term,records,of
+comment fields,records with any text in a comment field,2194,6013
+name and description,mile,15,6013
+name and description,radius,2,6013
+name and description,feet,2,6013
+name and description,adjacent,65,6013
+name and description,vicinity,11,6013
+name and description,dam,1,6013
+name and description,power station,6,6013
+name and description,kilometre,0,6013
+name and description,reservoir,1,6013
+comment fields,host,0,6013
+comment fields,plant,29,6013
+comment fields,generating station,6,6013
+comment fields,nuclear,71,6013
+comment fields,wind,11,6013
+comment fields,solar farm,0,6013
+comment fields,community benefit,5,6013
+comment fields,credit,230,6013
+comment fields,discount,34,6013
+comment fields,PILOT,0,6013
+comment fields,good neighbor,0,6013
+comment fields,proximity,0,6013
+comment fields,mile,0,6013
+comment fields,radius,0,6013
+comment fields,feet,0,6013
+comment fields,adjacent,0,6013
+comment fields,vicinity,0,6013
+comment fields,dam,6,6013
+comment fields,power station,35,6013
+comment fields,kilometre,0,6013
+comment fields,reservoir,0,6013
+name and description,any word for a distance,101,6013
+comment fields,any term,351,6013
+either,any,446,6013
+either,"any, not among the records found by the terms of 07e_rate_schedules.py",397,6013
+either,"any, not in the hand review",0,6013
+either,"reviewed as: other rider, credit or discount, by customer type or for all customers",209,6013
+either,"reviewed as: rider or charge for the cost of a plant, all customers of the utility",118,6013
+either,reviewed as: premises or buildings adjacent to the lines or to the residence,65,6013
+either,reviewed as: distance from the city limits or density of customers,14,6013
+either,reviewed as: territory name or voltage available in the vicinity,11,6013
+either,"reviewed as: wind purchase rider, surcharge or credit, all customers of the utility",11,6013
+either,reviewed as: hydropower allocation credit for all customers of the utility,9,6013
+either,reviewed as: community benefit charge on all customers,5,6013
+either,reviewed as: line extension charge,2,6013
+either,reviewed as: other,2,6013

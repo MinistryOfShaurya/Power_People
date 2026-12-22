@@ -1,3 +1,3 @@
-events,estimate_pct,se_pct,random_mean_pct,random_sd_pct,share_of_random_draws_as_large,draws
-"openings, all plants",0.14563875630150117,0.7288016506755128,0.019583887653864884,0.6295892217626886,0.824,1000
-"openings, plant operated by the host utility",1.8621136892026016,1.689528655831095,0.0036225398131151648,1.2065008332460274,0.12,1000
+events,estimate_pct,se_pct,random_mean_pct,random_sd_pct,share_of_random_draws_as_large,draws,hosts,hosts_in_a_draw
+"openings, all plants",0.14563875630150117,0.7288016506755128,-0.053991152872511036,0.765994437264737,0.857,1000,363,363
+"openings, plant operated by the host utility",1.8621136892026016,1.689528655831095,-0.01975850878584035,1.7226913310360175,0.27,1000,70,70

@@ -347,6 +347,7 @@ NEAR = BAND_LABEL[:-1]; XS = ['s_' + k for k in NEAR] + ['ld', 'li']
 Y = {'ltar': 'tariff price at 900 kWh', 'lp': 'EIA-861 average price', 'gap': 'tariff minus EIA-861 price', 'ltar6': 'tariff price at 600 kWh',
      'luse': 'tariff price at the utility average use', 'ltarx': 'tariff price at 900 kWh, nearest version where none in force'}
 GR = []
+TWO_NY = [4226, 13573]                   # Consolidated Edison, Niagara Mohawk (EIA utility numbers)
 
 
 def grad(d, y, fe, sample, cluster='state_fips'):
@@ -366,6 +367,10 @@ for fe in ['state_fips', 'county_fips']:
     for sub, lab in [(M.start_year >= 2019, 'schedule started 2019 or later'), (M.rule == 'is_default', 'is_default schedules'),
                      (M.state != 'NY', 'without New York'), ((M.price_900_main / M.res_price).between(0.75, 1 / 0.75), 'tariff within 0.75-1.33 of EIA price')]:
         for y in ['ltar', 'lp']: grad(M[sub], y, fe, 'main; ' + lab)
+    # the gap without New York, and without its two largest utilities, whose standard schedules in the database lie about two fifths
+    # below their average price and which serve many households near plants
+    for sub, lab in [(M.state != 'NY', 'without New York'), (~M.utility_id_eia.isin(TWO_NY), 'without Consolidated Edison and Niagara Mohawk')]:
+        for y in (['gap'] if lab == 'without New York' else ['ltar', 'lp', 'gap']): grad(M[sub], y, fe, 'main; ' + lab)
     for k in ['iou', 'coop', 'public']:
         for y in ['ltar', 'lp', 'gap']: grad(M[M.kind == k], y, fe, 'main; ' + k)
 for y in ['ltar', 'lp']:

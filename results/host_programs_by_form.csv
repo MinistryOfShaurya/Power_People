@@ -1,8 +1,9 @@
 payment_form,eligibility,programmes
-bill credit,households of the host town,2
+bill credit,households of the host town,3
+cash,households of the host county,1
 cash,households of the host town,1
-cash,owners or residents near the plant,4
-cheaper power,all customers of a utility,4
+cash,owners or residents near the plant,3
+cheaper power,all customers of a utility,2
 cheaper power,local governments,1
 cheaper power,other,1
 electricity-indexed cheque,households of the host town,1

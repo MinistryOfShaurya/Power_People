@@ -109,7 +109,7 @@ Scripts are numbered in run order. Each starts with a short header listing its o
 | `07f_rate_zones.py` | price zones inside six utilities: zone price near plants vs farther | `zone_prices`, `zone_near_far`, `zone_gradients` |
 | `07g_bill_check.py` | July-2022 bills from tariff documents vs URDB and EIA-861, inventory of host-benefit programmes by kind of payment and who receives it | `bill_check`, `bill_check_summary`, `host_programs`, `host_programs_by_form` |
 | `07h_public_power.py` | public power near plants: each allocation with the sample fixed and with it redefined, each county left out, owner type x distance, tracts served by one utility, tracts where the mapped territory and the ZIP list agree; p-values also from a wild cluster bootstrap with the null imposed | `public_power_checks`, `public_power_loco` |
-| `07i_price_checks.py` | equivalence margins and p values from the wild cluster bootstrap with and without New York, short-form utilities left out, public power in counties with residents at both distances against the other counties; start years of the rate records, the host terms over the records of every year and on the text of the host-benefit programmes, standard schedules that name a place | `price_checks`, `public_power_interaction`, `urdb_dates`, `urdb_term_checks`, `urdb_place_rates` |
+| `07i_price_checks.py` | equivalence margins and p values from the wild cluster bootstrap with and without New York, short-form utilities left out, public power in counties with residents at both distances against the other counties; start years of the rate records, the host terms over the records of every year and on the text of the host-benefit programmes, standard schedules that name a place, words for a distance and the comment fields of the 2022 records | `price_checks`, `public_power_interaction`, `urdb_dates`, `urdb_term_checks`, `urdb_place_rates`, `urdb_distance_terms` |
 | `08_hosting.py` | price and bill of utilities that host generation | `hosting_utilities`, `hosting_groups`, `hosting_cross_section`, `hosting_cross_section_25mw`, `hosting_panel` |
 | `09_event_study.py` | utility price around plant openings and retirements, p adjusted over the subgroups, hosts with a single opening or retirement in six years | `event_study_paths`, `event_study_pooled`, `event_study_sample` |
 | `10_wholesale.py` | day-ahead price at plant nodes vs load zone, matched vs unmatched plants | `node_basis_plants`, `node_basis_summary`, `node_basis_households`, `node_match` |
@@ -118,7 +118,7 @@ Scripts are numbered in run order. Each starts with a short header listing its o
 | `12b_siting.py` | poverty, income and people of colour within 5 km of plants operating, opened and closed, 1985-2024 | `siting_gaps`, `siting_sites` |
 | `12c_blocks.py` | residents near plants from blocks and block groups vs tract centres | `blocks_bands`, `blocks_plants` |
 | `12d_host_counties.py` | concentration of capacity among counties, 1990-2024, the counties where new capacity opened, and the shares of counties, land and residents poorer than their state that the receiving counties are compared with | `host_concentration`, `host_lorenz`, `host_dynamics`, `host_profile` |
-| `12e_new_sites.py` | residents within 5 km of sites opened in each decade from 2020 blocks, residents per site and per GW, poverty of blocks near new sites only, older sites only, both or none | `new_sites_residents`, `new_sites_poverty`, `new_sites_capacity` |
+| `12e_new_sites.py` | residents within 5 km of sites opened in each decade from 2020 blocks, residents per site and per GW, poverty of blocks near new sites only, older sites only, both or none, battery storage counted apart | `new_sites_residents`, `new_sites_poverty`, `new_sites_capacity`, `new_sites_storage` |
 
 #### Pipeline 3: Checks and figures
 
@@ -183,7 +183,7 @@ All inputs are public. [`data_raw/README.md`](data_raw/README.md) lists each sou
 
 HIFLD Open has closed and EPA has removed EJScreen. `00_download.py` reads the last HIFLD territories from a public ArcGIS copy and EJScreen 2024 from Internet Archive copies of the EPA files. These two inputs and the copy of the Utility Rate Database used (OpenEI updates it) are archived at Zenodo: **DOI to be added**.
 
-Four tables in `data_processed/` were built by hand: price zones of six utilities, July-2022 bills of 14 utilities, an inventory of 29 host-benefit programmes and a review of the rate schedules that name a host, plant or credit. [`data_processed/README.md`](data_processed/README.md) gives their sources.
+Six tables in `data_processed/` were built by hand: price zones of six utilities, July-2022 bills of 14 utilities, a non-exhaustive inventory of 28 host-benefit programmes with the four leads left out of it, and two reviews of the rate records, one of those that name a host, plant or credit and one of those with a word for a distance or a term in a comment field. [`data_processed/README.md`](data_processed/README.md) gives their sources.
 
 `data_processed/generators.csv` (EIA-860 units) is built by `01_build_plants.py` of the companion repository [Locational-dynamics-of-US-electricity-generation](https://github.com/MinistryOfShaurya/Locational-dynamics-of-US-electricity-generation).
 

@@ -13,6 +13,7 @@ Wind farms enter as one point each (the plant's coordinates), not as turbines
 Output: results/new_sites_residents.csv   sites, GW, residents within 5 km per site and per GW, by window and kind
         results/new_sites_poverty.csv     poverty, income and people of colour near new sites: blocks and tract centres, several references
         results/new_sites_capacity.csv    capacity added in 2015-2024: all units vs first openings of sites
+        results/new_sites_storage.csv     residents within 5 km of the sites of each window with battery storage counted apart
 """
 import numpy as np, pandas as pd, geopandas as gpd
 from common import *
@@ -34,8 +35,9 @@ S = G.groupby('plant_id').agg(lat=('lat', 'first'), lon=('lon', 'first'), first_
 S['max_mw'] = CAP.max(axis=1)
 first = G[G.open_year == G.plant_id.map(S.first_open)]
 S['open_mw'] = first.groupby('plant_id').cap_mw.sum()
-S['kind'] = first.groupby(['plant_id', 'group']).cap_mw.sum().reset_index().sort_values(['plant_id', 'cap_mw'], ascending=[True, False]) \
-    .drop_duplicates('plant_id').set_index('plant_id').group.map(KINDS)
+S['tech'] = first.groupby(['plant_id', 'group']).cap_mw.sum().reset_index().sort_values(['plant_id', 'cap_mw'], ascending=[True, False]) \
+    .drop_duplicates('plant_id').set_index('plant_id').group                   # largest technology at the first opening
+S['kind'] = S.tech.map(KINDS)
 S['on_2014'] = CAP.reindex(S.index)[2014] > 0
 S25 = S[S.max_mw >= 25]; S = S25[~S25.coord.str.startswith('county')]
 
@@ -86,6 +88,18 @@ new, old = MASK[('opened 2015-2024', 'all')], MASK[('operating in 2014', 'all')]
 rows.append({'group': 'opened 2015-2024, also within 5 km of a site operating in 2014', 'kind': 'all', 'residents_within_5km_m': bpop[new & old].sum() / 1e6,
              'share_of_residents_near_new': bpop[new & old].sum() / bpop[new].sum()})
 N = pd.DataFrame(rows); N.to_csv(os.path.join(OUT, 'new_sites_residents.csv'), index=False)
+
+# ---- battery storage counted apart (it is the largest part of "other" among the sites of 2015-2024) ----
+St = []
+for a, b in WINDOWS:
+    o = S[S.first_open.between(a, b)]
+    for lab, s in [('storage', o[o.tech == 'storage']), ('other technologies without storage', o[(o.kind == 'other') & (o.tech != 'storage')]),
+                   ('all technologies without storage', o[o.tech != 'storage']), ('all technologies', o)]:
+        if len(s) == 0: continue
+        m, per = near_blocks(s); gw = s.open_mw.sum() / 1e3
+        St.append({'group': f'opened {a}-{b}', 'sites_counted': lab, 'sites': len(s), 'gw': gw, 'residents_within_5km_m': bpop[m].sum() / 1e6,
+                   'residents_per_site_median': np.median(per), 'residents_per_gw': bpop[m].sum() / gw})
+St = pd.DataFrame(St); St.to_csv(os.path.join(OUT, 'new_sites_storage.csv'), index=False)
 
 # ---- poverty near new sites ----
 t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'), columns=['geoid', 'geoid_2020', 'state_fips', 'lat', 'lon', 'pop', 'poverty_rate', 'med_hh_income', 'nh_white_share'])
@@ -139,4 +153,5 @@ P = pd.DataFrame(P); P.to_csv(os.path.join(OUT, 'new_sites_poverty.csv'), index=
 pd.set_option('display.width', 220)
 print(pd.read_csv(os.path.join(OUT, 'new_sites_capacity.csv')).round(1).to_string(index=False))
 print(N.round(3).to_string(index=False))
+print(St.round(3).to_string(index=False))
 print(P[P.outcome.str.startswith('poverty')][['unit', 'reference', 'sample', 'kind', 'term', 'coef', 'se', 'n', 'residents_in_term']].round(2).to_string(index=False))

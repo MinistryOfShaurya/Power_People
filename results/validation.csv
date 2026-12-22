@@ -34,10 +34,10 @@ bills,"ACS bill over EIA-861 bill, all households",1.2741329557350294,0.8,1.4,Tr
 bills,correlation of the ACS bill with the LEAD bill across tracts,0.7176555259778251,0.5,1.0,True
 regression,largest gap between the routine and least squares with dummies,1.3027773304585821e-15,0.0,1e-08,True
 regression,largest relative gap between clustered standard errors of the routine and of statsmodels,1.3358203432289883e-12,0.0,1e-06,True
-placebo,"openings, all plants: mean of estimates with random hosts, %",0.019583887653864884,-0.5,0.5,True
-placebo,"openings, all plants: spread of estimates with random hosts over the reported standard error",0.8638690941206485,0.5,2.0,True
-placebo,"openings, plant operated by the host utility: mean of estimates with random hosts, %",0.0036225398131151648,-0.5,0.5,True
-placebo,"openings, plant operated by the host utility: spread of estimates with random hosts over the reported standard error",0.714104983707742,0.5,2.0,True
+placebo,"openings, all plants: mean of estimates with random hosts, %",-0.053991152872511036,-0.5,0.5,True
+placebo,"openings, all plants: spread of estimates with random hosts over the reported standard error",1.0510327968587212,0.5,2.0,True
+placebo,"openings, plant operated by the host utility: mean of estimates with random hosts, %",-0.01975850878584035,-0.5,0.5,True
+placebo,"openings, plant operated by the host utility: spread of estimates with random hosts over the reported standard error",1.019628359122805,0.5,2.0,True
 history,"1990: people in tracts, million",248.709873,246.0,251.0,True
 history,1990: share of people in tracts with a centre,0.9995302397987232,0.995,1.0,True
 history,"1990: poverty rate, weighted by people",0.13262184874223765,0.125,0.137,True
@@ -76,7 +76,7 @@ zones,"largest zone price difference within 5 km vs beyond 5 km, %",0.8278611745
 zones,zones with a URDB price,28.0,20.0,40.0,True
 bills,utilities in the verified July-2022 bill check,12.0,10.0,20.0,True
 bills,"URDB standard bill over the July-2022 all-in bill, median of verified rows",1.0000450856627592,0.9,1.1,True
-programmes,programmes in the inventory,29.0,20.0,40.0,True
+programmes,programmes in the inventory,28.0,20.0,40.0,True
 programmes,programmes with a category from A to D,1.0,1.0,1.0,True
 programmes,programmes with a form of payment and an eligibility rule,1.0,1.0,1.0,True
 public power,"main allocation in 07h minus the public-power estimate of 07d, within counties",0.0,-1e-06,1e-06,True
@@ -124,3 +124,9 @@ rate search,utilities with place-named standard schedules that are mapped in 07f
 hosting,"hosting from every plant, second table minus the first, largest difference",0.0,0.0,1e-09,True
 hosting,utilities hosting a plant of 25 MW or more over utilities hosting any plant,0.6101813110181311,0.3,1.0,True
 plants,plants of 1 MW or more in the plant table,12100.0,12000.0,12200.0,True
+tariffs,records with a distance word or a term in a comment field that the hand review does not cover,0.0,0.0,0.0,True
+tariffs,records with a distance word or a term in a comment field,446.0,300.0,700.0,True
+new sites,storage and other sites without storage minus the other sites of 2015-2024,0.0,0.0,0.0,True
+new sites,"residents near all sites of 2015-2024, storage table minus the residents table, million",0.0,-1e-09,1e-09,True
+new sites,"residents near the sites of 2015-2024 without storage over all, share",0.6550128713599068,0.3,1.0,True
+tariffs,"tariff minus average price within 2 km, within states: without two New York utilities minus the main sample, log points",1.4555426939825231,0.0,5.0,True

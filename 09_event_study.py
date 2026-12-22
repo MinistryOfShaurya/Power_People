@@ -41,7 +41,8 @@ E = EV.groupby(['plant_id', 'year', 'event']).agg(mw=('mw', 'sum'), fips=('count
 HOST = pd.read_csv(os.path.join(PROC, 'plant_utility.csv'), dtype={'geoid': str}).set_index('plant_id').host_utility_id
 top = EV.sort_values('mw', ascending=False).drop_duplicates(['plant_id', 'year', 'event']).set_index(['plant_id', 'year', 'event']).group
 E['group'] = top.reindex(pd.MultiIndex.from_frame(E[['plant_id', 'year', 'event']])).to_numpy()
-E = E[E.fips.notna() & E.year.between(2002, 2024)]
+EA = E[E.fips.notna()]                              # every year from 1990, for the earlier openings of the hosts
+E = EA[EA.year.between(2002, 2024)]
 
 
 def hosts(e, how='tract', share=0.10):
@@ -151,6 +152,19 @@ for event in ['opening', 'retirement']:
     either = f['plant operated by the host utility'].index.union(f['plant operated by another company'].index)
     rows += [{'event': event, 'what': 'hosts in both groups (a plant of their own and a plant of another company)', 'value': len(both)},
              {'event': event, 'what': f'hosts in either group whose first event with any plant came before {G0}', 'value': len(either.difference(f['any plant'].index))}]
+    if event == 'opening':                            # what the panel leaves out, earlier openings of the hosts, hosts without a control of their state
+        h = hosts(E[(E.event == event) & (E.mw >= 100)]); early = hosts(EA[(EA.event == event) & (EA.mw >= 100) & (EA.year < 2002)])
+        rows += [{'event': event, 'what': 'events of 100 MW or more in 2002-2024 with a host utility', 'value': len(h)},
+                 {'event': event, 'what': 'of those, host outside the panel (short-form utility, Texas retail provider or a year not reported)',
+                  'value': int((~h.us.isin(set(U.us))).sum())},
+                 {'event': event, 'what': f'hosts with a first event in {G0}-{G1} that also hosted an event of 100 MW or more in 1990-2001: any plant',
+                  'value': int(f['any plant'].index.isin(set(early.us)).sum())}]
+        for lab, Uk in [('all hosts', U), ('investor-owned hosts', U[U.kind == 'iou'])]:
+            m = h[h.us.isin(set(Uk.us))]; g = m.groupby('us').year.min(); g = g[g.between(G0, G1)]
+            st = Uk.drop_duplicates('us').set_index('us').state
+            none = sum(int(((st == st[k]) & ~st.index.isin(set(m.us[m.year <= y + POST]))).sum() == 0) for k, y in g.items())
+            rows += [{'event': event, 'what': f'hosts with a first event in {G0}-{G1}: ' + lab, 'value': len(g)},
+                     {'event': event, 'what': f'of those, hosts with no control utility in their state: ' + lab, 'value': none}]
 pd.DataFrame(rows).to_csv(os.path.join(OUT, 'event_study_sample.csv'), index=False)
 
 paths, pooled = [], []
