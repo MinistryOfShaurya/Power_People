@@ -34,6 +34,7 @@ run 07e_rate_schedules    # residential rate schedules (URDB) by distance band
 run 07f_rate_zones        # price zones inside six utilities
 run 07g_bill_check        # hand checks: July-2022 bills, host-benefit programmes
 run 07h_public_power      # public power near plants: allocations, counties left out, owner x distance
+run 07i_price_checks      # bootstrap margins, New York and short-form utilities left out, rate-search checks
 run 08_hosting            # utilities that host generation
 run 09_event_study        # plant openings and retirements
 run 10_wholesale          # node vs load zone prices

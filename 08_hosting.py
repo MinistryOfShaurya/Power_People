@@ -9,6 +9,7 @@ Cross-section for YEAR. Panel = utilities reporting every year, utility + state-
 Output: results/hosting_utilities.csv      utility x state in YEAR
         results/hosting_groups.csv         price and bill, utilities hosting nothing vs thirds of those hosting some
         results/hosting_cross_section.csv  log price and log bill on hosting and own generation
+        results/hosting_cross_section_25mw.csv  the same with hosting counted from plants of 25 MW or more only
         results/hosting_panel.csv          within-utility changes 2001-2024
 """
 import numpy as np, pandas as pd
@@ -75,6 +76,31 @@ for y, yl in [('lp', 'price'), ('lb', 'bill')]:
                                  'p': r.loc[x, 'p'], 'n': r.attrs['n']})
 X = pd.DataFrame(rows); X.to_csv(os.path.join(OUT, 'hosting_cross_section.csv'), index=False)
 
+# the same with hosting counted from plants of 25 MW or more only (the plants of the distance bands), beside the count from every plant above
+PY25 = PY[(PY.year == YEAR) & (PY.cap_mw >= 25)]
+h25 = PY25.groupby(['host', 'state'])[['cap_mw', 'own_cap_mw', 'gen']].sum().reset_index() \
+    .rename(columns={'host': 'utility_id_eia', 'cap_mw': 'host_mw_25', 'own_cap_mw': 'own_mw_25', 'gen': 'host_gen_25'})
+u = u.merge(h25, on=['utility_id_eia', 'state'], how='left')
+for c in ['host_mw_25', 'own_mw_25', 'host_gen_25']: u[c] = u[c].fillna(0)
+s25 = u.retail_sales_mwh.fillna(u.res_mwh + u.com_mwh.fillna(0) + u.ind_mwh.fillna(0))
+u['l_gen_ratio_25'] = np.log1p((u.host_gen_25 / s25.where(s25 > 0)).clip(upper=50))
+u['l_host_kw_cust_25'] = np.log1p(1000 * u.host_mw_25 / u.res_customers)
+u['l_own_kw_cust_25'] = np.log1p(1000 * u.own_mw_25 / u.res_customers)
+u['l_other_kw_cust_25'] = np.log1p((1000 * (u.host_mw_25 - u.own_mw_25) / u.res_customers).clip(lower=0))
+rows = []
+for y, yl in [('lp', 'price'), ('lb', 'bill')]:
+    for xs, xl in [(['l_gen_ratio'], 'generation hosted over sales (log of 1 + ratio)'), (['l_host_kw_cust'], 'capacity hosted per customer (log of 1 + kW)'),
+                   (['l_own_kw_cust', 'l_other_kw_cust'], 'own and other capacity hosted per customer')]:
+        for pl, suf in [('every plant', ''), ('plants of 25 MW or more', '_25')]:
+            for ctl, cl in [([], 'state'), (BASE, 'state, owner type, size and density')]:
+                for w, wl in [(None, 'each utility counts once'), ('res_customers', 'weighted by customers')]:
+                    r = fe_ols(u, y, [x + suf for x in xs] + ctl, fe=['state'], w=w, cluster='state')
+                    for x in xs:
+                        rows.append({'outcome': yl, 'measure': xl, 'term': x, 'plants': pl, 'controls': cl, 'weights': wl, 'coef': r.loc[x + suf, 'coef'],
+                                     'se': r.loc[x + suf, 'se'], 'p': r.loc[x + suf, 'p'], 'n': r.attrs['n'],
+                                     'utilities_hosting': int((u.host_mw_25 > 0).sum() if suf else (u.host_mw > 0).sum())})
+X25 = pd.DataFrame(rows); X25.to_csv(os.path.join(OUT, 'hosting_cross_section_25mw.csv'), index=False)
+
 # ---- panel: utilities that report in every year ----
 full = U[U.short_form != 1].groupby(['utility_id_eia', 'state']).year.nunique()
 P = U.merge(full[full == len(YEARS)].rename('n').reset_index()[['utility_id_eia', 'state']], on=['utility_id_eia', 'state'])
@@ -105,3 +131,4 @@ print('utilities', len(u), '| hosting any plant', int((u.host_mw > 0).sum()), '|
 print(Q.round(2).to_string())
 print(X[(X.outcome == 'price') & (X.controls != 'state')].round(4).to_string(index=False))
 print(Pn[Pn.outcome == 'price'].round(4).to_string(index=False))
+print(X25[(X25.outcome == 'price') & (X25.controls != 'state')].round(4).to_string(index=False))

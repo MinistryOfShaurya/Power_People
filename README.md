@@ -31,7 +31,7 @@ Plants = 25 MW or more, operating at the end of 2022 unless the row says otherwi
 | Same within counties, public power and investor-owned utilities | -5.3 (s.e. 1.7) and -0.6 (s.e. 0.6) log points | `results/loso_price_gradient.csv` |
 | Public power within counties, each county left out in turn | -5.6 to -3.9 log points | `results/public_power_loco.csv` |
 | Public power within counties, posted tariff and average price on the same tracts | -1.2 (s.e. 1.8) and -3.2 (s.e. 1.6) log points | `results/urdb_gradients.csv` |
-| Residential rate schedules in force in 2022, and those with a price or credit tied to a plant | 5,718 and none | `results/urdb_counts.csv`, `results/urdb_host_terms.csv` |
+| Residential rate schedules in force in 2022, and those with a price or credit tied to a plant | 5,714 and none | `results/urdb_counts.csv`, `results/urdb_host_terms.csv` |
 | Zone price within 5 km minus beyond 5 km, six utilities with price zones | -0.8% to +0.4% | `results/zone_near_far.csv` |
 | Reported bill within 2 km minus beyond 25 km, same state, housing and climate | +0.4 (s.e. 1.1) log points | `results/bill_gradient.csv` |
 | Host utility price after a plant of 100 MW or more opens | +0.1 (s.e. 0.7) log points | `results/event_study_pooled.csv` |
@@ -109,7 +109,8 @@ Scripts are numbered in run order. Each starts with a short header listing its o
 | `07f_rate_zones.py` | price zones inside six utilities: zone price near plants vs farther | `zone_prices`, `zone_near_far`, `zone_gradients` |
 | `07g_bill_check.py` | July-2022 bills from tariff documents vs URDB and EIA-861, inventory of host-benefit programmes by kind of payment and who receives it | `bill_check`, `bill_check_summary`, `host_programs`, `host_programs_by_form` |
 | `07h_public_power.py` | public power near plants: each allocation with the sample fixed and with it redefined, each county left out, owner type x distance, tracts served by one utility, tracts where the mapped territory and the ZIP list agree; p-values also from a wild cluster bootstrap with the null imposed | `public_power_checks`, `public_power_loco` |
-| `08_hosting.py` | price and bill of utilities that host generation | `hosting_utilities`, `hosting_groups`, `hosting_cross_section`, `hosting_panel` |
+| `07i_price_checks.py` | equivalence margins and p values from the wild cluster bootstrap with and without New York, short-form utilities left out, public power in counties with residents at both distances against the other counties; start years of the rate records, the host terms over the records of every year and on the text of the host-benefit programmes, standard schedules that name a place | `price_checks`, `public_power_interaction`, `urdb_dates`, `urdb_term_checks`, `urdb_place_rates` |
+| `08_hosting.py` | price and bill of utilities that host generation | `hosting_utilities`, `hosting_groups`, `hosting_cross_section`, `hosting_cross_section_25mw`, `hosting_panel` |
 | `09_event_study.py` | utility price around plant openings and retirements, p adjusted over the subgroups, hosts with a single opening or retirement in six years | `event_study_paths`, `event_study_pooled`, `event_study_sample` |
 | `10_wholesale.py` | day-ahead price at plant nodes vs load zone, matched vs unmatched plants | `node_basis_plants`, `node_basis_summary`, `node_basis_households`, `node_match` |
 | `11_returns_costs.py` | property tax of host counties (2022 and 2012-2022 panel), air quality, emissions and SAIDI by band | `host_county_taxes`, `host_county_groups`, `host_county_tax_panel`, `costs_by_band`, `costs_gradient` |

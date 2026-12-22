@@ -27,7 +27,7 @@ URI = 'https://apps.openei.org/USURDB/rate/view/'
 # ---- 1. residential records and the dates they are in force ----
 u = pd.read_csv(os.path.join(RAW, 'urdb', 'usurdb.csv.gz'), low_memory=False)
 r = u[(u.sector == 'Residential') & u.eiaid.notna()].copy(); r['eiaid'] = r.eiaid.astype(int)
-for c in ['startdate', 'enddate']: r[c] = pd.to_datetime(r[c], errors='coerce')
+for c in ['startdate', 'enddate']: r[c] = pd.to_datetime(r[c], errors='coerce').dt.normalize()       # calendar days, the hour of the stamp dropped
 # a record ends, at the latest, the day before the record that supersedes it starts
 succ = r[r.supersedes.notna()].groupby('supersedes').startdate.min()
 r['end_eff'] = r[['enddate']].assign(s=r.label.map(succ) - pd.Timedelta(days=1)).min(axis=1)

@@ -1,0 +1,65 @@
+outcome,measure,term,plants,controls,weights,coef,se,p,n,utilities_hosting
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,every plant,state,each utility counts once,0.009929601207242051,0.008265916225014446,0.23542069076066305,3018,1434
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,every plant,state,weighted by customers,0.04268457416717687,0.02587785020348041,0.10544983774604806,3018,1434
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,every plant,"state, owner type, size and density",each utility counts once,0.0030442557223755128,0.00622917330967262,0.6272276655826435,2954,1434
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,every plant,"state, owner type, size and density",weighted by customers,0.02478148724454047,0.013314836884136478,0.06872161150142339,2954,1434
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,plants of 25 MW or more,state,each utility counts once,0.009898409741025151,0.00711392992992456,0.17038563712088586,3018,875
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,plants of 25 MW or more,state,weighted by customers,0.04215459674103885,0.025074076979182004,0.09908784803168752,3018,875
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,plants of 25 MW or more,"state, owner type, size and density",each utility counts once,0.0017409816327663384,0.005766667257835924,0.7640027155995361,2954,875
+price,generation hosted over sales (log of 1 + ratio),l_gen_ratio,plants of 25 MW or more,"state, owner type, size and density",weighted by customers,0.022688226794395715,0.012886300110953078,0.08453834089828637,2954,875
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,every plant,state,each utility counts once,-0.0010591167408855187,0.004834170643195381,0.8274902713610229,3018,1434
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,every plant,state,weighted by customers,0.009659098909591659,0.008145989554735198,0.24143976073572096,3018,1434
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,every plant,"state, owner type, size and density",each utility counts once,-0.007888716123428001,0.0035027246295046654,0.028826456307209213,2954,1434
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,every plant,"state, owner type, size and density",weighted by customers,-0.010067460473528293,0.010408432362624558,0.3381736490819029,2954,1434
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,plants of 25 MW or more,state,each utility counts once,0.0020547022383099645,0.0041445659364030924,0.6222813970631249,3018,875
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,plants of 25 MW or more,state,weighted by customers,0.011396856988012096,0.007995826703684386,0.1603951010384635,3018,875
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,plants of 25 MW or more,"state, owner type, size and density",each utility counts once,-0.00580207834864379,0.003209810663734621,0.07680808680614891,2954,875
+price,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,plants of 25 MW or more,"state, owner type, size and density",weighted by customers,-0.010024484486182277,0.010279886965550924,0.3342731012389499,2954,875
+price,own and other capacity hosted per customer,l_own_kw_cust,every plant,state,each utility counts once,-0.03912052273658648,0.018058445358035392,0.03517853465287302,3018,1434
+price,own and other capacity hosted per customer,l_other_kw_cust,every plant,state,each utility counts once,0.0043610592657498904,0.0036074755003040744,0.23250438012998773,3018,1434
+price,own and other capacity hosted per customer,l_own_kw_cust,every plant,state,weighted by customers,0.009570393210908816,0.01217178530357719,0.4354914299817243,3018,1434
+price,own and other capacity hosted per customer,l_other_kw_cust,every plant,state,weighted by customers,0.012783407547808,0.009449885214538281,0.18234238830327604,3018,1434
+price,own and other capacity hosted per customer,l_own_kw_cust,every plant,"state, owner type, size and density",each utility counts once,-0.030482031225162617,0.015124653882867347,0.04936644122669972,2954,1434
+price,own and other capacity hosted per customer,l_other_kw_cust,every plant,"state, owner type, size and density",each utility counts once,-0.004259314217918118,0.003036596872002288,0.1670225485599187,2954,1434
+price,own and other capacity hosted per customer,l_own_kw_cust,every plant,"state, owner type, size and density",weighted by customers,-0.04794034043819748,0.016963935259980717,0.006802333701353277,2954,1434
+price,own and other capacity hosted per customer,l_other_kw_cust,every plant,"state, owner type, size and density",weighted by customers,0.0035505686258592416,0.009685544705437928,0.7155073703667529,2954,1434
+price,own and other capacity hosted per customer,l_own_kw_cust,plants of 25 MW or more,state,each utility counts once,-0.03811215200496345,0.021194309771236503,0.07830315702923607,3018,875
+price,own and other capacity hosted per customer,l_other_kw_cust,plants of 25 MW or more,state,each utility counts once,0.005396618568334144,0.0036866396243642042,0.1496261936729338,3018,875
+price,own and other capacity hosted per customer,l_own_kw_cust,plants of 25 MW or more,state,weighted by customers,0.010959247893922724,0.012213661858840479,0.37394962981036955,3018,875
+price,own and other capacity hosted per customer,l_other_kw_cust,plants of 25 MW or more,state,weighted by customers,0.013850633352107298,0.009497532319106898,0.1511271877996548,3018,875
+price,own and other capacity hosted per customer,l_own_kw_cust,plants of 25 MW or more,"state, owner type, size and density",each utility counts once,-0.041933116511539206,0.018984345856648467,0.03189401380423502,2954,875
+price,own and other capacity hosted per customer,l_other_kw_cust,plants of 25 MW or more,"state, owner type, size and density",each utility counts once,-0.003444814961241615,0.0031564747208025087,0.2804567832821418,2954,875
+price,own and other capacity hosted per customer,l_own_kw_cust,plants of 25 MW or more,"state, owner type, size and density",weighted by customers,-0.05098412125405877,0.01710007030622908,0.004457790566710959,2954,875
+price,own and other capacity hosted per customer,l_other_kw_cust,plants of 25 MW or more,"state, owner type, size and density",weighted by customers,0.003515404706196176,0.009500626423828224,0.712963485730101,2954,875
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,every plant,state,each utility counts once,0.08182026464101946,0.00973652299194667,4.6467477770405255e-11,3018,1434
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,every plant,state,weighted by customers,0.07516655526652714,0.01454335213955762,4.330526850949007e-06,3018,1434
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,every plant,"state, owner type, size and density",each utility counts once,0.0074440293038171845,0.0074773692857742925,0.3243641268032945,2954,1434
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,every plant,"state, owner type, size and density",weighted by customers,0.010527040634159032,0.010529863633831541,0.3223518525505548,2954,1434
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,plants of 25 MW or more,state,each utility counts once,0.0835762679713841,0.009868736271113501,3.7002267929210444e-11,3018,875
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,plants of 25 MW or more,state,weighted by customers,0.0740114173894131,0.014658249319409795,6.53494150391036e-06,3018,875
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,plants of 25 MW or more,"state, owner type, size and density",each utility counts once,0.008081782906666155,0.007755288042219124,0.302479944373474,2954,875
+bill,generation hosted over sales (log of 1 + ratio),l_gen_ratio,plants of 25 MW or more,"state, owner type, size and density",weighted by customers,0.010552868653712327,0.01049817443882429,0.3197341404265504,2954,875
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,every plant,state,each utility counts once,0.06121979102050982,0.005930294813086038,6.928244103286844e-14,3018,1434
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,every plant,state,weighted by customers,0.051213047214858365,0.007594212564680671,1.6554233283510698e-08,3018,1434
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,every plant,"state, owner type, size and density",each utility counts once,0.015763205625145514,0.0050300995416601,0.0029126330477965093,2954,1434
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,every plant,"state, owner type, size and density",weighted by customers,0.017850211010460026,0.006888582807716805,0.012563402867721144,2954,1434
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,plants of 25 MW or more,state,each utility counts once,0.05853299760644076,0.006186619718291681,1.224699970660216e-12,3018,875
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,plants of 25 MW or more,state,weighted by customers,0.047701318910462205,0.007717629373523721,1.2312486151489601e-07,3018,875
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,plants of 25 MW or more,"state, owner type, size and density",each utility counts once,0.010607585685063252,0.00525193632798185,0.04889565529130193,2954,875
+bill,capacity hosted per customer (log of 1 + kW),l_host_kw_cust,plants of 25 MW or more,"state, owner type, size and density",weighted by customers,0.016123253522524156,0.006961366620879736,0.02477861586919803,2954,875
+bill,own and other capacity hosted per customer,l_own_kw_cust,every plant,state,each utility counts once,-0.000823775014603957,0.010046531268218278,0.9349839521030088,3018,1434
+bill,own and other capacity hosted per customer,l_other_kw_cust,every plant,state,each utility counts once,0.06489009527894973,0.006190344538365416,4.11568873161834e-14,3018,1434
+bill,own and other capacity hosted per customer,l_own_kw_cust,every plant,state,weighted by customers,-0.009287890340281185,0.011638138604730147,0.42868866447242576,3018,1434
+bill,own and other capacity hosted per customer,l_other_kw_cust,every plant,state,weighted by customers,0.05557479201461947,0.007893938236871787,5.748095073922714e-09,3018,1434
+bill,own and other capacity hosted per customer,l_own_kw_cust,every plant,"state, owner type, size and density",each utility counts once,0.014579761234149231,0.012152749784717223,0.23602128599622244,2954,1434
+bill,own and other capacity hosted per customer,l_other_kw_cust,every plant,"state, owner type, size and density",each utility counts once,0.01474556378912039,0.005546026499321391,0.010564678138691044,2954,1434
+bill,own and other capacity hosted per customer,l_own_kw_cust,every plant,"state, owner type, size and density",weighted by customers,0.002571383559437951,0.013060860066560693,0.8447381037245376,2954,1434
+bill,own and other capacity hosted per customer,l_other_kw_cust,every plant,"state, owner type, size and density",weighted by customers,0.02012213138379223,0.007622549900253166,0.011094139635090362,2954,1434
+bill,own and other capacity hosted per customer,l_own_kw_cust,plants of 25 MW or more,state,each utility counts once,0.010696610051294516,0.01918437585920941,0.5796772838000582,3018,875
+bill,own and other capacity hosted per customer,l_other_kw_cust,plants of 25 MW or more,state,each utility counts once,0.06056148764700706,0.006137600294879512,3.130845101806779e-13,3018,875
+bill,own and other capacity hosted per customer,l_own_kw_cust,plants of 25 MW or more,state,weighted by customers,-0.008661052897934618,0.011729121683430006,0.46377970740852414,3018,875
+bill,own and other capacity hosted per customer,l_other_kw_cust,plants of 25 MW or more,state,weighted by customers,0.052748176167305795,0.007929090371940967,2.2922745258645598e-08,3018,875
+bill,own and other capacity hosted per customer,l_own_kw_cust,plants of 25 MW or more,"state, owner type, size and density",each utility counts once,-0.007808403759845969,0.02364928976319593,0.7426752855231638,2954,875
+bill,own and other capacity hosted per customer,l_other_kw_cust,plants of 25 MW or more,"state, owner type, size and density",each utility counts once,0.011178088502108476,0.005808782889575741,0.06012904081116356,2954,875
+bill,own and other capacity hosted per customer,l_own_kw_cust,plants of 25 MW or more,"state, owner type, size and density",weighted by customers,0.002880368451725214,0.013304625609672044,0.8295017001597641,2954,875
+bill,own and other capacity hosted per customer,l_other_kw_cust,plants of 25 MW or more,"state, owner type, size and density",weighted by customers,0.01823740703759734,0.007587347358666767,0.020060162063678375,2954,875

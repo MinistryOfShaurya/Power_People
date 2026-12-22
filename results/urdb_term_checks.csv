@@ -1,0 +1,33 @@
+text,term,records,of
+residential records of every year,host,0,13835
+residential records of every year,plant,22,13835
+residential records of every year,generating station,4,13835
+residential records of every year,nuclear,1,13835
+residential records of every year,wind,93,13835
+residential records of every year,solar farm,0,13835
+residential records of every year,community benefit,2,13835
+residential records of every year,credit,418,13835
+residential records of every year,discount,255,13835
+residential records of every year,PILOT,22,13835
+residential records of every year,good neighbor,0,13835
+residential records of every year,proximity,0,13835
+residential records of every year,"any of: host, generating station, nuclear, solar farm, community benefit, good neighbor, proximity",7,13835
+records in force in 2022,"PILOT as written, or payment in lieu with case ignored",6,6013
+records in force in 2022,PILOT (rule of 07e_rate_schedules.py),6,6013
+"host-benefit programmes (name, recipients, amount, legal basis)",host,14,29
+"host-benefit programmes (name, recipients, amount, legal basis)",plant,1,29
+"host-benefit programmes (name, recipients, amount, legal basis)",generating station,0,29
+"host-benefit programmes (name, recipients, amount, legal basis)",nuclear,0,29
+"host-benefit programmes (name, recipients, amount, legal basis)",wind,12,29
+"host-benefit programmes (name, recipients, amount, legal basis)",solar farm,0,29
+"host-benefit programmes (name, recipients, amount, legal basis)",community benefit,6,29
+"host-benefit programmes (name, recipients, amount, legal basis)",credit,1,29
+"host-benefit programmes (name, recipients, amount, legal basis)",discount,0,29
+"host-benefit programmes (name, recipients, amount, legal basis)",PILOT,4,29
+"host-benefit programmes (name, recipients, amount, legal basis)",good neighbor,5,29
+"host-benefit programmes (name, recipients, amount, legal basis)",proximity,0,29
+"host-benefit programmes (name, recipients, amount, legal basis)",any term,25,29
+host-benefit programmes of category A,any term,2,2
+host-benefit programmes of category B,any term,13,15
+host-benefit programmes of category C,any term,5,5
+host-benefit programmes of category D,any term,5,7

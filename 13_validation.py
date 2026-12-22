@@ -300,6 +300,51 @@ for u_, s_ in [('blocks', 'all blocks'), ('tract centres', 'all tracts')]:
     check('new sites', f'{u_}: new only against older only minus the difference of both against no site',
           q_['only a site operating in 2014', 'new only'] - (q_['no site within 5 km', 'new only'] - q_['no site within 5 km', 'older only']), -1e-6, 1e-6)
 
+# ---- 17. further checks on the price and the rate search (07i_price_checks.py), hosting from plants of 25 MW or more ----
+if os.path.exists(os.path.join(OUT, 'price_checks.csv')):
+    K7 = pd.read_csv(os.path.join(OUT, 'price_checks.csv')).set_index(['check', 'sample', 'fixed_effects'])
+    PI = pd.read_csv(os.path.join(OUT, 'price_inference.csv')).set_index(['spec', 'band'])
+    NY = 'with and without New York'
+    check('price checks', 'within states: estimate of 07i minus price_inference.csv', K7.coef_0_2[NY, 'all tracts', 'state'] - PI.coef['state, density and income', '0-2 km'], -1e-6, 1e-6)
+    check('price checks', 'within states: clustered equivalence margin of 07i minus price_inference.csv',
+          K7.equivalence_margin_clustered[NY, 'all tracts', 'state'] - PI.equivalence_margin_state['state, density and income', '0-2 km'], -1e-6, 1e-6)
+    check('price checks', 'within states: bootstrap p with the null imposed, 07i minus price_inference.csv',
+          K7.p_wild_null[NY, 'all tracts', 'state'] - PI.wild_p_null['state, density and income', '0-2 km'], -1e-9, 1e-9)
+    check('price checks', 'within counties, public power: estimate of 07i minus 07h', K7.coef_0_2[NY, 'public power', 'county'] - pe('public power'), -1e-6, 1e-6)
+    check('price checks', 'bootstrap equivalence margin over the clustered margin, within states', K7.equivalence_margin_wild[NY, 'all tracts', 'state']
+          / K7.equivalence_margin_clustered[NY, 'all tracts', 'state'], 1.0, 2.0)
+    IX = pd.read_csv(os.path.join(OUT, 'public_power_interaction.csv')).set_index('model')
+    check('price checks', 'public power: counties with both ends in the interaction model minus the count of 07h',
+          IX.counties_both_ends['every regressor x both ends'] - pe('public power, counties with residents within 2 km and beyond 25 km', col='counties'), 0, 0)
+    check('price checks', 'public power, every regressor interacted: other counties plus the difference minus the both-ends estimate of 07h',
+          IX.other_counties_0_2['every regressor x both ends'] + IX.difference_both_ends['every regressor x both ends']
+          - pe('public power, counties with residents within 2 km and beyond 25 km'), -1e-6, 1e-6)
+    UD = pd.read_csv(os.path.join(OUT, 'urdb_dates.csv')).set_index('what').value
+    UC = pd.read_csv(os.path.join(OUT, 'urdb_counts.csv')).set_index('what').n
+    UV = pd.read_csv(os.path.join(OUT, 'urdb_coverage.csv')).set_index(['kind', 'households'])
+    check('rate search', 'records in force in 2022, 07i minus 07e', UD['records in force some day of 2022'] - UC['records in force some day of 2022'], 0, 0)
+    check('rate search', 'households with a standard schedule started 2019 or later, 07i minus urdb_coverage.csv',
+          UD['share of all households whose standard schedule started 2019-2022'] - UV.share_main_started_2019_on['all', 'all households'], -1e-6, 1e-6)
+    check('rate search', 'households with a standard schedule, start-year groups minus the main sample',
+          sum(UD[f'share of all households whose standard schedule started {g}'] for g in ['before 2016', '2016-2018', '2019-2022'])
+          - UD['share of all households whose utility has a standard schedule in the main sample'], -0.005, 1e-6)
+    TC = pd.read_csv(os.path.join(OUT, 'urdb_term_checks.csv')).set_index(['text', 'term']).records
+    HT = pd.read_csv(os.path.join(OUT, 'urdb_host_terms.csv')).set_index('what').schedules
+    check('rate search', 'PILOT records in force in 2022, 07i minus 07e', TC['records in force in 2022', 'PILOT (rule of 07e_rate_schedules.py)'] - HT['term: PILOT'], 0, 0)
+    PR = pd.read_csv(os.path.join(OUT, 'urdb_place_rates.csv'))
+    check('rate search', 'utilities with place-named standard schedules that are mapped in 07f', int(PR.mapped_in_07f.sum()), 6, 6)
+else: skip('price checks', 'further checks on the price and the rate search', 'results/price_checks.csv (run 07i_price_checks.py)')
+if os.path.exists(os.path.join(OUT, 'hosting_cross_section_25mw.csv')):
+    H25 = pd.read_csv(os.path.join(OUT, 'hosting_cross_section_25mw.csv'))
+    HX = pd.read_csv(os.path.join(OUT, 'hosting_cross_section.csv'))
+    k_ = ['outcome', 'measure', 'term', 'controls', 'weights']
+    mm = H25[H25.plants == 'every plant'].merge(HX, on=k_, suffixes=('', '_main'))
+    check('hosting', 'hosting from every plant, second table minus the first, largest difference', (mm.coef - mm.coef_main).abs().max(), 0, 1e-9)
+    check('hosting', 'utilities hosting a plant of 25 MW or more over utilities hosting any plant',
+          H25.utilities_hosting[H25.plants == 'plants of 25 MW or more'].iat[0] / H25.utilities_hosting[H25.plants == 'every plant'].iat[0], 0.3, 1.0)
+else: skip('hosting', 'hosting from plants of 25 MW or more', 'results/hosting_cross_section_25mw.csv (run 08_hosting.py)')
+check('plants', 'plants of 1 MW or more in the plant table', int((pd.read_csv(os.path.join(PROC, 'plants.csv')).cap_mw >= 1).sum()), 12000, 12200)
+
 V = pd.DataFrame(R); V.to_csv(os.path.join(OUT, 'validation.csv'), index=False)
 run_ = V.passed.notna()
 print(f'{int(V.passed[run_].astype(bool).sum())} of {int(run_.sum())} checks passed' + (f', {int((~run_).sum())} skipped for missing files' if (~run_).any() else ''))

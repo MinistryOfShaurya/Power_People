@@ -1,7 +1,7 @@
 what,n
 residential records with an EIA utility ID,13835
-records in force some day of 2022,6049
-"schedules in force in 2022 (one record per utility, name and service type)",5718
-schedules in force in 2022 with a computable bill,5654
-schedules in force in 2022 with a bill of 4-80 cents/kWh at 900 kWh,5538
+records in force some day of 2022,6013
+"schedules in force in 2022 (one record per utility, name and service type)",5714
+schedules in force in 2022 with a computable bill,5650
+schedules in force in 2022 with a bill of 4-80 cents/kWh at 900 kWh,5534
 utilities with a schedule in force in 2022,2326
