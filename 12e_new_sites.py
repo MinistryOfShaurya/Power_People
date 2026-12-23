@@ -13,7 +13,7 @@ Wind farms enter as one point each (the plant's coordinates), not as turbines
 Output: results/new_sites_residents.csv   sites, GW, residents within 5 km per site and per GW, by window and kind
         results/new_sites_poverty.csv     poverty, income and people of colour near new sites: blocks and tract centres, several references
         results/new_sites_capacity.csv    capacity added in 2015-2024: all units vs first openings of sites
-        results/new_sites_storage.csv     residents within 5 km of the sites of each window with battery storage counted apart
+        results/new_sites_storage.csv     residents within 5 km of the sites of each window with storage counted apart
 """
 import numpy as np, pandas as pd, geopandas as gpd
 from common import *
@@ -89,7 +89,7 @@ rows.append({'group': 'opened 2015-2024, also within 5 km of a site operating in
              'share_of_residents_near_new': bpop[new & old].sum() / bpop[new].sum()})
 N = pd.DataFrame(rows); N.to_csv(os.path.join(OUT, 'new_sites_residents.csv'), index=False)
 
-# ---- battery storage counted apart (it is the largest part of "other" among the sites of 2015-2024) ----
+# ---- storage counted apart (it is the largest part of "other" among the sites of 2015-2024) ----
 St = []
 for a, b in WINDOWS:
     o = S[S.first_open.between(a, b)]

@@ -31,7 +31,7 @@ Plants = 25 MW or more, operating at the end of 2022 unless the row says otherwi
 | Same within counties, public power and investor-owned utilities | -5.3 (s.e. 1.7) and -0.6 (s.e. 0.6) log points | `results/loso_price_gradient.csv` |
 | Public power within counties, each county left out in turn | -5.6 to -3.9 log points | `results/public_power_loco.csv` |
 | Public power within counties, posted tariff and average price on the same tracts | -1.2 (s.e. 1.8) and -3.2 (s.e. 1.6) log points | `results/urdb_gradients.csv` |
-| Residential rate schedules in force in 2022, and those with a price or credit tied to a plant | 5,714 and none | `results/urdb_counts.csv`, `results/urdb_host_terms.csv` |
+| Residential rate records in force in 2022, and those with a price or credit set by distance to a plant | 6,013 and none | `results/urdb_counts.csv`, `results/urdb_host_terms.csv`, `results/urdb_distance_terms.csv` |
 | Zone price within 5 km minus beyond 5 km, six utilities with price zones | -0.8% to +0.4% | `results/zone_near_far.csv` |
 | Reported bill within 2 km minus beyond 25 km, same state, housing and climate | +0.4 (s.e. 1.1) log points | `results/bill_gradient.csv` |
 | Host utility price after a plant of 100 MW or more opens | +0.1 (s.e. 0.7) log points | `results/event_study_pooled.csv` |
@@ -118,7 +118,7 @@ Scripts are numbered in run order. Each starts with a short header listing its o
 | `12b_siting.py` | poverty, income and people of colour within 5 km of plants operating, opened and closed, 1985-2024 | `siting_gaps`, `siting_sites` |
 | `12c_blocks.py` | residents near plants from blocks and block groups vs tract centres | `blocks_bands`, `blocks_plants` |
 | `12d_host_counties.py` | concentration of capacity among counties, 1990-2024, the counties where new capacity opened, and the shares of counties, land and residents poorer than their state that the receiving counties are compared with | `host_concentration`, `host_lorenz`, `host_dynamics`, `host_profile` |
-| `12e_new_sites.py` | residents within 5 km of sites opened in each decade from 2020 blocks, residents per site and per GW, poverty of blocks near new sites only, older sites only, both or none, battery storage counted apart | `new_sites_residents`, `new_sites_poverty`, `new_sites_capacity`, `new_sites_storage` |
+| `12e_new_sites.py` | residents within 5 km of sites opened in each decade from 2020 blocks, residents per site and per GW, poverty of blocks near new sites only, older sites only, both or none, storage counted apart | `new_sites_residents`, `new_sites_poverty`, `new_sites_capacity`, `new_sites_storage` |
 
 #### Pipeline 3: Checks and figures
 

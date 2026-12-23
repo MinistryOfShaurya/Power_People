@@ -17,6 +17,8 @@ data_processed/*
 !data_processed/bill_check_2022.csv
 !data_processed/host_benefit_programs.csv
 !data_processed/urdb_host_term_review.csv
+!data_processed/urdb_distance_term_review.csv
+!data_processed/host_benefit_leads_not_counted.csv
 # PDF copies from the figure scripts, PNGs kept
 /figures/*.pdf
 # map layers from 15_map_layers.py (about 50 MB), project file kept
