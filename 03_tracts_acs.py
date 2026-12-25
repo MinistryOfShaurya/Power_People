@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-ACS 2019-2023 tract table: people, income, housing, reported electricity cost (B25132)
-Adds land area and the 2020 population-weighted tract centre. Connecticut tracts matched back to their 2020 GEOID
+Tract table from the ACS 2019-2023, with population, income, housing and reported electricity cost (table B25132).
+
+The script adds the land area and the 2020 population-weighted centre of each tract. Tracts in Connecticut are matched
+to their 2020 GEOID, because planning regions replaced the state's counties in 2022.
 
 Output: data_processed/tract_acs.csv
 """
@@ -16,6 +18,7 @@ TABLES = ['b01003', 'b19013', 'b17001', 'b03002', 'b15003', 'b25077', 'b25132', 
 
 
 def table(t):
+    """Read one ACS table and keep the rows for census tracts."""
     f = os.path.join(ACS, f'acsdt5y2023-{t}.dat')
     if not os.path.exists(f):
         print('missing', f); return None
@@ -27,6 +30,7 @@ def table(t):
 
 
 def gaz(name):
+    """Read a Census Gazetteer file from its zip file."""
     with zipfile.ZipFile(os.path.join(CEN, name)) as z:
         g = pd.read_csv(z.open([n for n in z.namelist() if n.endswith('.txt')][0]), sep='\t', dtype=str, encoding='latin1')
     g.columns = g.columns.str.strip()
@@ -35,9 +39,11 @@ def gaz(name):
 
 T = {t: table(t) for t in TABLES}
 d = pd.concat([v for v in T.values() if v is not None], axis=1)
-E = lambda c: d[c] if c in d else pd.Series(np.nan, index=d.index)       # missing table -> NaN
+# If a table is missing, its columns are filled with missing values.
+E = lambda c: d[c] if c in d else pd.Series(np.nan, index=d.index)
 share = lambda a, b: (a / b.where(b > 0)).round(5)
-med = lambda c: E(c).where(E(c) >= 0)                                     # negative medians are ACS annotation codes
+# Negative medians are ACS codes for missing or suppressed values, so they are dropped.
+med = lambda c: E(c).where(E(c) >= 0)
 
 o = pd.DataFrame(index=d.index)
 o['geoid'] = d.index.str.split('US').str[1]
@@ -49,7 +55,7 @@ o['nh_white_share'] = share(E('B03002_E003'), E('B03002_E001'))
 o['nh_black_share'] = share(E('B03002_E004'), E('B03002_E001'))
 o['hispanic_share'] = share(E('B03002_E012'), E('B03002_E001'))
 o['ba_plus_share'] = share(sum(E(f'B15003_E{i:03d}') for i in range(22, 26)), E('B15003_E001'))
-# housing
+# Housing.
 o['housing_units'] = E('B25002_E001'); o['households'] = E('B25003_E001')
 o['renter_share'] = share(E('B25003_E003'), E('B25003_E001'))
 o['elec_heat_share'] = share(E('B25040_E004'), E('B25040_E001'))
@@ -57,12 +63,14 @@ o['gas_heat_share'] = share(E('B25040_E002'), E('B25040_E001'))
 o['detached_share'] = share(E('B25024_E002'), E('B25024_E001'))
 o['mobile_home_share'] = share(E('B25024_E010'), E('B25024_E001'))
 o['multi5_share'] = share(sum(E(f'B25024_E{i:03d}') for i in range(6, 10)), E('B25024_E001'))
-o['built_pre1980_share'] = share(sum(E(f'B25034_E{i:03d}') for i in range(7, 12)), E('B25034_E001'))   # lines 7-11: 1979 and before
+# Lines 7-11 of the table are homes built in 1979 or earlier.
+o['built_pre1980_share'] = share(sum(E(f'B25034_E{i:03d}') for i in range(7, 12)), E('B25034_E001'))
 o['built_2000on_share'] = share(sum(E(f'B25034_E{i:03d}') for i in range(2, 5)), E('B25034_E001'))
 o['hh_size'] = med('B25010_E001'); o['med_rooms'] = med('B25018_E001')
 o['inc_lt35k_share'] = share(sum(E(f'B19001_E{i:03d}') for i in range(2, 8)), E('B19001_E001'))
 o['inc_ge100k_share'] = share(sum(E(f'B19001_E{i:03d}') for i in range(14, 18)), E('B19001_E001'))
-# monthly electricity cost reported by households, band midpoints, $325 for the open top band
+# Mean monthly electricity cost reported by households. Each band is set to its midpoint, and the open top
+# band is set to $325.
 MID = {4: 25, 5: 75, 6: 125, 7: 175, 8: 225, 9: 325}
 ch = E('B25132_E003')
 o['elec_charged_hh'] = ch; o['elec_not_charged_share'] = share(E('B25132_E002'), E('B25132_E001'))
@@ -73,22 +81,25 @@ o['elec_cost_lt100_share'] = share(E('B25132_E004') + E('B25132_E005'), ch)
 for i in range(4, 10): o[f'elec_band{i - 3}'] = E(f'B25132_E{i:03d}')
 gch = E('B25133_E003')
 o['gas_charged_share'] = share(gch, E('B25133_E001'))
-GMID = {4: 12.5, 5: 37.5, 6: 62.5, 7: 87.5, 8: 125, 9: 225}   # gas bands are narrower, open top band ($150+) done the same way
+# The gas bands are narrower. The open top band ($150 or more) is set to $225.
+GMID = {4: 12.5, 5: 37.5, 6: 62.5, 7: 87.5, 8: 125, 9: 225}
 o['gas_cost_month'] = (sum(E(f'B25133_E{i:03d}') * m for i, m in GMID.items()) / gch.where(gch > 0)).round(2)
 o = o.reset_index(drop=True)
 o.insert(1, 'state_fips', o.geoid.str[:2]); o.insert(2, 'county_fips', o.geoid.str[:5])
 
-# land area and internal point
+# Land area and internal point of each tract.
 g = gaz('2023_Gaz_tracts_national.zip').rename(columns={'GEOID': 'geoid'})
 o = o.merge(g[['geoid', 'ALAND', 'INTPTLAT', 'INTPTLONG']], on='geoid', how='left')
 o['aland_km2'] = o.ALAND.astype(float) / 1e6; o['intpt_lat'] = o.INTPTLAT.astype(float); o['intpt_lon'] = o.INTPTLONG.astype(float)
 o['pop_density_km2'] = (o['pop'] / o.aland_km2.where(o.aland_km2 > 0)).round(3)
 o = o.drop(columns=['ALAND', 'INTPTLAT', 'INTPTLONG'])
 
-# 2020 tract GEOID (same everywhere except Connecticut, whose counties became planning regions in 2022)
+# 2020 GEOID of each tract. It equals the 2023 GEOID except in Connecticut, whose counties were replaced by
+# planning regions in 2022.
 o['geoid_2020'] = o.geoid.where(o.state_fips != '09')
 a = gaz('2020_Gaz_tracts_national.zip'); a = a[a.GEOID.str[:2] == '09'].copy()
 a['tr'] = a.GEOID.str[5:]; a['lat'] = a.INTPTLAT.astype(float); a['lon'] = a.INTPTLONG.astype(float)
+# In Connecticut, match each tract to the nearest 2020 tract with the same tract number, up to 5 km away.
 for i, r in o[o.state_fips == '09'].iterrows():
     c = a[a.tr == r.geoid[5:]]
     if c.empty or not np.isfinite(r.intpt_lat): continue
@@ -99,7 +110,7 @@ cp = pd.read_csv(os.path.join(CEN, 'CenPop2020_Mean_TR.txt'), dtype=str, encodin
 cp['geoid_2020'] = cp.STATEFP + cp.COUNTYFP + cp.TRACTCE
 cp['pop2020'] = cp.POPULATION.astype(float); cp['lat'] = cp.LATITUDE.astype(float); cp['lon'] = cp.LONGITUDE.astype(float)
 o = o.merge(cp[['geoid_2020', 'pop2020', 'lat', 'lon']], on='geoid_2020', how='left')
-# no 2020 centre of population (nobody lived there) -> internal point
+# Tracts without a 2020 centre of population (nobody lived there) use the internal point.
 o['lat'] = o.lat.fillna(o.intpt_lat); o['lon'] = o.lon.fillna(o.intpt_lon)
 o['county_fips_2020'] = o.geoid_2020.str[:5]
 

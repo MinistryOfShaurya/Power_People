@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Maps for the supplement
+Draw the maps of the supplement.
 
-    figS5_price_map    residential price of the utilities serving each tract, 2022
+    figS5_price_map    residential price of the utilities that serve each tract, 2022
     figS6_tax_map      capacity and property tax per resident by county
-    figS7_node_map     node price - load zone price, 2022-2023
-    figS8_credit_map   credit of 25% of the bill within 5 km: tracts with most residents inside, surcharge on the rest of the utility
-Lower 48 + DC in EPSG:5070, classes set by hand (shown in each legend)
+    figS7_node_map     node price minus load zone price, 2022-2023
+    figS8_credit_map   credit of 25% of the bill within 5 km: tracts where most residents receive it, and the surcharge on the
+                       other customers of the utility
+The maps show the lower 48 states and DC in EPSG:5070. The class limits were set by hand and are shown in each legend.
 """
 import numpy as np, pandas as pd
 import geopandas as gpd
@@ -18,21 +19,26 @@ NONE = '#E6E6E6'
 
 
 def ramp(name, n, lo=0.15, hi=0.95):
+    """Return n colours from a matplotlib colour map."""
     return [matplotlib.colors.to_hex(c) for c in plt.get_cmap(name)(np.linspace(lo, hi, n))]
 
 
 def shade(v, breaks, colors, missing='white'):
-    """Colour of each value: class 0 below breaks[0], class i from breaks[i-1] to breaks[i], last class from breaks[-1]"""
+    """Return the colour of each value.
+    Values below breaks[0] get the first colour, values from breaks[i-1] to breaks[i] get colour i,
+    and values from the last break on get the last colour. Missing values get the colour in `missing`."""
     v = np.asarray(v, float); c = np.array(colors, dtype=object)[np.digitize(np.nan_to_num(v, nan=-np.inf), breaks)]
     return np.where(np.isnan(v), missing, c)
 
 
 def labels(breaks, unit='', fmt='{:,g}', sep='–'):
+    """Return the legend label of each class."""
     f = lambda x: fmt.format(x).replace('-', '\u2212')
     return [f'Under {f(breaks[0])}{unit}'] + [f'{f(a)}{sep}{f(b)}{unit}' for a, b in zip(breaks[:-1], breaks[1:])] + [f'{f(breaks[-1])}{unit} or more']
 
 
 def base(ax, color='#F0F0F0'):
+    """Draw the states as a plain background."""
     ST.plot(ax=ax, color=color, edgecolor='white', lw=0.4); ax.set_axis_off()
 
 
@@ -41,7 +47,7 @@ TR = boundaries('tract')[['GEOID', 'geometry']].merge(T, left_on='GEOID', right_
 Pl = pd.read_csv(os.path.join(PROC, 'plants.csv')); Pl = Pl[(Pl.cap_mw >= 25) & ~Pl.state.isin(CONUS_DROP)]
 pts = gpd.GeoDataFrame(Pl, geometry=gpd.points_from_xy(Pl.lon, Pl.lat), crs=4326).to_crs(5070)
 
-# ============ figS5_price_map ============
+# Figure S5: price map.
 br = [11, 13, 15, 18, 22, 28]; cols = ramp('YlGnBu', len(br) + 1)
 fig, a = plt.subplots(figsize=(W2, 125 * MM))
 TR.plot(ax=a, color=shade(TR.res_price, br, cols), edgecolor='none', lw=0)
@@ -51,7 +57,7 @@ a.set_axis_off(); scalebar(a)
 classes(a, cols + ['white'], labels(br) + ['No price'], title='Residential price of the tract\'s utilities (cents per kWh)', y=0.0)
 save(fig, 'figS5_price_map')
 
-# ============ figS6_tax_map ============
+# Figure S6: capacity and property tax by county.
 C = pd.read_csv(os.path.join(PROC, 'county_finance.csv'), dtype={'fips': str}); C['fips'] = C.fips.str.zfill(5)
 CO = boundaries('county')[['GEOID', 'geometry']].merge(C[['fips', 'kw_all', 'ptax_pc']], left_on='GEOID', right_on='fips', how='left')
 fig, axs = plt.subplots(1, 2, figsize=(W2, 70 * MM), gridspec_kw={'wspace': 0.04})
@@ -66,7 +72,7 @@ for a, let in zip(axs, 'ab'):
 scalebar(axs[0])
 save(fig, 'figS6_tax_map')
 
-# ============ figS7_node_map ============
+# Figure S7: price gap at plant nodes.
 N = pd.read_csv(os.path.join(OUT, 'node_basis_plants.csv'))
 N = N.groupby(['market', 'plant_id']).agg(gap=('gap', 'mean'), cap_mw=('cap_mw', 'first'), lat=('lat', 'first'), lon=('lon', 'first')).reset_index()
 N = gpd.GeoDataFrame(N, geometry=gpd.points_from_xy(N.lon, N.lat), crs=4326).to_crs(5070).sort_values('cap_mw', ascending=False)
@@ -83,11 +89,12 @@ for (m, let), sl in zip([('MISO', 'a'), ('NYISO', 'b'), ('ISO-NE', 'c')], [gs[:,
         classes(a, gc, labels(gb, sep=' to '), title='Node price minus load-zone price (USD per MWh)', y=0.0, ncol=4)
 save(fig, 'figS7_node_map')
 
-# ============ figS8_credit_map ============
+# Figure S8: bill credit.
 t = T[(T.hh > 0) & T.bill_acs.notna()].copy()
 t['payers'] = t.elec_charged_hh.fillna(t.hh).clip(upper=t.hh); t['bill_total'] = t.bill_acs * t.payers
 BK = pd.read_parquet(os.path.join(PROC, 'tract_block_bands.parquet')).set_index('geoid')
-s5 = t.geoid.map(BK['d25_0-2 km'] + BK['d25_2-5 km']).fillna((t.d25 <= 5).astype(float))       # share of residents within 5 km (12_credit.py)
+# Share of residents within 5 km of a plant, as in 12_credit.py.
+s5 = t.geoid.map(BK['d25_0-2 km'] + BK['d25_2-5 km']).fillna((t.d25 <= 5).astype(float))
 e = s5 >= 0.5
 t['cost'] = 0.25 * t.bill_total * s5; t['rest'] = t.bill_total * (1 - s5)
 g = t.groupby(['utility_id_eia', 'state_fips'])[['cost', 'rest']].transform('sum')

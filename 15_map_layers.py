@@ -1,12 +1,12 @@
 """
-Layers for the QGIS project (qgis/power_people.qgz)
+Write the map layers for the QGIS project (qgis/power_people.qgz).
 
-Writes qgis/power_people.gpkg, EPSG:4326:
-    plants          points, plants operating at end of YEAR: capacity, fuel group, operator type
-    tract_centres   points, one per tract: band, price, reported bill, main utility
-    counties        polygons: share of households within 5 km of a plant, price, property tax, capacity per resident
-    states          polygons: price within 5 km vs beyond 25 km
-Run after the other scripts
+The layers are saved in qgis/power_people.gpkg, in EPSG:4326:
+    plants          points: plants operating at the end of YEAR, with capacity, fuel group and operator type
+    tract_centres   points: one for each tract, with distance band, price, reported bill and main utility
+    counties        polygons: share of households within 5 km of a plant, price, property tax and capacity per resident
+    states          polygons: price within 5 km and beyond 25 km of a plant
+Run this script after the other scripts, because it reads their results.
 """
 import os
 import numpy as np, pandas as pd
@@ -18,14 +18,14 @@ QDIR = os.path.join(ROOT, 'qgis'); os.makedirs(QDIR, exist_ok=True)
 GPKG = os.path.join(QDIR, 'power_people.gpkg')
 if os.path.exists(GPKG): os.remove(GPKG)
 
-# ---- plants ----
+# Plants.
 P = pd.read_csv(os.path.join(PROC, 'plants.csv'))
 keep = ['plant_id', 'plant_name', 'state', 'cap_mw', 'main_group', 'main_fuel', 'owner_type', 'first_open', 'net_gen_mwh']
 p = gpd.GeoDataFrame(P[keep], geometry=gpd.points_from_xy(P.lon, P.lat), crs=4326)
 p['size_class'] = pd.cut(P.cap_mw, [0, 25, 100, 500, 1e9], labels=['under 25 MW', '25-100 MW', '100-500 MW', '500 MW or more'], right=False).astype(str)
 p.to_file(GPKG, layer='plants', driver='GPKG')
 
-# ---- tract centres ----
+# Tract centres.
 t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'))
 t = t[t.lat.notna() & t.lon.notna()]
 cols = {'geoid': 'geoid', 'state_fips': 'state_fips', 'county_fips': 'county_fips', 'pop': 'people', 'hh': 'households', 'band': 'band', 'd25': 'km_to_plant', 'near_main_group': 'nearest_plant_kind',
@@ -36,7 +36,7 @@ c = gpd.GeoDataFrame(t[list(cols)].rename(columns=cols), geometry=gpd.points_fro
 c['band'] = c.band.astype(str)
 c.to_file(GPKG, layer='tract_centres', driver='GPKG')
 
-# ---- counties ----
+# Counties.
 C = boundaries('county', conus=False); C['fips'] = C.GEOID.astype(str).str.zfill(5)
 t['near5'] = (t.d25 <= 5) * t.hh
 g = t.groupby('county_fips_2020').agg(households=('hh', 'sum'), near5=('near5', 'sum'), km_median=('d25', 'median'))
@@ -46,7 +46,7 @@ C = C[['fips', 'geometry'] + [k for k in ('NAME', 'STUSPS') if k in C.columns]].
 C = C.merge(F[['fips', 'res_price', 'bill_acs', 'ptax_pc', 'kw_all', 'cap_mw']].rename(columns={'res_price': 'price_cents_kwh', 'bill_acs': 'bill_usd_year', 'ptax_pc': 'property_tax_per_resident', 'kw_all': 'kw_per_resident'}), on='fips', how='left')
 C.to_crs(4326).to_file(GPKG, layer='counties', driver='GPKG')
 
-# ---- states ----
+# States.
 S = boundaries('state', conus=False)
 G = pd.read_csv(os.path.join(OUT, 'state_gradient.csv')); G['state_fips'] = G.state_fips.astype(str).str.zfill(2)
 S = S[['state_fips', 'geometry'] + [k for k in ('NAME', 'STUSPS') if k in S.columns]].merge(G[['state_fips', 'share_within_5km', 'price_near', 'price_far', 'price_gap_pct', 'bill_gap_pct']], on='state_fips', how='left')

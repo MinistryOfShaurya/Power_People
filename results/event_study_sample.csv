@@ -1,26 +1,29 @@
 event,what,value
 ,utility-states reporting every year 2001-2024,1274.0
 ,their share of residential customers in 2022,0.8848814623316674
-opening,hosts with a first event in 2005-2018: any plant,170.0
+opening,hosts with a first event in 2005-2018: any plant,169.0
 opening,"of those, hosts with another event of this group within 6 years: any plant",70.0
+opening,"of those, hosts whose first event was at a new plant: any plant",132.0
 opening,hosts with a first event in 2005-2018: plant operated by the host utility,41.0
 opening,"of those, hosts with another event of this group within 6 years: plant operated by the host utility",13.0
-opening,hosts with a first event in 2005-2018: plant operated by another company,154.0
-opening,"of those, hosts with another event of this group within 6 years: plant operated by another company",64.0
-opening,hosts in both groups (a plant of their own and a plant of another company),8.0
-opening,hosts in either group whose first event with any plant came before 2005,17.0
+opening,"of those, hosts whose first event was at a new plant: plant operated by the host utility",19.0
+opening,hosts with a first event in 2005-2018: plant operated by another company,153.0
+opening,"of those, hosts with another event of this group within 6 years: plant operated by another company",65.0
+opening,"of those, hosts whose first event was at a new plant: plant operated by another company",126.0
+opening,hosts in both groups (a plant of their own and a plant of another company),7.0
+opening,hosts in either group whose first event with any plant came before 2005,18.0
 opening,events of 100 MW or more in 2002-2024 with a host utility,1794.0
-opening,"of those, host outside the panel (short-form utility, Texas retail provider or a year not reported)",404.0
+opening,"of those, host outside the panel (short-form utility, Texas retail provider or a year not reported)",390.0
 opening,hosts with a first event in 2005-2018 that also hosted an event of 100 MW or more in 1990-2001: any plant,45.0
-opening,hosts with a first event in 2005-2018: all hosts,170.0
+opening,hosts with a first event in 2005-2018: all hosts,169.0
 opening,"of those, hosts with no control utility in their state: all hosts",0.0
 opening,hosts with a first event in 2005-2018: investor-owned hosts,44.0
 opening,"of those, hosts with no control utility in their state: investor-owned hosts",14.0
-retirement,hosts with a first event in 2005-2018: any plant,101.0
-retirement,"of those, hosts with another event of this group within 6 years: any plant",40.0
+retirement,hosts with a first event in 2005-2018: any plant,103.0
+retirement,"of those, hosts with another event of this group within 6 years: any plant",45.0
 retirement,hosts with a first event in 2005-2018: plant operated by the host utility,44.0
 retirement,"of those, hosts with another event of this group within 6 years: plant operated by the host utility",20.0
-retirement,hosts with a first event in 2005-2018: plant operated by another company,83.0
-retirement,"of those, hosts with another event of this group within 6 years: plant operated by another company",30.0
-retirement,hosts in both groups (a plant of their own and a plant of another company),14.0
+retirement,hosts with a first event in 2005-2018: plant operated by another company,89.0
+retirement,"of those, hosts with another event of this group within 6 years: plant operated by another company",33.0
+retirement,hosts in both groups (a plant of their own and a plant of another company),18.0
 retirement,hosts in either group whose first event with any plant came before 2005,12.0

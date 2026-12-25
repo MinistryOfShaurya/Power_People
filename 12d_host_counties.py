@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """
-How concentrated generating capacity is among counties, and where new capacity went, 1990-2024
+Measure how concentrated generating capacity is among counties, and where new capacity opened, 1990-2024.
 
-County = 2020 county holding the plant site. People = tract counts of each census summed to 2020 counties
-Census for each year: 1990, 2000, ACS 2006-10 (2010), ACS 2019-23 (2020 and 2024)
-Concentration: counties ranked by capacity per resident, highest first
-    -> share of people living in the counties that hold a given share of capacity, Gini coefficient
-Host county = 25 MW or more operating at year end
-Windows as in 12b_siting.py: 1985-94, 1995-2004, 2005-14, 2015-24
-Base rates beside each share: counties, land and people in counties poorer than their state at the same census
-Interval: receiving counties resampled (999 draws). Land null: each receiving county's capacity moved to a county
-    of the same state drawn in proportion to land area (999 draws)
+A county is the 2020 county that contains the plant site. Its population is the sum of the tract counts of each census.
+Each year is matched with one census: 1990, 2000, ACS 2006-2010 (for 2010) and ACS 2019-2023 (for 2020 and 2024).
+To measure concentration, counties are ranked by capacity per resident, highest first. This gives the share of people who
+live in the counties that hold a given share of capacity, and the Gini coefficient.
+A host county has 25 MW or more operating at the end of the year.
+The periods are the same as in 12b_siting.py: 1985-1994, 1995-2004, 2005-2014 and 2015-2024.
+For comparison with each share, the script reports the share of all counties, land and people that are in counties poorer
+than their state in the same census.
+The intervals come from resampling the counties that received capacity (999 draws). In the land comparison, the capacity of
+each receiving county is moved to a county of the same state, drawn in proportion to land area (999 draws).
 
-Output: results/host_concentration.csv   concentration by year and kind (capacity 1990-2024, generation 2001-2024)
-        results/host_lorenz.csv          the curves behind it
-        results/host_dynamics.csv        capacity opened and retired by window: old or new host counties, density, poverty
-        results/host_profile.csv         host counties vs other counties of the state by year: poverty, income, density
+Output:
+    results/host_concentration.csv   concentration by year and kind of plant (capacity 1990-2024, generation 2001-2024)
+    results/host_lorenz.csv          the concentration curves
+    results/host_dynamics.csv        capacity opened and retired in each period, by whether the county already hosted plants, density and poverty
+    results/host_profile.csv         poverty, income and density of host counties compared with the other counties of the state, by year
 """
 import numpy as np, pandas as pd, geopandas as gpd
 from common import *
@@ -26,13 +28,13 @@ WINDOWS = [(1985, 1994, 1990), (1995, 2004, 2000), (2005, 2014, 2010), (2015, 20
 KINDS = {'all': GROUPS, 'fossil': ['fossil'], 'nuclear': ['nuclear'], 'hydro': ['hydro'], 'wind': ['wind'], 'solar': ['solar'], 'wind and solar': ['wind', 'solar']}
 DENS = [0, 10, 50, 200, np.inf]; DENS_LABEL = ['under 10 people per km2', '10 to 50', '50 to 200', '200 or more']
 
-# ---- counties and the plants in them ----
+# Counties and the plants in them.
 C = boundaries('county', conus=False); C = C[C.state_fips.isin(STATE_FIPS)][['GEOID', 'state_fips', 'ALAND', 'geometry']].rename(columns={'GEOID': 'fips'})
 C['land_km2'] = C.ALAND.astype(float) / 1e6
 
 
 def county_of(lat, lon):
-    """2020 county of each point, nearest county for points just off the coast"""
+    """Return the 2020 county of each point. A point just off the coast is given the nearest county, up to 20 km away."""
     p = gpd.GeoDataFrame(geometry=gpd.points_from_xy(lon, lat), crs=4326).to_crs(5070)
     j = gpd.sjoin_nearest(p, C[['fips', 'geometry']], how='left', max_distance=20000)
     return j[~j.index.duplicated()].fips.reindex(p.index).to_numpy()
@@ -48,12 +50,12 @@ print('units', len(G), '| sites', G.plant_id.nunique(), '| counties with a unit'
 
 
 def capacity(year, groups=GROUPS):
-    """MW operating at year end, by county"""
+    """Return the capacity (MW) operating at the end of the year in each county."""
     g = G[(G.open_year <= year) & (G.retire_year > year) & G.group.isin(groups)]
     return g.groupby('fips').cap_mw.sum()
 
 
-# ---- people, poverty and income of each county in each census ----
+# People, poverty and income of each county in each census.
 H = pd.read_parquet(os.path.join(PROC, 'tracts_hist.parquet'))
 T = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'), columns=['county_fips_2020', 'pop', 'poverty_rate', 'med_hh_income'])
 POP = {}
@@ -74,9 +76,9 @@ for y in (1990, 2000, 2010, 2020):
     print(y, 'counties with people', int((k.people > 0).sum()), '| people', round(k.people.sum() / 1e6, 1), 'million')
 
 
-# ---- concentration ----
+# Concentration.
 def lorenz(x, people):
-    """Counties ranked by x per resident, highest first -> cumulative shares of people and of x"""
+    """Rank the counties by x per resident, highest first. Return the cumulative shares of people and of x, and the ranked table."""
     d = pd.DataFrame({'x': x, 'people': people}).fillna(0); d = d[d.people > 0]
     d = d.assign(r=d.x / d.people).sort_values(['r', 'people'], ascending=[False, True], kind='stable')
     cp = np.r_[0, np.cumsum(d.people) / d.people.sum()]; cx = np.r_[0, np.cumsum(d.x) / d.x.sum()]
@@ -90,7 +92,8 @@ m = pf.fips.isna() & pf.lat.notna()
 if m.any(): pf.loc[m, 'fips'] = county_of(pf.lat[m], pf.lon[m])
 PYR['fips'] = PYR.plant_id.map(pf.fips)
 for measure in ('capacity', 'generation'):
-    for y in (YEARS_C if measure == 'capacity' else [2001] + YEARS_C[2:]):      # generation by plant starts in 2001
+    # Generation by plant is available from 2001.
+    for y in (YEARS_C if measure == 'capacity' else [2001] + YEARS_C[2:]):
         k = POP[CENSUS.get(y, 2000)]
         for kind, groups in KINDS.items():
             if measure == 'capacity': x = capacity(y, groups)
@@ -116,9 +119,10 @@ for measure in ('capacity', 'generation'):
 K = pd.DataFrame(conc); K.to_csv(os.path.join(OUT, 'host_concentration.csv'), index=False)
 pd.concat(curves, ignore_index=True).to_csv(os.path.join(OUT, 'host_lorenz.csv'), index=False)
 
-# ---- capacity opened and retired in each window ----
+# Capacity opened and retired in each period.
 def interval(x, kk, reps=999, seed=1):
-    """95% intervals of the capacity share in poorer counties and of the capacity-weighted poverty gap, receiving counties resampled"""
+    """Return 95% intervals for the share of capacity in poorer counties and for the capacity-weighted poverty gap.
+    The counties that received capacity are resampled with replacement."""
     r = x[x > 0]; v = r.to_numpy(); poor = (kk.poverty > kk.poverty_state).loc[r.index].to_numpy(float)
     gap = 100 * (kk.poverty - kk.poverty_state).loc[r.index].to_numpy(); ok = np.isfinite(gap)
     B = np.random.default_rng(seed).integers(0, len(v), (reps, len(v))); xb = v[B]
@@ -127,8 +131,9 @@ def interval(x, kk, reps=999, seed=1):
 
 
 def land_null(x, kk, reps=999, seed=1):
-    """Share in poorer counties if each receiving county's capacity had gone to a county of its state drawn by land area
-    returns mean, 2.5% and 97.5% of the draws, share of draws at least as high as observed"""
+    """Calculate the share of capacity in poorer counties if the capacity of each receiving county had gone to another county
+    of its state, drawn by land area.
+    Returns the mean and the 2.5% and 97.5% quantiles of the draws, and the share of draws at least as high as the observed value."""
     rng = np.random.default_rng(seed); poor = (kk.poverty > kk.poverty_state).to_numpy(float); land = kk.land_km2.fillna(0).to_numpy()
     st = kk.state.to_numpy(); r = np.flatnonzero(x.to_numpy() > 0); v = x.to_numpy()[r]
     num = np.zeros(reps)
@@ -167,16 +172,17 @@ for a, b, cy in WINDOWS:
             for c in DENS_LABEL:
                 r['share_' + c] = x[kk.dens_class == c].sum() / x.sum()
             rows.append(r)
-    rows.append({'window': f'{a}-{b}', 'census': cy, 'move': 'people', 'kind': 'all', **{'share_' + c: k.people[k.dens_class == c].sum() / k.people.sum() for c in DENS_LABEL}})   # where people live, for comparison
+    # Where people live, for comparison.
+    rows.append({'window': f'{a}-{b}', 'census': cy, 'move': 'people', 'kind': 'all', **{'share_' + c: k.people[k.dens_class == c].sum() / k.people.sum() for c in DENS_LABEL}})
 D = pd.DataFrame(rows); D.to_csv(os.path.join(OUT, 'host_dynamics.csv'), index=False)
 
-# ---- host counties vs other counties of the state ----
+# Host counties compared with the other counties of the state.
 rows = []
 for y in YEARS_C:
     k = POP[CENSUS[y]].copy(); k = k[k.people > 0]; k['cap'] = capacity(y).reindex(k.index).fillna(0)
     k['host'] = (k.cap >= 25).astype(float); k['pov'] = 100 * k.poverty; k['li'] = np.log(k.income); k['ld'] = np.log(k.density.clip(lower=0.01))
     cp, cx, d = lorenz(k.cap, k.people); top = d.index[: int(np.searchsorted(cx[1:], 0.5) + 1)]
-    k['top_half'] = k.index.isin(top).astype(float)                     # the counties holding half of capacity, ranked by capacity per resident
+    k['top_half'] = k.index.isin(top).astype(float)                     # the counties that hold half of the capacity, ranked by capacity per resident
     for term, lab in (('host', 'county holds 25 MW or more'), ('top_half', 'county is among those holding half of capacity')):
         for yv, yl, sc in (('pov', 'poverty rate, points', 1.0), ('li', 'median household income, log x 100', 100.0), ('ld', 'people per km2, log x 100', 100.0)):
             for w, wl in ((None, 'each county counts once'), ('people', 'weighted by people')):

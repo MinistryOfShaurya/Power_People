@@ -1,30 +1,30 @@
 __pycache__/
 *.pyc
 .DS_Store
-# raw files: 00_download.py gets them (about 20 GB), source list and download log kept
+# The raw files are not stored here. 00_download.py downloads them (about 20 GB). The source list and the download log are kept.
 data_raw/*
 !data_raw/README.md
 !data_raw/download_log.csv
-# built by the scripts, large tables not kept
+# Large tables built by the scripts are not kept. The tables listed below are kept.
 data_processed/*
 !data_processed/README.md
 !data_processed/generators.csv
 !data_processed/plants.csv
 !data_processed/tracts.parquet
 !data_processed/tract_block_bands.parquet
-# tables built by hand (sources in data_processed/README.md)
+# Tables built by hand are kept. Their sources are in data_processed/README.md.
 !data_processed/rate_zones/
 !data_processed/bill_check_2022.csv
 !data_processed/host_benefit_programs.csv
 !data_processed/urdb_host_term_review.csv
 !data_processed/urdb_distance_term_review.csv
 !data_processed/host_benefit_leads_not_counted.csv
-# PDF copies from the figure scripts, PNGs kept
+# PDF versions of the figures are not kept. The PNG files are kept.
 /figures/*.pdf
-# map layers from 15_map_layers.py (about 50 MB), project file kept
+# The map layers from 15_map_layers.py (about 50 MB) are not kept. The QGIS project file is kept.
 qgis/power_people.gpkg
 qgis/*.gpkg-shm
 qgis/*.gpkg-wal
-# QGIS backups
+# Backup files made by QGIS are not kept.
 *.qgz~
 *.qgs~

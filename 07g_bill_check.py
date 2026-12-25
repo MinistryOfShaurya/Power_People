@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 """
-Hand checks: July-2022 bills from tariff documents, and the inventory of host-benefit programmes
+Checks that use data collected by hand: July 2022 bills from tariff documents, and the inventory of host-benefit programmes.
 
-Bills at 900 and 600 kWh a month read from each utility's own tariff sheets and rider statements (data_processed/bill_check_2022.csv)
-    base = customer and energy charges, all-in = with every rider and the default supply price, taxes left out
-    only rows marked verified = yes are compared
-Programmes that return money to places or people near plants (data_processed/host_benefit_programs.csv)
-    A bill credit to households, B payment to a local government or fund, C payment to neighbours, D cheaper power through local ownership or allocation
-    also by form of payment (bill credit, electricity-indexed cheque, cash, payment to a government or fund, cheaper power)
-    and by who is eligible (households of the host town, owners or residents near the plant, local governments, all customers of a utility)
+The bills at 900 and 600 kWh per month were read from the tariff sheets and rider statements of each utility
+(data_processed/bill_check_2022.csv).
+    base: customer and energy charges only
+    all-in: includes every rider and the default supply price, but no taxes
+Only the rows marked verified = yes are included in the summary.
 
-Output: results/bill_check.csv          each utility: tariff bill vs URDB standard bill (07e) vs EIA-861 average price
-        results/bill_check_summary.csv  medians over the verified rows
-        results/host_programs.csv       programmes by category and verification
-        results/host_programs_by_form.csv  programmes by form of payment and who is eligible
+The inventory lists programmes that return money to places or people near plants (data_processed/host_benefit_programs.csv).
+    A: bill credit to households
+    B: payment to a local government or fund
+    C: payment to neighbours
+    D: cheaper power through local ownership or allocation
+The programmes are also counted by form of payment (bill credit, electricity-indexed cheque, cash, payment to a government
+or fund, cheaper power) and by who is eligible (households of the host town, households of the host county, owners or
+residents near the plant, local governments, all customers of a utility).
+
+Output:
+    results/bill_check.csv             tariff bill, URDB standard bill (07e) and EIA-861 average price of each utility
+    results/bill_check_summary.csv     medians over the verified rows
+    results/host_programs.csv          number of programmes by category and verification
+    results/host_programs_by_form.csv  number of programmes by form of payment and by who is eligible
 """
 import numpy as np, pandas as pd
 from common import *
@@ -35,7 +43,8 @@ S = []
 for lab, d in [('verified rows', v), ('verified rows, URDB main sample', vm)]:
     S.append({'sample': lab, 'rows': len(d), 'utilities': d.utility_id_eia.nunique(), 'median_urdb_over_allin': d.urdb_over_allin.median(),
               'median_eia_over_allin': d.eia_over_allin.median(), 'urdb_within_10pct': int((d.urdb_over_allin.sub(1).abs() <= 0.10).sum())})
-# Niagara Mohawk zones A and F at July-2022 all-in prices: households within 5 km vs beyond 5 km (zone households from 07f)
+# Zones A and F of Niagara Mohawk at the all-in prices of July 2022: households within 5 km compared with
+# households beyond 5 km (zone households from 07f).
 Z = pd.read_csv(os.path.join(OUT, 'zone_prices.csv'))
 Z = Z[Z.utility.str.startswith('Niagara') & Z.zone.isin(['A', 'F'])].set_index('zone')
 Z['allin'] = pd.Series({z: v.loc[v.utility.str.contains(f'Zone {z}'), 'allin_price_900'].iloc[0] for z in ['A', 'F']})

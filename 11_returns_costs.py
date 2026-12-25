@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 """
-What host places get and what they bear
+Measure what places that host power plants receive and what costs they bear.
 
-Returns: property tax per resident of all local governments in a county (Censuses of Governments, unit files)
-         vs capacity per resident, 2022 + panel of 2012, 2017, 2022
-Costs  : PM2.5, NO2, diesel PM at the tract (EJScreen 2024), NOx and SO2 emitted within 10 km (eGRID 2023),
-         outage minutes of the utility (EIA-861), by distance band
-         with traffic held, hydro / wind / solar plants as negative control
+Returns: the property tax per resident of all local governments in a county (Censuses of Governments, unit files) is
+related to the capacity per resident, for 2022 and for a panel of 2012, 2017 and 2022.
+Costs: these are PM2.5, NO2, diesel particles and ozone at the tract (EJScreen 2024), NOx and SO2 emitted within 10 km
+(eGRID 2023), and the outage minutes of the utility (EIA-861), all by distance band. Some estimates control for traffic.
+Hydro, wind and solar plants serve as a negative control, because they burn no fuel.
 
-Output: data_processed/county_finance.csv    county: property tax, all taxes, people, capacity by kind
-        data_processed/tract_costs.csv       tract: air measures and emissions within 10 km
-        results/host_county_taxes.csv        property tax on capacity (per resident, and in levels with people held constant), all counties and without Texas
-        results/host_county_groups.csv       counties by capacity per resident: taxes, income, bills
-        results/host_county_tax_panel.csv    the same in 2012, 2017, 2022 with county and state-by-year effects
-        results/costs_by_band.csv            air, emissions, outages by distance band
-        results/costs_gradient.csv           the same vs the >25 km band within states
+Output:
+    data_processed/county_finance.csv    property tax, all taxes, people and capacity by kind of plant for each county
+    data_processed/tract_costs.csv       air quality measures and emissions within 10 km for each tract
+    results/host_county_taxes.csv        regressions of property tax on capacity (per resident, and in levels with population as a control),
+                                         for all counties and without Texas
+    results/host_county_groups.csv       taxes, income and bills for groups of counties with different capacity per resident
+    results/host_county_tax_panel.csv    the same regressions for 2012, 2017 and 2022 with county effects and state-by-year effects
+    results/costs_by_band.csv            air quality, emissions and outages by distance band
+    results/costs_gradient.csv           difference between each band and the >25 km band within states
 """
 import glob, zipfile
 import numpy as np, pandas as pd
@@ -23,14 +25,17 @@ from common import *
 t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'))
 P = pd.read_csv(os.path.join(PROC, 'plants.csv'), dtype={'county_fips': str})
 
-# ---- returns: county-area taxes ----
+# Returns: taxes of all local governments in the area of each county.
 with zipfile.ZipFile(os.path.join(RAW, 'govfinance', '2022_Individual_Unit_File.zip')) as z:
     n = [x for x in z.namelist() if 'FinEstDAT' in x][0]
     F = pd.read_fwf(z.open(n), widths=[12, 3, 12, 4, 1], names=['id', 'item', 'amount', 'year', 'flag'], dtype={'id': str, 'item': str})
-F = F[F.id.str[2].isin(list('12345'))]                                  # counties, municipalities, townships, special and school districts
-F['fips'] = F.id.str[:2] + F.id.str[3:6]                                # state and county of the unit, as FIPS codes
+# Keep counties, municipalities, townships, special districts and school districts.
+F = F[F.id.str[2].isin(list('12345'))]
+# Build the FIPS code of the county from the state and county digits of the unit's ID.
+F['fips'] = F.id.str[:2] + F.id.str[3:6]
 F['kind'] = np.where(F.item == 'T01', 'property_tax', np.where(F.item.str[0] == 'T', 'other_tax', None))
-C = (F.dropna(subset=['kind']).groupby(['fips', 'kind']).amount.sum().unstack(fill_value=0) * 1000).reset_index()       # file is in thousand USD
+# The amounts in the file are in thousands of USD.
+C = (F.dropna(subset=['kind']).groupby(['fips', 'kind']).amount.sum().unstack(fill_value=0) * 1000).reset_index()
 C['all_taxes'] = C.property_tax + C.other_tax
 g = t.groupby('county_fips_2020')
 A = pd.DataFrame({'people': g['pop'].sum(), 'households': g.hh.sum(), 'income': g.apply(lambda d: wmean(d.med_hh_income, d.hh), include_groups=False),
@@ -50,8 +55,11 @@ C.to_csv(os.path.join(PROC, 'county_finance.csv'), index=False)
 
 rows = []
 KW = ['kw_fossil', 'kw_nuclear', 'kw_hydro', 'kw_wind', 'kw_solar']
-D0 = C[C.kw_all <= C.kw_all.quantile(0.995)]                                   # a handful of near-empty counties with large plants set aside
-# Texas also run apart: its solar farms sit in Permian Basin oil and gas counties (mineral tax base)
+# Leave out the few counties with the highest capacity per resident (top 0.5%), which have large plants and
+# almost no residents.
+D0 = C[C.kw_all <= C.kw_all.quantile(0.995)]
+# Texas is also left out in a second run, because its solar farms are in the oil and gas counties of the
+# Permian Basin, where minerals are part of the tax base.
 for smp, d in [('all counties', D0), ('without Texas', D0[D0.state != '48'])]:
     for y, yl in [('ptax_pc', 'property tax per resident, USD'), ('tax_pc', 'all local taxes per resident, USD')]:
         for xs, xl in [(['kw_all'], 'all capacity'), (KW, 'by kind')]:
@@ -62,7 +70,8 @@ for smp, d in [('all counties', D0), ('without Texas', D0[D0.state != '48'])]:
                     for x in xs:
                         rows.append({'sample': smp, 'outcome': yl, 'capacity': xl, 'term': x, 'controls': cl, 'weights': wl, 'usd_per_kw': r.loc[x, 'coef'],
                                      'se': r.loc[x, 'se'], 'p': r.loc[x, 'p'], 'counties': r.attrs['n']})
-# the same in levels: property tax (USD) on capacity (kW) with people held constant, no ratio to people on either side
+# The same regressions in levels: property tax (USD) on capacity (kW), with population as a control. Neither
+# side is divided by population.
 D0 = D0.assign(cap_kw=1000 * D0.cap_mw, **{'kwl_' + k[3:]: 1000 * D0['mw_' + k[3:]] for k in KW})
 KWL = ['kwl_' + k[3:] for k in KW]
 for smp, d in [('all counties', D0), ('without Texas', D0[D0.state != '48'])]:
@@ -83,19 +92,23 @@ G = C.groupby('group').apply(lambda d: pd.Series({
 G = G.reindex(['no plant', 'under 1 kW per resident', '1 to 5 kW', '5 to 20 kW', '20 kW or more']).reset_index()
 G.to_csv(os.path.join(OUT, 'host_county_groups.csv'), index=False)
 
-# ---- returns over time: same counties in the 2012, 2017, 2022 Censuses of Governments ----
-# county effects take out what is fixed about a county, state-by-year effects take out state tax changes
-# capacity = operating at end of the year before the census (usual assessment year)
-CPI = {2012: 229.594, 2017: 245.120, 2022: 292.655}                     # CPI-U annual average (BLS) -> 2022 USD
+# Returns over time: the same counties in the 2012, 2017 and 2022 Censuses of Governments.
+# County effects remove everything that does not change within a county. State-by-year effects remove changes
+# in state tax policy.
+# Capacity is what was operating at the end of the year before the census, which is the usual year of
+# assessment.
+CPI = {2012: 229.594, 2017: 245.120, 2022: 292.655}                     # annual average of the CPI-U (BLS), used to convert to 2022 USD
 
 def finance(year):
-    """County property tax and all taxes of local governments (types 1-5), USD of the year, 2020 county FIPS"""
+    """Return the property tax and all taxes of the local governments (types 1-5) in each county.
+    Amounts are in USD of that year, and counties are identified by FIPS code."""
     z = zipfile.ZipFile(os.path.join(RAW, 'govfinance', f'{year}_Individual_Unit_File.zip'))
     n = [x for x in z.namelist() if 'FinEstDAT' in x][0]
-    w = [14, 3, 12, 4, 1] if year == 2012 else [12, 3, 12, 4, 1]       # 2012 file still has the old 14-digit government ID
+    w = [14, 3, 12, 4, 1] if year == 2012 else [12, 3, 12, 4, 1]       # the 2012 file uses the old government ID with 14 digits
     F = pd.read_fwf(z.open(n), widths=w, names=['id', 'item', 'amount', 'year', 'flag'], dtype={'id': str, 'item': str})
-    if year == 2012:                                                    # old IDs number states and counties alphabetically -> FIPS from the ID file
-        g = [x for x in z.namelist() if 'Fin_GID' in x][0]                 # positions 114-115 and 116-118: FIPS state and county of the unit
+    # The old IDs number states and counties alphabetically, so the FIPS codes come from the ID file.
+    if year == 2012:
+        g = [x for x in z.namelist() if 'Fin_GID' in x][0]                 # characters 114-115 give the FIPS state and 116-118 the FIPS county
         G = pd.read_fwf(z.open(g), colspecs=[(0, 14), (113, 115), (115, 118)], names=['id', 'st', 'co'], dtype=str)
         G['fips'] = G.st + G.co
         F = F.merge(G[['id', 'fips']], on='id', how='left')
@@ -112,6 +125,7 @@ def finance(year):
     return C
 
 def county_people():
+    """Return the population of each county in 2012, 2017 and 2022."""
     a = pd.read_csv(os.path.join(RAW, 'govfinance', 'co-est2019-alldata.csv'), encoding='latin-1', dtype={'STATE': str, 'COUNTY': str})
     b = pd.read_csv(os.path.join(RAW, 'govfinance', 'co-est2024-alldata.csv'), encoding='latin-1', dtype={'STATE': str, 'COUNTY': str})
     out = []
@@ -121,19 +135,23 @@ def county_people():
     return pd.concat(out)
 
 PY = pd.read_parquet(os.path.join(PROC, 'plant_year.parquet'), columns=['plant_id', 'year', 'county_fips', 'cap_mw', 'mw_fossil', 'mw_nuclear', 'mw_hydro', 'mw_wind', 'mw_solar'])
+# Move the capacity forward by one year, so that it is matched with the next census.
 capy = PY[PY.year.isin([2011, 2016, 2021])].groupby(['county_fips', 'year'])[['cap_mw', 'mw_fossil', 'mw_nuclear', 'mw_hydro', 'mw_wind', 'mw_solar']].sum().reset_index()
 capy = capy.rename(columns={'county_fips': 'fips'}); capy['year'] += 1
 Pn = pd.concat([finance(y) for y in (2012, 2017, 2022)]).merge(county_people(), on=['fips', 'year'], how='inner').merge(capy, on=['fips', 'year'], how='left')
 for c in ['cap_mw', 'mw_fossil', 'mw_nuclear', 'mw_hydro', 'mw_wind', 'mw_solar']: Pn[c] = Pn[c].fillna(0)
-Pn = Pn[(Pn.people > 0) & (Pn.fips.str[:2] != '09')].copy()          # Connecticut has no county governments and changed its county units in 2022
+# Leave out Connecticut, which has no county governments and changed its county units in 2022.
+Pn = Pn[(Pn.people > 0) & (Pn.fips.str[:2] != '09')].copy()
 Pn['state'] = Pn.fips.str[:2]; Pn['state_year'] = Pn.state + '_' + Pn.year.astype(str)
-k = Pn.groupby('fips').year.transform('size'); Pn = Pn[k == 3].copy()   # counties present in all three censuses
-Pn['ptax_u99'] = Pn.property_tax + Pn.misc_u99                         # payments in lieu of taxes from firms are booked at U99 (T01 = property tax)
+k = Pn.groupby('fips').year.transform('size'); Pn = Pn[k == 3].copy()   # keep the counties that are present in all three censuses
+# Payments in lieu of taxes from firms are recorded under item U99, and property tax under item T01.
+Pn['ptax_u99'] = Pn.property_tax + Pn.misc_u99
 for c in ['property_tax', 'all_taxes', 'ptax_u99']: Pn[c + '_real'] = Pn[c] * CPI[2022] / Pn.year.map(CPI)
 Pn['ptax_pc'] = Pn.property_tax_real / Pn.people; Pn['tax_pc'] = Pn.all_taxes_real / Pn.people; Pn['lptax_pc'] = np.log(Pn.ptax_pc.clip(lower=1))
 Pn['ptax_u99_pc'] = Pn.ptax_u99_real / Pn.people
 for c in ['cap_mw', 'mw_fossil', 'mw_nuclear', 'mw_hydro', 'mw_wind', 'mw_solar']: Pn['kw_' + c.replace('mw_', '').replace('cap_mw', 'all')] = 1000 * Pn[c] / Pn.people
-top = Pn.groupby('fips').kw_all.max(); Pn = Pn[Pn.fips.map(top) <= top.quantile(0.995)].copy()      # same near-empty counties set aside
+# Leave out counties with almost no residents and large plants, by the same rule as above.
+top = Pn.groupby('fips').kw_all.max(); Pn = Pn[Pn.fips.map(top) <= top.quantile(0.995)].copy()
 rows = []
 for smp, d in [('all counties', Pn), ('without Texas', Pn[Pn.state != '48'])]:
     for y, yl, sc in [('ptax_pc', 'property tax per resident, 2022 USD', 1), ('lptax_pc', 'log property tax per resident, per cent', 100),
@@ -146,7 +164,8 @@ for smp, d in [('all counties', Pn), ('without Texas', Pn[Pn.state != '48'])]:
                                  'p': r.loc[x, 'p'], 'counties': d.fips.nunique(), 'county_years': r.attrs['n'],
                                  'counties_with_change': int((d.groupby('fips')[x].nunique() > 1).sum())})
 Pn = Pn.assign(cap_kw=1000 * Pn.cap_mw, **{'kwl_' + k[3:]: 1000 * Pn['mw_' + k[3:]] for k in KW})
-for smp, d in [('all counties', Pn), ('without Texas', Pn[Pn.state != '48'])]:            # levels, people held constant
+# Regressions in levels with population as a control.
+for smp, d in [('all counties', Pn), ('without Texas', Pn[Pn.state != '48'])]:
     for xs, xl in [(['cap_kw'], 'all capacity'), (KWL, 'by kind')]:
         r = fe_ols(d, 'property_tax_real', xs + ['people'], fe=['fips', 'state_year'], cluster='state')
         for x in xs:
@@ -155,7 +174,7 @@ for smp, d in [('all counties', Pn), ('without Texas', Pn[Pn.state != '48'])]:  
                          'p': r.loc[x, 'p'], 'counties': d.fips.nunique(), 'county_years': r.attrs['n'], 'counties_with_change': int((d.groupby('fips')[x].nunique() > 1).sum())})
 XP = pd.DataFrame(rows); XP.to_csv(os.path.join(OUT, 'host_county_tax_panel.csv'), index=False)
 
-# ---- costs: air at the tract, emissions nearby, outages ----
+# Costs: air quality at the tract, emissions nearby, and outages.
 f = glob.glob(os.path.join(RAW, 'ejscreen', '*Tract*.csv.zip'))[0]
 with zipfile.ZipFile(f) as z:
     E = pd.read_csv(z.open(z.namelist()[0]), usecols=['ID', 'PM25', 'NO2', 'DSLPM', 'OZONE', 'RSEI_AIR', 'PTRAF'], dtype={'ID': str})
@@ -174,8 +193,10 @@ MEAS = {'pm25': 'fine particles, ug/m3', 'no2': 'nitrogen dioxide, ppb', 'diesel
         'nox_so2_tons_10km': 'NOx and SO2 emitted within 10 km, tons a year', 'saidi_no_med': 'SAIDI, minutes a year, major events left out',
         'saidi_all': 'SAIDI, minutes a year, all events'}
 t['state'] = t.state_fips; t['ld'] = np.log(t.pop_density_km2.clip(lower=0.1)); t['li'] = np.log(t.med_hh_income)
-t['lt'] = np.log1p(t.traffic)                                    # EJScreen traffic proximity = daily vehicles on nearby major roads / distance
-# negative control: hydro, wind, solar (burn nothing), all and in tracts with no fossil plant within 10 km
+# EJScreen traffic proximity is the number of daily vehicles on nearby major roads divided by distance.
+t['lt'] = np.log1p(t.traffic)
+# Negative control: hydro, wind and solar plants, which burn no fuel. They are used for all tracts, and then
+# only for tracts with no fossil plant within 10 km.
 t['d_clean'] = t[['d_hydro', 'd_wind', 'd_solar']].min(axis=1)
 rows, grad = [], []
 for col, lab in [('d25', '25 MW or more'), ('d_fossil', 'fossil'), ('d_clean', 'hydro, wind and solar'), ('d_clean_far', 'hydro, wind and solar; no fossil plant within 10 km')]:

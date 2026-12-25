@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """
-Day-ahead price at generator nodes vs load zone price (NYISO, ISO-NE, MISO)
+Compare the day-ahead price at generator nodes with the price of the load zone in NYISO, ISO-NE and MISO.
 
-Node names reported to EIA matched to the market files, hourly prices averaged over 2022 and 2023
-Load zone: NYISO zone / ISO-NE load zone (MA = mean of its 3 zones) / MISO load zones of the local balancing area
-Gap = node - zone, hours equal weight. Plants weighted by capacity, and by 2022 net generation (EIA-923)
-Plants with a node reported but not matched compared with the matched ones
+The node names that plants report to EIA are matched to the market files. Hourly prices are averaged over each of the
+years 2022 and 2023.
+The load zone is the NYISO zone, the ISO-NE load zone (for Massachusetts, the mean of its three zones), or the MISO load
+zones of the plant's local balancing area.
+The gap is the node price minus the zone price, and every hour has equal weight. Plants are weighted by capacity and, as
+a second measure, by net generation in 2022 (EIA-923).
+Plants that report a node but could not be matched are compared with the matched plants.
 
-Output: data_processed/node_prices.csv    market x node x year: mean price, hours
-        results/node_basis_plants.csv     plant x year: node price, zone price, gap
-        results/node_basis_summary.csv    gap by market and fuel, and for households within 5 km
-        results/node_match.csv            plants of 25 MW+ in the three markets: node reported, matched, unmatched
+Output:
+    data_processed/node_prices.csv       mean price and number of hours for each market, node and year
+    results/node_basis_plants.csv        node price, zone price and gap for each plant and year
+    results/node_basis_summary.csv       gap by market, by year and by fuel group
+    results/node_basis_households.csv    gap at the nearest matched plant for households within 5 km, and its effect on their bills
+    results/node_match.csv               plants of 25 MW or more in the three markets, by whether a node is reported and matched
 """
 import glob, io, zipfile
 import numpy as np, pandas as pd
@@ -21,17 +26,20 @@ norm = lambda s: s.astype(str).str.upper().str.replace(r'\s+', '', regex=True)
 
 
 def add(acc, d, key):
+    """Add the sum and the number of the prices in d for each key to the running list."""
     g = d.groupby(key).agg(s=('lmp', 'sum'), n=('lmp', 'size'))
     acc.append(g)
 
 
 def close(acc, **tag):
+    """Combine the partial sums and return the mean price and the number of hours for each key."""
     g = pd.concat(acc).groupby(level=list(range(pd.concat(acc).index.nlevels))).sum()
     g['lmp'] = g.s / g.n
     return g.reset_index().rename(columns={'n': 'hours'}).drop(columns='s').assign(**tag)
 
 
 def nyiso():
+    """Read the NYISO prices at generators and zones."""
     out = []
     for kind in ('gen', 'zone'):
         acc = []
@@ -45,6 +53,7 @@ def nyiso():
 
 
 def isone():
+    """Read the ISO-NE prices at nodes, load zones and hubs."""
     acc = []
     for f in sorted(glob.glob(os.path.join(W, 'isone', 'WW_DALMP_ISO_*.csv'))):
         d = pd.read_csv(f, skiprows=6, header=None, usecols=[0, 3, 4, 5, 6], names=['r', 'node', 'name', 'type', 'lmp'], dtype={'node': str})
@@ -57,6 +66,7 @@ def isone():
 
 
 def miso():
+    """Read the MISO prices at nodes, load zones and hubs from the monthly and the daily files."""
     acc = []
 
     def one(src, name):
@@ -75,27 +85,31 @@ def miso():
     return [g]
 
 
+# Use the saved table of mean prices if it exists. Run the script with --again to build it again from the raw
+# files.
 f = os.path.join(PROC, 'node_prices.csv')
 if not os.path.exists(f) or '--again' in sys.argv:
     N = pd.concat(nyiso() + isone() + miso(), ignore_index=True)[['market', 'year', 'node', 'name', 'type', 'lmp', 'hours']]
     N['lmp'] = N.lmp.round(4); N.to_csv(f, index=False)
 N = pd.read_csv(f, dtype={'node': str})
-N = N[N.hours >= 0.9 * N.groupby(['market', 'year']).hours.transform('max')]            # nodes priced through the year
+# Keep the nodes that have a price for at least 90% of the hours of the year.
+N = N[N.hours >= 0.9 * N.groupby(['market', 'year']).hours.transform('max')]
 print(N.groupby(['market', 'year', 'type']).size().unstack().fillna(0).astype(int))
 
-# ---- plants to nodes ----
+# Match the plants to the nodes.
 P = pd.read_csv(os.path.join(PROC, 'plants.csv'), dtype={'node': str})
 P = P[P.node.notna() & P.ba.isin(['NYIS', 'ISNE', 'MISO'])].copy(); P['key'] = norm(P.node)
 rows = []
 for y in sorted(N.year.unique()):
     n = N[N.year == y]
-    # NYISO: node = generator number, zone from the generator list
+    # NYISO: the node is the generator number, and the zone comes from the list of generators.
     g = n[(n.market == 'NYISO') & (n.type == 'gen')]; z = n[(n.market == 'NYISO') & (n.type == 'zone')].set_index('name').lmp
     G = pd.read_csv(os.path.join(W, 'nyiso', 'generator.csv'), dtype={'Generator PTID': str}).drop_duplicates('Generator PTID').set_index('Generator PTID').Zone
     p = P[P.ba == 'NYIS'].merge(g[['node', 'lmp']].drop_duplicates('node'), left_on='key', right_on='node', suffixes=('', '_n'))
     p['zone'] = p.key.map(G); p['ref'] = p.zone.map(z)
     rows.append(p.assign(market='NYISO', year=y))
-    # ISO-NE: node number or name, load zone by state
+    # ISO-NE: the node is matched by number, or by name if the number is not found. The load zone is set by
+    # the state.
     g = n[(n.market == 'ISO-NE') & (n.type == 'gen')].copy(); g['k2'] = norm(g.name)
     z = n[(n.market == 'ISO-NE') & (n.type == 'zone')].set_index('node').lmp
     ZS = {'ME': ['4001'], 'NH': ['4002'], 'VT': ['4003'], 'CT': ['4004'], 'RI': ['4005'], 'MA': ['4006', '4007', '4008']}
@@ -105,7 +119,8 @@ for y in sorted(N.year.unique()):
     p = pd.concat([a, b], ignore_index=True)
     p['zone'] = p.state; p['ref'] = p.state.map({s: z.reindex(v).mean() for s, v in ZS.items()})
     rows.append(p.assign(market='ISO-NE', year=y))
-    # MISO: node name, load zones sharing the first part of the name (local balancing area)
+    # MISO: the node is matched by name. The reference is the mean of the load zones that share the first part
+    # of the name (the local balancing area). If there are none, it is the mean of all MISO load zones.
     g = n[(n.market == 'MISO') & (n.type == 'gen')].copy(); g['k2'] = norm(g.node)
     z = n[(n.market == 'MISO') & (n.type == 'zone')].copy(); z['area'] = z.node.str.split('.').str[0]
     za = z.groupby('area').lmp.mean()
@@ -113,13 +128,14 @@ for y in sorted(N.year.unique()):
     p['zone'] = p.key.str.split('.').str[0]; p['ref'] = p.zone.map(za).fillna(z.lmp.mean())
     rows.append(p.assign(market='MISO', year=y))
 B = pd.concat(rows, ignore_index=True).dropna(subset=['lmp', 'ref'])
-B['gap'] = B.lmp - B.ref                                          # USD per MWh, node minus load zone
+B['gap'] = B.lmp - B.ref                                          # USD per MWh, node price minus zone price
 B = B[['market', 'year', 'plant_id', 'plant_name', 'state', 'cap_mw', 'net_gen_mwh', 'main_group', 'main_fuel', 'owner_type', 'node', 'zone', 'lmp', 'ref', 'gap', 'lat', 'lon']]
 B.to_csv(os.path.join(OUT, 'node_basis_plants.csv'), index=False)
 
-# ---- summary ----
+# Summary of the gaps.
 t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'), columns=['geoid', 'hh', 'lat', 'lon', 'res_use', 'res_price', 'bill_acs'])
 def stats(d, **tag):
+    """Return the size of a group of plants and the distribution of its price gap, weighted by capacity."""
     w = d.cap_mw
     return {**tag, 'plants': d.plant_id.nunique(), 'capacity_gw': d.drop_duplicates('plant_id').cap_mw.sum() / 1e3, 'node_price': wmean(d.lmp, w), 'zone_price': wmean(d.ref, w),
             'gap_mean': wmean(d.gap, w), 'gap_p10': wquant(d.gap, w, 0.1), 'gap_median': wquant(d.gap, w, 0.5), 'gap_p90': wquant(d.gap, w, 0.9),
@@ -131,12 +147,13 @@ for y, d in B.groupby('year'): rows.append(stats(d, market='all', group='all', y
 for m, d in B.groupby('market'): rows.append(stats(d, market=m, group='all', year='both'))
 for k, d in B.groupby('main_group'): rows.append(stats(d, market='all', group=k, year='both'))
 S = pd.DataFrame(rows)
-# households within 5 km of a matched plant: gap of the nearest one x household use
+# Households within 5 km of a matched plant: gap of the nearest plant multiplied by the household's
+# electricity use.
 b = B.groupby('plant_id').agg(gap=('gap', 'mean'), lat=('lat', 'first'), lon=('lon', 'first'), cap_mw=('cap_mw', 'first')).reset_index()
 b = b[b.cap_mw >= 25]
 d, i = nearest_km(tree(b.lat, b.lon), t.lat, t.lon)
 t['d'] = d[:, 0]; t['gap'] = b.gap.to_numpy()[i[:, 0]]
-h = t[(t.d <= 5) & t.res_use.notna()].copy(); h['change_usd'] = h.gap * h.res_use        # USD a year
+h = t[(t.d <= 5) & t.res_use.notna()].copy(); h['change_usd'] = h.gap * h.res_use        # USD per year
 H = pd.DataFrame([{'households_million': h.hh.sum() / 1e6, 'gap_mean_usd_mwh': wmean(h.gap, h.hh), 'bill_change_mean_usd': wmean(h.change_usd, h.hh),
                    'bill_change_p10_usd': wquant(h.change_usd, h.hh, 0.1), 'bill_change_median_usd': wquant(h.change_usd, h.hh, 0.5),
                    'bill_change_p90_usd': wquant(h.change_usd, h.hh, 0.9), 'share_who_would_pay_less': h.hh[h.change_usd < 0].sum() / h.hh.sum(),
@@ -144,7 +161,7 @@ H = pd.DataFrame([{'households_million': h.hh.sum() / 1e6, 'gap_mean_usd_mwh': w
                    'share_with_change_under_25usd': h.hh[h.change_usd.abs() < 25].sum() / h.hh.sum()}])
 S.to_csv(os.path.join(OUT, 'node_basis_summary.csv'), index=False)
 
-# ---- matched and unmatched plants of the three markets ----
+# Matched and unmatched plants in the three markets.
 A = pd.read_csv(os.path.join(PROC, 'plants.csv'), dtype={'node': str}); A = A[A.ba.isin(['NYIS', 'ISNE', 'MISO']) & (A.cap_mw >= 25)].copy()
 A['status'] = np.where(A.plant_id.isin(B.plant_id), 'matched', np.where(A.node.notna(), 'node reported, not matched', 'no node reported'))
 tp = tree(t.lat, t.lon); A['hh_5km'] = radius_sum(tp, t.hh, A.lat, A.lon, 5)

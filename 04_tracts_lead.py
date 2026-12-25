@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-DOE LEAD 2022 by tract: households, income, electricity and other energy spending by income band
-Reads the tract file inside each state zip (data_raw/lead) without unzipping
+DOE LEAD data for 2022 by tract: households, income, and spending on electricity and other energy by income band.
+The script reads the tract file directly from each state zip file in data_raw/lead.
 
-Output: data_processed/lead_tract_cells.parquet   tract x income band x tenure x electric heat x building type
-        data_processed/lead_tract.csv             one row per tract, all households and those at or below 80% AMI
+Output:
+    data_processed/lead_tract_cells.parquet   one row for each combination of tract, income band, tenure, electric heating and building type
+    data_processed/lead_tract.csv             one row for each tract, for all households and for those at or below 80% of area median income
 """
 import glob, os, sys, zipfile
 import numpy as np, pandas as pd
@@ -13,15 +14,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import RAW, PROC
 V = ['UNITS', 'HINCP*UNITS', 'ELEP*UNITS', 'GASP*UNITS', 'FULP*UNITS', 'HINCP UNITS', 'ELEP UNITS']
 KEY = ['FIP', 'AMI150', 'TEN', 'elec_heat', 'bld']
+# Income bands at or below 80% of area median income (AMI).
 LOW = ['0-30%', '30-60%', '60-80%']
 
 
 def bld(s):
-    # single-family, mobile home, or multi-unit
+    # Sort buildings into single-family homes, mobile homes and multi-unit buildings.
     return np.select([s.str.contains('1 DETACHED|1 ATTACHED'), s.str.contains('MOBILE|BOAT')], ['single', 'mobile'], 'multi')
 
 
 def cells(f, member=None):
+    """Read one tract file in parts and add up households and spending within each cell."""
     use = ['FIP', 'AMI150', 'TEN', 'TEN-BLD', 'TEN-HFL'] + V
     src = zipfile.ZipFile(f).open(member) if member else f
     out = []
@@ -47,12 +50,15 @@ C.to_parquet(os.path.join(PROC, 'lead_tract_cells.parquet'), index=False)
 
 
 def summary(c, pre=''):
+    """Calculate the number of households, mean income, mean electricity bill and energy burden of each tract."""
     s = c.groupby('geoid')[['units', 'hincp_x_units', 'elep_x_units', 'gasp_x_units', 'fulp_x_units', 'hincp_units', 'elep_units']].sum()
     o = pd.DataFrame(index=s.index)
     o[pre + 'households'] = s.units
-    o[pre + 'income_per_hh'] = s.hincp_x_units / s.hincp_units.where(s.hincp_units > 0)   # means are over the units with data
-    o[pre + 'elec_per_hh'] = s.elep_x_units / s.elep_units.where(s.elep_units > 0)           # USD a year
-    # burden left empty where mean income < 1 USD
+    # Each mean is taken over the households that have data for that item.
+    o[pre + 'income_per_hh'] = s.hincp_x_units / s.hincp_units.where(s.hincp_units > 0)
+    o[pre + 'elec_per_hh'] = s.elep_x_units / s.elep_units.where(s.elep_units > 0)           # USD per year
+    # Burden is energy spending as a percentage of income. It is left empty where the mean income is not above
+    # 1 USD.
     o[pre + 'elec_burden_pct'] = 100 * s.elep_x_units / s.hincp_x_units.where(s.hincp_x_units > s.hincp_units)
     o[pre + 'energy_burden_pct'] = 100 * (s.elep_x_units + s.gasp_x_units + s.fulp_x_units) / s.hincp_x_units.where(s.hincp_x_units > s.hincp_units)
     return o

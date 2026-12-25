@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """
-People near plants from census blocks and block-group centres, beside the tract centres used everywhere else
+Count the people near plants from census blocks and from block-group centres, and compare the counts with tract centres.
 
-Tract centres miss people in large rural tracts (wind, solar). Block group = about a third of a tract, 2020 blocks = about 6 M with people
-Plants at end of 2022, same definitions of a plant as 06_tracts.py. Households = people x households per person of the tract
+Tract centres miss people in large rural tracts, where many wind and solar plants are. A block group is about a third of
+a tract, and about 6 million of the 2020 blocks have residents.
+The plants are those operating at the end of 2022. The script uses ten of the plant definitions of 06_tracts.py. The
+number of households is the number of people multiplied by the tract's households per person.
 
-Output: results/blocks_bands.csv    people and households by distance band, from blocks, block-group and tract centres
-        results/blocks_plants.csv   plants with anyone within 2 and 5 km + share of generation with nobody within 2 and 5 km
+Output:
+    results/blocks_bands.csv    people and households in each distance band, counted from blocks, block-group centres and tract centres
+    results/blocks_plants.csv   number of plants with residents within 2 and 5 km, and share of generation from plants without residents there
 """
 import numpy as np, pandas as pd
 from common import *
@@ -39,7 +42,7 @@ for k, (lab, m) in DEFS.items():
                      'households_blockgroup_m': b.hh[bb == x].sum() / 1e6, 'households_tract_m': t.hh[tb == x].sum() / 1e6})
 B = pd.DataFrame(rows); B.to_csv(os.path.join(OUT, 'blocks_bands.csv'), index=False)
 
-# ---- plants with anyone nearby ----
+# Plants with residents nearby.
 rows = []
 btr, ttr, ktr = tree(b.lat, b.lon), tree(t.lat, t.lon), tree(blk.lat, blk.lon)
 for k, (lab, m) in list(DEFS.items()) + [('gen', ('25 MW or more, generating in the year', (P.cap_mw >= 25) & (P.net_gen_mwh > 0)))]:

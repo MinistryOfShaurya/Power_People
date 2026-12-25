@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """
-Tracts of the 1990 and 2000 censuses and ACS 2006-2010: people, poverty, median household income, people of colour
+Tract tables for the 1990 and 2000 censuses and the ACS 2006-2010, with population, poverty rate, median household
+income and share of people of colour.
 
-Input : data_raw/census_hist (00_download.py hist)
-        1990 STF3A dBase files, 2000 SF3 state files, ACS 2006-2010 summary file (summary level 140)
-Tract location = centre of population. 1990 tracts -> centre of the 2000 tracts they became, weighted by 2000 pop (us2kpop.txt)
-Poverty = share below the line among people with poverty status. People of colour = all but non-Hispanic white
-Income in USD of 1989, 1999, 2010
+Input: data_raw/census_hist, downloaded with "00_download.py hist". It holds the 1990 STF3A dBase files, the 2000 SF3
+state files and the ACS 2006-2010 summary file. Tracts are summary level 140.
 
-Output: data_processed/tracts_hist.parquet   year, geoid, state_fips, lat, lon, pop, poverty_rate, med_hh_income, nonwhite_share
+Each tract is located at its centre of population. A 1990 tract is located at the mean centre of the 2000 tracts that
+it became, weighted by their 2000 population (us2kpop.txt).
+The poverty rate is the share of people below the poverty line among those whose poverty status is known.
+People of colour are all people except non-Hispanic white people.
+Income is in USD of 1989, 1999 and 2010.
+
+Output: data_processed/tracts_hist.parquet, with the columns year, geoid, state_fips, lat, lon, pop, poverty_rate,
+    med_hh_income and nonwhite_share
 """
 import glob, io, json, re, zipfile
 import numpy as np, pandas as pd
@@ -18,9 +23,11 @@ D = os.path.join(RAW, 'census_hist')
 
 
 def dbf(path, keep, sumlev=None):
-    """Columns `keep` of a dBase III file as text, only records of summary level sumlev if given"""
+    """Read the columns `keep` of a dBase III file as text. If sumlev is given, keep only the records of that summary level."""
     b = open(path, 'rb').read()
+    # Number of records, length of the header and length of one record.
     n, hl, rl = int.from_bytes(b[4:8], 'little'), int.from_bytes(b[8:10], 'little'), int.from_bytes(b[10:12], 'little')
+    # The header has 32 bytes for each field. They give its name and its width.
     fields, pos = {}, 1
     for i in range(32, hl - 1, 32):
         if b[i] == 0x0D: break
@@ -34,7 +41,7 @@ def dbf(path, keep, sumlev=None):
 
 
 def tract_code(s):
-    # TRACTBNA as four digits and a two-digit suffix
+    # Write the tract number (TRACTBNA) as four digits followed by a two-digit suffix.
     s = s.str.replace(' ', '', regex=False)
     has = s.str.contains('.', regex=False)
     base = np.where(has, s.str.split('.').str[0], s.str[:4]); suf = np.where(has, s.str.split('.').str[1], s.str[4:6])
@@ -42,12 +49,13 @@ def tract_code(s):
 
 
 def stf3a():
-    """1990 tracts and BNAs (summary level 140) from STF3A segments 01, 14, 22"""
+    """Read the 1990 tracts and block numbering areas (summary level 140) from STF3A segments 01, 14 and 22."""
     ID = ['SUMLEV', 'STATEFP', 'CNTY', 'TRACTBNA']
-    P12 = [f'P012{i:04d}' for i in range(1, 11)]                  # Hispanic origin by race, cell 1 = non-Hispanic white
-    P117 = [f'P117{i:04d}' for i in range(1, 25)]                 # poverty status in 1989 by age, cells 13-24 below the line
+    P12 = [f'P012{i:04d}' for i in range(1, 11)]                  # Hispanic origin by race (cell 1 is non-Hispanic white)
+    P117 = [f'P117{i:04d}' for i in range(1, 25)]                 # poverty status in 1989 by age (cells 13-24 are below the poverty line)
     parts = []
-    for f01 in sorted(glob.glob(os.path.join(D, 'stf3a', 'CD90_3A_*', 'stf301??.dbf'))):      # a CD can hold several states
+    # One CD can hold several states.
+    for f01 in sorted(glob.glob(os.path.join(D, 'stf3a', 'CD90_3A_*', 'stf301??.dbf'))):
         f14, f22 = f01.replace('stf301', 'stf314'), f01.replace('stf301', 'stf322')
         a = dbf(f01, ID + P12, '140'); b = dbf(f14, ID + ['P080A001'], '140'); c = dbf(f22, ID + P117, '140')
         parts.append(a.merge(b, on=ID).merge(c, on=ID))
@@ -60,16 +68,18 @@ def stf3a():
 
 
 def sf3_2000():
-    """2000 tracts (summary level 140) from SF3 files 00001 (P7), 00006 (P53), 00007 (P87)
-    cells in table order and cell order of the variable list"""
+    """Read the 2000 tracts (summary level 140) from SF3 files 00001 (table P7), 00006 (P53) and 00007 (P87).
+    The files have no column names. The position of each cell follows the order of the tables and cells in the variable list."""
     v = json.load(open(os.path.join(D, 'variables_2000.json')))['variables']
+    # For each file: first table, last table, expected number of cells, and the cells to read.
     files = {'00001': (1, 14, 248, ['P007001', 'P007003']), '00006': (51, 67, 250, ['P053001']), '00007': (68, 91, 213, ['P087001', 'P087002'])}
     cols = {}
     for f, (a, b, n, want) in files.items():
         ks = sorted((k for k in v if re.fullmatch(r'P\d{3}[A-Z]?\d{3}', k) and a <= int(k[1:4]) <= b),
                     key=lambda k: (int(k[1:4]), k[4:-3], int(k[-3:])))
         if len(ks) != n: raise RuntimeError(f'SF3 file {f}: {len(ks)} cells in the variable list, {n} expected')
-        cols[f] = {k: 5 + ks.index(k) for k in want}           # five fields before the cells: FILEID STUSAB CHARITER CIFSN LOGRECNO
+        # Five fields come before the cells: FILEID, STUSAB, CHARITER, CIFSN and LOGRECNO.
+        cols[f] = {k: 5 + ks.index(k) for k in want}
     parts = []
     for g in sorted(glob.glob(os.path.join(D, 'sf3_2000', '??geo_uf3.zip'))):
         st = os.path.basename(g)[:2]
@@ -90,7 +100,8 @@ def sf3_2000():
 
 
 def acs2010():
-    """ACS 2006-2010 tracts (summary level 140) from the state summary files, columns from the lookup file"""
+    """Read the ACS 2006-2010 tracts (summary level 140) from the state summary files.
+    The lookup file gives the position of each column."""
     L = pd.read_csv(os.path.join(D, 'acs2010', 'Sequence_Number_and_Table_Number_Lookup.txt'), dtype=str, encoding='latin-1')
     L.columns = [c.strip() for c in L.columns]
     want = {'B03002': [1, 3], 'B17001': [1, 2], 'B19013': [1]}
@@ -102,7 +113,7 @@ def acs2010():
         lines = sorted(int(x) for x in lines if x == int(x))
         ncell = int(re.match(r'\s*(\d+)', r['Total Cells in Table'].dropna().iloc[0]).group(1))
         if lines != list(range(1, ncell + 1)): raise RuntimeError(f'{tab}: line numbers do not run from 1 to {ncell}')
-        for k in cells: seqs.setdefault(seq, {})[f'{tab}_{k:03d}'] = start - 1 + k - 1   # six fields before the cells
+        for k in cells: seqs.setdefault(seq, {})[f'{tab}_{k:03d}'] = start - 1 + k - 1   # six fields come before the cells
     parts = []
     for g in sorted(glob.glob(os.path.join(D, 'acs2010', 'g20105??.txt'))):
         st = os.path.basename(g)[6:8]; rows = []
@@ -124,15 +135,17 @@ def acs2010():
 
 
 def centres_2000():
+    """Read the 2000 centres of population of the tracts."""
     c = pd.read_csv(os.path.join(D, 'tract_pop_2000.txt'), header=None, dtype=str, encoding='latin-1')
     if not c.iloc[0, 0].strip().isdigit(): c = c.iloc[1:]
     c = c.iloc[:, :6]; c.columns = ['st', 'co', 'tr', 'p', 'lat', 'lon']
     c = pd.DataFrame({'geoid': c.st.str.strip().str.zfill(2) + c.co.str.strip().str.zfill(3) + c.tr.str.strip().str.zfill(6),
                       'lat': pd.to_numeric(c.lat, errors='coerce'), 'lon': pd.to_numeric(c.lon, errors='coerce')})
-    return c.dropna()                                     # tracts with no people have no centre
+    return c.dropna()                                     # tracts without residents have no centre
 
 
 def centres_2010():
+    """Read the 2010 centres of population of the tracts."""
     c = pd.read_csv(os.path.join(D, 'CenPop2010_Mean_TR.txt'), dtype=str, encoding='utf-8-sig')
     c.columns = [x.strip().upper() for x in c.columns]
     return pd.DataFrame({'geoid': c.STATEFP.str.zfill(2) + c.COUNTYFP.str.zfill(3) + c.TRACTCE.str.zfill(6),
@@ -140,6 +153,8 @@ def centres_2010():
 
 
 def centres_1990(c2000):
+    """Calculate a centre for each 1990 tract from the centres of the 2000 tracts that it became.
+    The weights are the 2000 population, or the land area if none of those tracts has residents."""
     rows = []
     with open(os.path.join(D, 'us2kpop.txt'), encoding='latin-1') as f:
         for line in f:

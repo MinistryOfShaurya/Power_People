@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """
-Utilities that host generation: price and bill
+Compare the prices and bills of utilities that host power plants with those of other utilities.
 
-Host = utility serving the tract nearest the plant (05_territories.py)
-Capacity and generation hosted vs customers and sales, + share of the utility's power from its own plants (EIA-861)
-Cross-section for YEAR. Panel = utilities reporting every year, utility + state-by-year effects
+The host of a plant is the main utility of the tract nearest to the plant (05_territories.py).
+Hosting is measured by the capacity per customer and the generation relative to sales. The share of the utility's power
+that comes from its own plants (EIA-861) is a further measure.
+The cross-section uses YEAR. The panel uses the utilities that report in every year, with utility effects and
+state-by-year effects.
 
-Output: results/hosting_utilities.csv      utility x state in YEAR
-        results/hosting_groups.csv         price and bill, utilities hosting nothing vs thirds of those hosting some
-        results/hosting_cross_section.csv  log price and log bill on hosting and own generation
-        results/hosting_cross_section_25mw.csv  the same with hosting counted from plants of 25 MW or more only
-        results/hosting_panel.csv          within-utility changes 2001-2024
+Output:
+    results/hosting_utilities.csv           one row for each utility and state in YEAR
+    results/hosting_groups.csv              price and bill of utilities that host no generation, and of three equal groups of those that host some
+    results/hosting_cross_section.csv       regressions of the log price and the log bill on hosting and on own generation
+    results/hosting_cross_section_25mw.csv  the same regressions with hosting counted only from plants of 25 MW or more
+    results/hosting_panel.csv               changes within utilities, 2001-2024
 """
 import numpy as np, pandas as pd
 from common import *
@@ -18,9 +21,11 @@ from common import *
 U = pd.read_csv(os.path.join(PROC, 'utility_year.csv'))
 PY = pd.read_parquet(os.path.join(PROC, 'plant_year.parquet'), columns=['plant_id', 'year', 'state', 'cap_mw', 'mw_fossil', 'mw_wind', 'mw_solar', 'owner_type',
                                                                          'utility_id_eia', 'net_gen_mwh'])
-H = pd.read_csv(os.path.join(PROC, 'plant_utility.csv'), dtype={'geoid': str}).set_index('plant_id').host_utility_id
-PY['host'] = PY.plant_id.map(H)
-PY['own'] = ((PY.owner_type == 'utility') & (PY.utility_id_eia == PY.host)).astype(float)       # the host runs the plant itself
+H = pd.read_csv(os.path.join(PROC, 'plant_utility.csv'), dtype={'geoid': str}).set_index('plant_id')
+# The state is that of the host's customers, which can differ from the state of the plant near a border.
+PY['host'] = PY.plant_id.map(H.host_utility_id); PY['state'] = PY.plant_id.map(H.host_state)
+# Equal to 1 if the host utility runs the plant itself.
+PY['own'] = ((PY.owner_type == 'utility') & (PY.utility_id_eia == PY.host)).astype(float)
 PY['renew_mw'] = PY.mw_wind + PY.mw_solar
 for c in ['cap_mw', 'mw_fossil', 'renew_mw']: PY['own_' + c] = PY[c] * PY.own
 PY['gen'] = PY.net_gen_mwh.fillna(0).clip(lower=0)
@@ -37,7 +42,7 @@ for c in ['host_kw_cust', 'own_kw_cust', 'other_kw_cust']: U['l_' + c] = np.log1
 U['l_gen_ratio'] = np.log1p(U.gen_ratio.clip(upper=50))
 for k in ['coop', 'public']: U['k_' + k] = (U.kind == k).astype(float)
 
-# ---- customers near plants, from the tract table ----
+# Customers near plants, from the tract table.
 t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'), columns=['geoid', 'hh', 'd25', 'pop_density_km2'])
 S = pd.read_parquet(os.path.join(PROC, 'tract_utility_shares.parquet'), columns=['geoid', 'utility_id_eia', 'state', 'share']).merge(t, on='geoid')
 S['w'] = S.hh * S.share
@@ -51,7 +56,8 @@ keep = ['utility_id_eia', 'state', 'name', 'kind', 'short_form', 'res_customers'
         'host_kw_cust', 'own_kw_cust', 'gen_ratio', 'own_gen_share', 'hh_within_5km_share', 'hh_distance_median_km', 'density_median']
 u[keep].to_csv(os.path.join(OUT, 'hosting_utilities.csv'), index=False)
 
-# utilities hosting no generation = one group, the rest split in thirds by generation / sales
+# Utilities that host no generation form one group. The others are split into three equal groups by generation
+# relative to sales.
 q = pd.Series('none', index=u.index, dtype=object); h = u.gen_ratio > 0
 q[h] = pd.qcut(u.gen_ratio[h].rank(method='first'), 3, labels=['lowest third', 'middle third', 'highest third']).astype(str)
 q = pd.Categorical(q, ['none', 'lowest third', 'middle third', 'highest third'], ordered=True)
@@ -62,6 +68,7 @@ Q = u.groupby(q, observed=True).apply(lambda d: pd.Series({
     include_groups=False)
 Q.reset_index(names='group').to_csv(os.path.join(OUT, 'hosting_groups.csv'), index=False)
 
+# Cross-section regressions for YEAR, for each measure of hosting.
 rows = []
 BASE = ['k_coop', 'k_public', 'lcust', 'ld']
 for y, yl in [('lp', 'price'), ('lb', 'bill')]:
@@ -76,7 +83,8 @@ for y, yl in [('lp', 'price'), ('lb', 'bill')]:
                                  'p': r.loc[x, 'p'], 'n': r.attrs['n']})
 X = pd.DataFrame(rows); X.to_csv(os.path.join(OUT, 'hosting_cross_section.csv'), index=False)
 
-# the same with hosting counted from plants of 25 MW or more only (the plants of the distance bands), beside the count from every plant above
+# The same regressions with hosting counted only from plants of 25 MW or more, which are the plants used for
+# the distance bands. The count from every plant is reported next to it.
 PY25 = PY[(PY.year == YEAR) & (PY.cap_mw >= 25)]
 h25 = PY25.groupby(['host', 'state'])[['cap_mw', 'own_cap_mw', 'gen']].sum().reset_index() \
     .rename(columns={'host': 'utility_id_eia', 'cap_mw': 'host_mw_25', 'own_cap_mw': 'own_mw_25', 'gen': 'host_gen_25'})
@@ -101,7 +109,7 @@ for y, yl in [('lp', 'price'), ('lb', 'bill')]:
                                      'utilities_hosting': int((u.host_mw_25 > 0).sum() if suf else (u.host_mw > 0).sum())})
 X25 = pd.DataFrame(rows); X25.to_csv(os.path.join(OUT, 'hosting_cross_section_25mw.csv'), index=False)
 
-# ---- panel: utilities that report in every year ----
+# Panel of the utilities that report in every year.
 full = U[U.short_form != 1].groupby(['utility_id_eia', 'state']).year.nunique()
 P = U.merge(full[full == len(YEARS)].rename('n').reset_index()[['utility_id_eia', 'state']], on=['utility_id_eia', 'state'])
 P['unit'] = P.utility_id_eia.astype(str) + '_' + P.state; P['sy'] = P.state + '_' + P.year.astype(str)
@@ -114,7 +122,7 @@ for y, yl in [('lp', 'price'), ('lb', 'bill')]:
             for x in xs:
                 rows.append({'outcome': yl, 'measure': xl, 'term': x, 'design': 'utility and state-by-year effects', 'weights': wl, 'coef': r.loc[x, 'coef'],
                              'se': r.loc[x, 'se'], 'p': r.loc[x, 'p'], 'n': r.attrs['n'], 'utilities': r.attrs['clusters']})
-# long difference, first 3 years vs last 3
+# Long difference: the mean of the last three years minus the mean of the first three years.
 a = P[P.year <= YEARS[0] + 2].groupby('unit')[['lp', 'lb', 'l_host_kw_cust', 'l_own_kw_cust', 'l_other_kw_cust', 'own_gen_share']].mean()
 b = P[P.year >= YEARS[-1] - 2].groupby('unit')[['lp', 'lb', 'l_host_kw_cust', 'l_own_kw_cust', 'l_other_kw_cust', 'own_gen_share']].mean()
 Dl = (b - a).join(P.drop_duplicates('unit').set_index('unit')[['state', 'res_customers']])

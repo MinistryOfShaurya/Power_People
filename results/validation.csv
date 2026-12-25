@@ -34,10 +34,10 @@ bills,"ACS bill over EIA-861 bill, all households",1.2741329557350294,0.8,1.4,Tr
 bills,correlation of the ACS bill with the LEAD bill across tracts,0.7176555259778251,0.5,1.0,True
 regression,largest gap between the routine and least squares with dummies,1.3027773304585821e-15,0.0,1e-08,True
 regression,largest relative gap between clustered standard errors of the routine and of statsmodels,1.3358203432289883e-12,0.0,1e-06,True
-placebo,"openings, all plants: mean of estimates with random hosts, %",-0.053991152872511036,-0.5,0.5,True
-placebo,"openings, all plants: spread of estimates with random hosts over the reported standard error",1.0510327968587212,0.5,2.0,True
-placebo,"openings, plant operated by the host utility: mean of estimates with random hosts, %",-0.01975850878584035,-0.5,0.5,True
-placebo,"openings, plant operated by the host utility: spread of estimates with random hosts over the reported standard error",1.019628359122805,0.5,2.0,True
+placebo,"openings, all plants: mean of estimates with random hosts, %",0.0710476604833691,-0.5,0.5,True
+placebo,"openings, all plants: spread of estimates with random hosts over the reported standard error",1.0328577217192425,0.5,2.0,True
+placebo,"openings, plant operated by the host utility: mean of estimates with random hosts, %",-0.1255181865517801,-0.5,0.5,True
+placebo,"openings, plant operated by the host utility: spread of estimates with random hosts over the reported standard error",1.013026785718105,0.5,2.0,True
 history,"1990: people in tracts, million",248.709873,246.0,251.0,True
 history,1990: share of people in tracts with a centre,0.9995302397987232,0.995,1.0,True
 history,"1990: poverty rate, weighted by people",0.13262184874223765,0.125,0.137,True
@@ -99,7 +99,7 @@ new sites,"2015-2024: GW of the county series, 12e minus 12d",0.0,-1e-06,1e-06,T
 new sites,"2015-2024: parts of the capacity added sum to the whole, GW",5.684341886080802e-14,-1e-06,1e-06,True
 new sites,"2015-2024: poverty gap from tract centres, 12e minus 12b",0.0,-1e-06,1e-06,True
 new sites,2015-2024: sites with residents within 5 km on blocks minus the block share of 12b,0.0,-1e-09,1e-09,True
-event study,openings: hosts with no other opening within 6 years over all hosts,0.5882352941176471,0.3,0.9,True
+event study,openings: hosts with no other opening within 6 years over all hosts,0.5857988165680473,0.3,0.9,True
 credit,"flat credit per eligible household over credit per paying household, 2 km, 25%",0.9039691888323554,0.8,1.0,True
 credit,"levy of 1 USD/MWh: money paid with the cap plus money above the bills minus the fund, USD billion",4.440892098500626e-16,-0.01,0.01,True
 public power,"public power, endpoint section minus the main allocation, within counties",0.0,-1e-06,1e-06,True
@@ -122,7 +122,7 @@ rate search,"households with a standard schedule, start-year groups minus the ma
 rate search,"PILOT records in force in 2022, 07i minus 07e",0.0,0.0,0.0,True
 rate search,utilities with place-named standard schedules that are mapped in 07f,6.0,6.0,6.0,True
 hosting,"hosting from every plant, second table minus the first, largest difference",0.0,0.0,1e-09,True
-hosting,utilities hosting a plant of 25 MW or more over utilities hosting any plant,0.6101813110181311,0.3,1.0,True
+hosting,utilities hosting a plant of 25 MW or more over utilities hosting any plant,0.6146853146853147,0.3,1.0,True
 plants,plants of 1 MW or more in the plant table,12100.0,12000.0,12200.0,True
 tariffs,records with a distance word or a term in a comment field that the hand review does not cover,0.0,0.0,0.0,True
 tariffs,records with a distance word or a term in a comment field,446.0,300.0,700.0,True

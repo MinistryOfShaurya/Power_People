@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
-Price zones inside a utility: do tracts near a plant sit in cheaper zones?
+Test whether tracts near a plant are in cheaper price zones of their own utility.
 
-Six utilities whose standard residential rate differed by zone in 2022 (URDB, 07e_rate_schedules.py)
-Tract -> zone from data_processed/rate_zones/zone_crosswalk_*.csv (built by hand from each utility's tariff, see data_processed/README.md)
-Zone price = URDB standard bill at 900 kWh a month / 900
+The test uses the six utilities whose standard residential rate differed by zone in 2022 (URDB, 07e_rate_schedules.py).
+The zone of each tract comes from data_processed/rate_zones/zone_crosswalk_*.csv. These files were built by hand from
+the tariff of each utility (see data_processed/README.md).
+The zone price is the URDB standard bill at 900 kWh per month divided by 900.
 
-Output: results/zone_prices.csv      price and households of each zone
-        results/zone_near_far.csv    zone price of households within 2 and 5 km vs beyond 5 km, by utility
-        results/zone_gradients.csv   log zone price on bands, utility (or utility x county) effects, s.e. clustered by county
+Output:
+    results/zone_prices.csv      price and number of households in each zone
+    results/zone_near_far.csv    mean zone price of households within 2 km, within 5 km and beyond 5 km, by utility
+    results/zone_gradients.csv   log zone price by distance band, with utility effects (or utility-by-county effects) and standard
+                                 errors clustered by county
 """
 import re
 import numpy as np, pandas as pd
@@ -20,13 +23,15 @@ ROMAN = {'1': 'I', '2': 'II', '3': 'III'}
 
 
 def zone_of(eid, name):
-    """zone of a URDB schedule name, as labelled in the crosswalk"""
+    """Return the zone in the name of a URDB schedule, written as in the crosswalk files."""
     n = str(name)
     if eid == 13573: m = re.match(r'SC1- Zone ([A-F])$', n); return m.group(1) if m else None
     if eid == 56697: m = re.search(r'Zone\s*(\d)', n); return ROMAN[m.group(1)] if m else None
     if eid == 14328: m = re.search(r'^E-1 .*Baseline Region ([A-Z])$', n); return m.group(1) if m else None
-    if eid == 16609: m = re.match(r'DR - (\w+) Baseline Region$', n); return m.group(1) if m else None     # DR-LI (low income) left out
-    if eid == 11208:                                                                                       # the kWh bins that hold 900 kWh
+    # The low-income schedules (DR-LI) are left out.
+    if eid == 16609: m = re.match(r'DR - (\w+) Baseline Region$', n); return m.group(1) if m else None
+    # Use the schedules whose kWh range includes 900 kWh.
+    if eid == 11208:
         if 'Zone 1 (350 - 1050 kWh)' in n: return 'Zone 1'
         if 'Zone 2 (500 - 1500 kWh)' in n: return 'Zone 2'
         return None
@@ -57,7 +62,7 @@ D['utility'] = D.utility_id_eia.map(SHORT)
 print('tracts with a zone', len(D), '| with a zone price', int(D.price_900.notna().sum()))
 D = D[D.price_900.notna()].copy(); D['lz'] = np.log(D.price_900); D['lz6'] = np.log(D.price_600)
 
-# ---- 1. zone prices and who lives in each zone ----
+# 1. Price of each zone and the households that live in it.
 Z = (D.assign(h2=D.hh * D['s_0-2 km'], h5=D.hh * D.s5).groupby(['utility', 'zone'])
      .agg(price_900=('price_900', 'first'), price_600=('price_600', 'first'), tracts=('geoid', 'size'), households=('hh', 'sum'),
           households_within_2km=('h2', 'sum'), households_within_5km=('h5', 'sum')).reset_index())
@@ -65,7 +70,7 @@ Z['share_of_households'] = Z.households / Z.groupby('utility').households.transf
 Z['share_of_households_within_5km'] = Z.households_within_5km / Z.groupby('utility').households_within_5km.transform('sum')
 Z.to_csv(os.path.join(OUT, 'zone_prices.csv'), index=False)
 
-# ---- 2. inside each utility: zone price of households near plants vs farther ----
+# 2. Within each utility: zone price of households near plants and of households farther away.
 rows = []
 for u, d in D.groupby('utility'):
     p2, p5, pr = wmean(d.price_900, d.hh * d['s_0-2 km']), wmean(d.price_900, d.hh * d.s5), wmean(d.price_900, d.hh * (1 - d.s5))
@@ -77,13 +82,14 @@ NF = pd.DataFrame(rows)
 NF['share_of_us_households_within_5km'] = NF.households_within_5km / (t.hh * t.s5).sum()
 NF.to_csv(os.path.join(OUT, 'zone_near_far.csv'), index=False)
 
-# ---- 3. log zone price on bands ----
+# 3. Log zone price by distance band.
 NEAR = BAND_LABEL[:-1]; XS = ['s_' + k for k in NEAR]
 D['uc'] = D.utility_id_eia.astype(str) + '_' + D.county_fips
 GR = []
 
 
 def grad(d, y, fe, lab, ctrl=('ld', 'li')):
+    """Regress the log zone price on the band shares and the controls, and store the result for each band."""
     d = d.dropna(subset=[y, 'hh', fe] + list(ctrl) + XS)
     r = fe_ols(d, y, XS + list(ctrl), fe=[fe], w='hh', cluster='county_fips')
     for k in NEAR:

@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
 """
-Further checks on the price near plants and on the search of the rate schedules
+Further checks on the price near plants and on the search of the rate schedules.
 
-Same model as 07_gradients.py (Eq. 1), 0-2 km band
-    1. equivalence margin from the wild cluster bootstrap (largest absolute end of the 90% bootstrap-t interval) beside the margin from the
-       clustered standard error, bootstrap p with the null imposed, with and without New York, within states and within counties
-    2. short-form utilities left out, within counties, all tracts and public power
-    3. public power within counties: is the estimate different in counties with public-power residents within 2 km and beyond 25 km?
-       share within 2 km x (county has both ends), then every regressor x (county has both ends)
-Rate schedules (URDB records as in 07e_rate_schedules.py)
-    4. start years and recorded end dates of the records in force in 2022 and of the standard schedules, by households
-    5. the terms that mark a host, over the residential records of every year, and "payment in lieu" with case ignored
-    6. the same terms on the text of the host-benefit programmes of data_processed/host_benefit_programs.csv (what the search would find if a
-       record were worded like the programmes)
-    7. utilities whose concurrent standard schedules name places (results/urdb_zone_schedules.csv), those with rates inside and outside a
-       city, and the ones among them that operate a plant of 25 MW or more
-    8. words for a distance (mile, radius, feet, adjacent, vicinity, dam, power station, kilometre, reservoir) on the name and description of
-       the records in force in 2022, and every term on their three comment fields, which list the riders of a rate. Every matched record
-       was read and given one category (data_processed/urdb_distance_term_review.csv)
+The price checks use the model of 07_gradients.py (Eq. 1) and the 0-2 km band:
+    1. The equivalence margin from the wild cluster bootstrap (the larger absolute end of the 90% bootstrap-t interval), next to the
+       margin from the clustered standard error, and the bootstrap p-value with the null hypothesis imposed. Each is calculated with
+       and without New York, within states and within counties.
+    2. The estimates without the utilities that file the short form, for all tracts and for public power.
+    3. Whether the estimate for public power within counties differs between counties that have public-power residents both within 2 km
+       and beyond 25 km and the other counties. The first model interacts only the share within 2 km with this county type. The second
+       model interacts every regressor with it.
 
-Output: results/price_checks.csv             0-2 km estimate, intervals, margins and p values by check
-        results/public_power_interaction.csv difference in the public-power estimate between counties with both ends and the others
-        results/urdb_dates.csv               start years and end dates
-        results/urdb_term_checks.csv         terms over every year and on the programme texts
-        results/urdb_place_rates.csv         place-named standard schedules by utility, inside and outside rates
-        results/urdb_distance_terms.csv      distance words and comment fields: records matched and what they are
+The checks on the rate schedules use the URDB records of 07e_rate_schedules.py:
+    4. Start years and recorded end dates of the records in force in 2022 and of the standard schedules, weighted by households.
+    5. The host terms in the residential records of every year, and "payment in lieu" with upper and lower case treated as the same.
+    6. The same terms in the text of the host-benefit programmes (data_processed/host_benefit_programs.csv). This shows what the
+       search would find if a record used the wording of the programmes.
+    7. Utilities with several standard schedules in force that name places (results/urdb_zone_schedules.csv), those among them with
+       rates inside and outside a city, and those that operate a plant of 25 MW or more.
+    8. Words for a distance (mile, radius, feet, adjacent, vicinity, dam, power station, kilometre, reservoir) in the name and
+       description of the records in force in 2022, and every term in their three comment fields, which list the riders of a rate.
+       Every record that matched was read and given one category (data_processed/urdb_distance_term_review.csv).
+
+Output:
+    results/price_checks.csv              estimate for 0-2 km with intervals, margins and p-values, by check
+    results/public_power_interaction.csv  difference in the public-power estimate between the two types of county
+    results/urdb_dates.csv                start years and end dates
+    results/urdb_term_checks.csv          terms found in the records of every year and in the programme texts
+    results/urdb_place_rates.csv          standard schedules that name a place, by utility, with the rates inside and outside
+    results/urdb_distance_terms.csv       words for a distance and comment fields: number of records matched and what they are
 """
 import re, warnings
 import numpy as np, pandas as pd
@@ -49,6 +53,7 @@ rows = []
 
 
 def est(d, check, sample, fe, x=N0, X=XS, boot=True):
+    """Estimate the model for one sample. Store the estimate and, if `boot` is True, the bootstrap intervals and margins."""
     r = fe_ols(d, 'lp', X, fe=[FE[fe]], w='hh', cluster='state', arrays=True)
     b, se = 100 * r.loc[x, 'coef'], 100 * r.loc[x, 'se']
     row = {'check': check, 'sample': sample, 'fixed_effects': fe, 'term': x.replace('b_', ''), 'coef_0_2': b, 'se_0_2': se, 'p_0_2': r.loc[x, 'p'],
@@ -62,7 +67,7 @@ def est(d, check, sample, fe, x=N0, X=XS, boot=True):
     return r
 
 
-# ---- 1. margins and p values with and without New York ----
+# 1. Margins and p-values with and without New York.
 for fe in FE:
     est(t, 'with and without New York', 'all tracts', fe)
     est(t[t.st != 'NY'], 'with and without New York', 'all tracts, New York left out', fe)
@@ -70,7 +75,7 @@ pp = t[t.kind == 'public']
 est(pp, 'with and without New York', 'public power', 'county')
 est(pp[pp.st != 'NY'], 'with and without New York', 'public power, New York left out', 'county')
 
-# ---- 2. short-form utilities left out ----
+# 2. Estimates without the short-form utilities.
 full = t[t.short_form != 1]
 for fe in FE:
     est(full, 'short-form utilities left out', 'all tracts', fe)
@@ -78,7 +83,8 @@ for fe in FE:
 print('households of short-form utilities:', round(100 * wmean(t.short_form == 1, t.hh), 2), '% of all,',
       round(100 * wmean(pp.short_form == 1, pp.hh), 2), '% of public power,', round(100 * wmean(pp.short_form == 1, pp.hh * pp[N0]), 2), '% of public power within 2 km')
 
-# ---- 3. public power: counties with both ends against the others ----
+# 3. Public power: counties with residents both within 2 km and beyond 25 km, compared with the other
+# counties.
 cc = pp.dropna(subset=['lp', 'state', 'county_fips'] + XS)
 cc = cc[np.isfinite(cc[['lp'] + XS]).all(axis=1)].copy()
 g = cc.groupby('county_fips'); both = (g[N0].max() > 0) & (g[FAR].max() > 0)
@@ -101,15 +107,17 @@ D = pd.DataFrame(D); D.to_csv(os.path.join(OUT, 'public_power_interaction.csv'),
 R = pd.DataFrame(rows); R.to_csv(os.path.join(OUT, 'price_checks.csv'), index=False)
 print(R.round(3).to_string(index=False)); print(D.round(3).to_string(index=False))
 
-# ---- 4. dates of the rate records ----
+# 4. Dates of the rate records.
 u = pd.read_csv(os.path.join(RAW, 'urdb', 'usurdb.csv.gz'), low_memory=False)
 r = u[(u.sector == 'Residential') & u.eiaid.notna()].copy(); r['eiaid'] = r.eiaid.astype(int)
-for c in ['startdate', 'enddate']: r[c] = pd.to_datetime(r[c], errors='coerce').dt.normalize()       # calendar days, as in 07e
+# Keep only the date, as in 07e_rate_schedules.py.
+for c in ['startdate', 'enddate']: r[c] = pd.to_datetime(r[c], errors='coerce').dt.normalize()
 succ = r[r.supersedes.notna()].groupby('supersedes').startdate.min()
 r['superseded'] = r.label.map(succ)
 r['end_eff'] = r[['enddate']].assign(s=r.superseded - pd.Timedelta(days=1)).min(axis=1)
 a0, a1 = pd.Timestamp(f'{YEAR}-01-01'), pd.Timestamp(f'{YEAR}-12-31')
-days = ((r.end_eff.fillna(a1).clip(upper=a1) - r.startdate.clip(lower=a0)).dt.days + 1).clip(lower=0)       # days in force in the year, as in 07e
+# Number of days in the year on which each record is in force, as in 07e_rate_schedules.py.
+days = ((r.end_eff.fillna(a1).clip(upper=a1) - r.startdate.clip(lower=a0)).dt.days + 1).clip(lower=0)
 r22 = r[days > 0].copy()
 GROUPS = [('before 2016', -np.inf, 2015), ('2016-2018', 2016, 2018), ('2019-2022', 2019, 2022)]
 days_rec = ((r.enddate.fillna(a1).clip(upper=a1) - r.startdate.clip(lower=a0)).dt.days + 1).clip(lower=0)
@@ -121,7 +129,7 @@ Dt = [{'what': 'records in force some day of 2022', 'value': len(r22)},
       {'what': 'median start year, records in force in 2022', 'value': float(r22.startdate.dt.year.median())}]
 for lab, lo, hi in GROUPS:
     Dt.append({'what': 'share of records in force in 2022 that started ' + lab, 'value': float(r22.startdate.dt.year.between(lo, hi).mean())})
-# standard schedule of the main utility of each tract (07e_rate_schedules.py), by households
+# Standard schedule of the main utility of each tract (07e_rate_schedules.py), weighted by households.
 B = pd.read_csv(os.path.join(OUT, 'urdb_standard_bill_2022.csv'))
 B = B[B.main == True].drop_duplicates(['utility_id_eia', 'state'])  # noqa: E712
 m = t[['geoid', 'utility_id_eia', 'st', 'hh', N0, 'kind']].merge(B[['utility_id_eia', 'state', 'start_year']], left_on=['utility_id_eia', 'st'],
@@ -134,13 +142,15 @@ for wl, w in [('all households', t.hh.to_numpy()), ('households within 2 km', (t
     Dt.append({'what': f'median start year of the standard schedule, {wl}', 'value': wmedian(m.start_year[has], w[has])})
 pd.DataFrame(Dt).to_csv(os.path.join(OUT, 'urdb_dates.csv'), index=False)
 
-# ---- 5. host terms over every year ----
+# 5. Host terms in the records of every year.
 rule = pd.read_csv(os.path.join(OUT, 'urdb_search_rule.csv')); rule = rule[rule.part.str.startswith('term: ')]
 TERMS = dict(zip(rule.part.str[6:], rule.rule))
-HOST = ['host', 'generating station', 'nuclear', 'solar farm', 'community benefit', 'good neighbor', 'proximity']     # terms other than plant, wind, credit, discount
+# All terms except plant, wind, credit, discount and PILOT.
+HOST = ['host', 'generating station', 'nuclear', 'solar farm', 'community benefit', 'good neighbor', 'proximity']
 
 
 def hits(s, pat, case=False):
+    """Return True where the text contains the pattern. Upper and lower case are treated as the same unless `case` is True."""
     return s.fillna('').str.contains(pat, regex=True, flags=0 if case else re.I)
 
 
@@ -150,12 +160,12 @@ for k in TERMS:
     Tm.append({'text': 'residential records of every year', 'term': k, 'records': int(hits(text, TERMS[k], k == 'PILOT').sum()), 'of': len(r)})
 Tm.append({'text': 'residential records of every year', 'term': 'any of: ' + ', '.join(HOST),
            'records': int(pd.concat([hits(text, TERMS[k]) for k in HOST], axis=1).any(axis=1).sum()), 'of': len(r)})
-# PILOT is matched as written; "payment in lieu" with case ignored
+# Match PILOT only in capital letters, but match "payment in lieu" in upper or lower case.
 Tm.append({'text': 'records in force in 2022', 'term': 'PILOT as written, or payment in lieu with case ignored',
            'records': int((hits(text22, r'\bPILOT\b', True) | hits(text22, r'payments? in lieu')).sum()), 'of': len(r22)})
 Tm.append({'text': 'records in force in 2022', 'term': 'PILOT (rule of 07e_rate_schedules.py)', 'records': int(hits(text22, TERMS['PILOT'], True).sum()), 'of': len(r22)})
 
-# ---- 6. the terms on the text of the host-benefit programmes ----
+# 6. The same terms in the text of the host-benefit programmes.
 Pg = pd.read_csv(os.path.join(PROC, 'host_benefit_programs.csv'))
 ptxt = Pg[['program', 'recipients', 'amount', 'legal_basis']].fillna('').agg(' '.join, axis=1)
 for k in TERMS:
@@ -166,13 +176,14 @@ for cat in sorted(Pg.category.dropna().unique()):
     Tm.append({'text': f'host-benefit programmes of category {cat}', 'term': 'any term', 'records': int(anyh[Pg.category == cat].sum()), 'of': int((Pg.category == cat).sum())})
 pd.DataFrame(Tm).to_csv(os.path.join(OUT, 'urdb_term_checks.csv'), index=False)
 
-# ---- 7. place-named standard schedules ----
+# 7. Standard schedules that name a place.
 Z = pd.read_csv(os.path.join(OUT, 'urdb_zone_schedules.csv'))
 INSIDE = r'inside|within (the )?(city|corporate|town|village)|\bin[- ]city\b|\burban\b|\bcity\b(?!.*outside)'
 OUTSIDE = r'outside|beyond (the )?(city|corporate|town|village)|\brural\b|out[- ]of[- ]city|suburban'
 Z['outside'] = hits(Z.name, OUTSIDE); Z['inside'] = hits(Z.name, INSIDE) & ~Z.outside
 PL = pd.read_csv(os.path.join(PROC, 'plants.csv'))
-op = PL[PL.cap_mw >= 25].groupby('utility_id_eia').agg(plants_25mw=('plant_id', 'nunique'), mw=('cap_mw', 'sum'))      # operator of plants of 25 MW or more
+# Operators of plants of 25 MW or more.
+op = PL[PL.cap_mw >= 25].groupby('utility_id_eia').agg(plants_25mw=('plant_id', 'nunique'), mw=('cap_mw', 'sum'))
 kind = pd.read_csv(os.path.join(PROC, 'utility_year.csv'), usecols=['utility_id_eia', 'state', 'year', 'kind', 'res_customers']).query('year == @YEAR')
 Zr = []
 for (eid, st), d in Z.groupby(['eiaid', 'state']):
@@ -187,16 +198,19 @@ Zr = pd.DataFrame(Zr); Zr['outside_over_inside_pct'] = 100 * (Zr.price_outside /
 Zr.to_csv(os.path.join(OUT, 'urdb_place_rates.csv'), index=False)
 io = Zr[Zr.price_inside.notna() & Zr.price_outside.notna()]
 
-# ---- 8. words for a distance, and every term on the comment fields ----
+# 8. Words for a distance, and every term in the comment fields.
 DIST = {'mile': r'\bmiles?\b', 'radius': r'\bradius\b', 'feet': r'\b(feet|foot|ft)\b', 'adjacent': r'adjacent|adjoining|abutting', 'vicinity': r'vicinity',
         'dam': r'\bdams?\b', 'power station': r'power (station|house|plant)|powerhouse', 'kilometre': r'\b(km|kilomet(er|re)s?)\b',
         'reservoir': r'reservoir|hydro(electric)? project'}
 COMM = ['basicinformationcomments', 'energycomments', 'demandcomments']          # free text on the riders and adjustments of a record
 ctxt = r22[COMM].fillna('').agg(' '.join, axis=1)
 ALLT = {**TERMS, **DIST}
-d_nd = pd.concat([hits(text22, DIST[k]).rename(k) for k in DIST], axis=1)                         # distance words, name and description
-t_cm = pd.concat([hits(ctxt, ALLT[k], k == 'PILOT').rename(k) for k in ALLT], axis=1)             # every term, comment fields
-old = pd.concat([hits(text22, TERMS[k], k == 'PILOT') for k in TERMS], axis=1).any(axis=1)        # the records found by 07e_rate_schedules.py
+# Words for a distance in the name and description.
+d_nd = pd.concat([hits(text22, DIST[k]).rename(k) for k in DIST], axis=1)
+# Every term in the comment fields.
+t_cm = pd.concat([hits(ctxt, ALLT[k], k == 'PILOT').rename(k) for k in ALLT], axis=1)
+# Records that the search in 07e_rate_schedules.py already found.
+old = pd.concat([hits(text22, TERMS[k], k == 'PILOT') for k in TERMS], axis=1).any(axis=1)
 found = d_nd.any(axis=1) | t_cm.any(axis=1)
 Ds = [{'field': 'comment fields', 'term': 'records with any text in a comment field', 'records': int((ctxt.str.strip() != '').sum())}]
 Ds += [{'field': 'name and description', 'term': k, 'records': int(d_nd[k].sum())} for k in DIST]

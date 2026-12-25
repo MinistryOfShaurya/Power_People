@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """
-Residential rate schedules (OpenEI Utility Rate Database, URDB) against the tract table
+Compare residential rate schedules from the OpenEI Utility Rate Database (URDB) with distance to plants.
 
-Standard residential bill at 900 and 600 kWh a month, 2022, for the main utility of each tract
-    flat use over the hours of each month, fixed and minimum charges included, demand charges and taxes left out
-Then the same distance model as 07_gradients.py (Eq. 1) with the tariff price in place of the EIA-861 price
+The script calculates the standard residential bill at 900 and 600 kWh per month in 2022 for the main utility of each
+tract. Electricity use is spread evenly over the hours of each month. Fixed and minimum charges are included, and demand
+charges and taxes are left out. The distance model of 07_gradients.py (Eq. 1) is then run with this tariff price in place
+of the EIA-861 price.
 
-Output: results/urdb_counts.csv            schedules in force in 2022
-        results/urdb_host_terms.csv        schedules naming a place, a plant, a host or a credit, and what the named ones are (hand review)
-        results/urdb_search_rule.csv       the search behind it: records, fields, dates and the pattern of each term
-        results/urdb_standard_bill_2022.csv  standard schedule and bill of each utility x state
-        results/urdb_coverage.csv          share of households (all, within 2 km, within 5 km) with a standard schedule
-        results/urdb_vs_eia861.csv         tariff price at 900 kWh vs EIA-861 average price, by sample
-        results/urdb_gradients.csv         tariff and EIA-861 price on bands, by sample
-        results/urdb_composition.csv       why current schedules give a smaller county estimate: which counties and owner types identify it
-        results/urdb_loso.csv              tariff sample, within states, each state left out
-        results/urdb_zone_schedules.csv    standard schedules of utilities with 2+ concurrent schedules that name a place (read by 07f)
+Output:
+    results/urdb_counts.csv              number of schedules in force in 2022
+    results/urdb_host_terms.csv          number of schedules that name a place, plant, host or credit, and what the named items are (read by hand)
+    results/urdb_search_rule.csv         rule of that search: records, fields, dates and the pattern for each term
+    results/urdb_standard_bill_2022.csv  standard schedule and bill of each utility in each state
+    results/urdb_coverage.csv            share of households with a standard schedule (all, within 2 km, within 5 km)
+    results/urdb_vs_eia861.csv           tariff price at 900 kWh compared with the EIA-861 average price, by sample
+    results/urdb_gradients.csv           tariff price and EIA-861 price by distance band, by sample
+    results/urdb_composition.csv         why the more recent schedules give a smaller county estimate: the counties and owner types that identify it
+    results/urdb_loso.csv                tariff sample within states, with each state left out
+    results/urdb_zone_schedules.csv      standard schedules of utilities with two or more schedules in force that name a place (read by 07f)
 """
 import re, json, calendar, warnings
 import numpy as np, pandas as pd
@@ -24,16 +26,18 @@ from common import *
 warnings.filterwarnings('ignore', message='This pattern is interpreted as a regular expression')
 URI = 'https://apps.openei.org/USURDB/rate/view/'
 
-# ---- 1. residential records and the dates they are in force ----
+# 1. Residential records and the dates when they are in force.
 u = pd.read_csv(os.path.join(RAW, 'urdb', 'usurdb.csv.gz'), low_memory=False)
 r = u[(u.sector == 'Residential') & u.eiaid.notna()].copy(); r['eiaid'] = r.eiaid.astype(int)
-for c in ['startdate', 'enddate']: r[c] = pd.to_datetime(r[c], errors='coerce').dt.normalize()       # calendar days, the hour of the stamp dropped
-# a record ends, at the latest, the day before the record that supersedes it starts
+# Keep only the date and drop the time of day.
+for c in ['startdate', 'enddate']: r[c] = pd.to_datetime(r[c], errors='coerce').dt.normalize()
+# A record ends no later than the day before the start of the record that replaces it.
 succ = r[r.supersedes.notna()].groupby('supersedes').startdate.min()
 r['end_eff'] = r[['enddate']].assign(s=r.label.map(succ) - pd.Timedelta(days=1)).min(axis=1)
 
 
 def days_in(d, y):
+    """Return the number of days of year y on which each record is in force."""
     a, b = pd.Timestamp(f'{y}-01-01'), pd.Timestamp(f'{y}-12-31')
     s = d.startdate.clip(lower=a); e = d.end_eff.fillna(b).clip(upper=b)
     return ((e - s).dt.days + 1).clip(lower=0)
@@ -42,12 +46,14 @@ def days_in(d, y):
 r['days_2022'] = days_in(r, 2022)
 a0, a1 = pd.Timestamp('2022-01-01'), pd.Timestamp('2022-12-31')
 r['dist_2022'] = np.where(r.days_2022 > 0, 0, np.where(r.startdate > a1, (r.startdate - a1).dt.days, (a0 - r.end_eff).dt.days)).astype(float)
-r.loc[r.startdate.isna(), 'dist_2022'] = np.nan       # days between the record and 2022, 0 = in force some day of 2022
+# dist_2022 is the number of days between the record and 2022. It is 0 if the record is in force on any day of
+# 2022.
+r.loc[r.startdate.isna(), 'dist_2022'] = np.nan
 r['start_year'] = r.startdate.dt.year
 r['nname'] = r.name.fillna('').str.lower().str.replace(r'[^a-z0-9]+', ' ', regex=True).str.strip()
 r22 = r[r.dist_2022 == 0].copy()
 
-# ---- 2. schedules that name a place, a plant, a host or a credit ----
+# 2. Schedules that name a place, a plant, a host or a credit.
 GEO = (r"\bzones?\b|territor|\bregions?\b|\barea\b|rate area|district|division|baseline|\bcity\b|\btowns?\b|count(y|ies)\b|township|village|borough|"
        r"(inside|outside|within|beyond)\s+(the\s+)?(city|corporate|town|village)?\s*limits|\binside\b|\boutside\b|\burban\b|\brural\b|island")
 TERMS = {'host': r'\bhost', 'plant': r'\bplants?\b', 'generating station': r'generating station', 'nuclear': r'nuclear', 'wind': r'\bwind\b',
@@ -56,13 +62,15 @@ TERMS = {'host': r'\bhost', 'plant': r'\bplants?\b', 'generating station': r'gen
 
 
 def hits(s, pat, case=False):
+    """Return True where the text contains the pattern. Upper and lower case are treated as the same unless `case` is True."""
     return s.fillna('').str.contains(pat, regex=True, flags=0 if case else re.I)
 
 
 r22['geo_in_name'] = hits(r22.name, GEO); r22['geo_in_desc'] = hits(r22.description, GEO)
 for k, p in TERMS.items(): r22['h_' + k] = hits(r22.name, p, k == 'PILOT') | hits(r22.description, p, k == 'PILOT')
 r22['host_any'] = r22[['h_' + k for k in TERMS]].any(axis=1)
-# every record with a term was read by hand (data_processed/urdb_host_term_review.csv, one category each)
+# Every record with one of the terms was read by hand and given one category
+# (data_processed/urdb_host_term_review.csv).
 rev = pd.read_csv(os.path.join(PROC, 'urdb_host_term_review.csv'))
 named = r22[r22.host_any]
 cats = (URI + named.label).map(rev.drop_duplicates('uri').set_index('uri').cat)
@@ -82,16 +90,17 @@ rule = [{'part': 'source', 'rule': 'OpenEI Utility Rate Database, data_raw/urdb/
 rule += [{'part': 'term: ' + k, 'rule': p} for k, p in TERMS.items()] + [{'part': 'place in name or description', 'rule': GEO}]
 pd.DataFrame(rule).to_csv(os.path.join(OUT, 'urdb_search_rule.csv'), index=False)
 
-# ---- 3. bill of every record at 900 and 600 kWh a month ----
+# 3. Bill of every record at 900 and 600 kWh per month.
 PER = sorted({int(m.group(1)) for c in r.columns for m in [re.match(r'energyratestructure/period(\d+)/', c)] if m})
 TIER = sorted({int(m.group(1)) for c in r.columns for m in [re.match(r'energyratestructure/period\d+/tier(\d+)', c)] if m})
+# Days, weekdays and weekend days in each month of 2022.
 DAYS = np.array([calendar.monthrange(2022, m)[1] for m in range(1, 13)])
 WD = np.array([sum(1 for d in range(1, DAYS[m - 1] + 1) if calendar.weekday(2022, m, d) < 5) for m in range(1, 13)]); WE = DAYS - WD
-DAY_MONTH = 365 / 12                                  # $/day charges x 30.4
+DAY_MONTH = 365 / 12                                  # average days per month, used to convert daily charges to monthly charges
 
 
 def structure(row):
-    """{period: [(tier max, rate + adjustment, unit), ...]}"""
+    """Read the energy rates of a record. Return a dictionary that gives the tiers of each period as (upper limit, rate plus adjustment, unit)."""
     out = {}
     for p in PER:
         tiers = []
@@ -105,6 +114,7 @@ def structure(row):
 
 
 def sched(s):
+    """Read an hourly schedule as a table of 12 months by 24 hours. Return None if it cannot be read."""
     try:
         a = np.array(json.loads(s), int); return a if a.shape == (12, 24) else None
     except Exception:
@@ -112,7 +122,8 @@ def sched(s):
 
 
 def energy_cost(tiers, q, days):
-    """cost of q kWh in a month through the tiers of one period (tier maxima cumulative, 'kWh daily' x days)"""
+    """Return the cost of q kWh in a month under the tiers of one period.
+    The upper limits of the tiers are cumulative. Limits in 'kWh daily' are multiplied by the number of days."""
     cost, lo = 0.0, 0.0
     for i, (mx, rate, unit) in enumerate(tiers):
         unit = unit if isinstance(unit, str) else 'kWh'
@@ -124,7 +135,8 @@ def energy_cost(tiers, q, days):
 
 
 def bill(row, q):
-    """mean monthly bill (USD) at q kWh every month of 2022, use spread evenly over the hours of the month"""
+    """Return the mean monthly bill (USD) at q kWh in every month of 2022, with use spread evenly over the hours of the month.
+    The second value gives the reason if the bill cannot be calculated."""
     st = structure(row); wd, we = sched(row.energyweekdayschedule), sched(row.energyweekendschedule)
     if not st: return np.nan, 'no energy rates'
     if wd is None: wd = np.zeros((12, 24), int) if len(st) == 1 else None
@@ -148,11 +160,13 @@ def bill(row, q):
 
 
 def tou(row):
+    """Return True if the rate changes with the hour of the day (time of use)."""
     f = lambda a: a is not None and any(len(set(a[m])) > 1 for m in range(12))
     return f(sched(row.energyweekdayschedule)) or f(sched(row.energyweekendschedule))
 
 
-# schedules a household opts into (time of use, EV, net metering, low income, heating, closed, ...)
+# Words that mark schedules a household has to choose or qualify for (time of use, electric vehicles, net
+# metering, low income, heating, closed and others).
 OPTIONAL = (r"time[- ]of[- ](use|day)|\btou\b|\btod\b|\bev\b|electric vehicle|plug[- ]in|net[- ]meter|\bnem\b|demand|optional|experimental|pilot|"
             r"low[- ]income|\bcare\b|\bfera\b|assistance|senior|medical|life[- ]support|employee|retired|controlled|off[- ]peak|on[- ]peak|peak time|critical peak|"
             r"water heat|heat pump|space heat|electric heat|heating|all[- ]electric|dual[- ]fuel|interruptible|load (management|control)|renewable|green|"
@@ -175,7 +189,8 @@ ST_RE = re.compile(r'\b(' + '|'.join(sorted(NAME2AB, key=len, reverse=True)) + r
 
 
 def state_of(util, name):
-    """state of a schedule: '(Utah)' or ' - Minnesota' at the end of the utility or schedule name, else one state named in the name"""
+    """Find the state of a schedule. Look first for '(Utah)' or ' - Minnesota' at the end of the utility or schedule name.
+    Otherwise, use the state named in the text if there is exactly one."""
     for s in [util, name]:
         m = re.search(r'\(([A-Za-z .]+)\)\s*$', s) or re.search(r'\s-\s([A-Za-z .]+)$', s)
         if m and m.group(1).strip() in NAME2AB: return NAME2AB[m.group(1).strip()]
@@ -188,7 +203,7 @@ def state_of(util, name):
 
 
 def bin_fit(n, q=900):
-    """+3 if a name that states a monthly kWh range holds q, -3 if it states one that does not"""
+    """Return +3 if the name gives a monthly kWh range that includes q, -3 if the range does not include q, and 0 if no range is given."""
     n = n.lower(); f = lambda x: float(x.replace(',', ''))
     m = re.search(r'(\d[\d,]*)\s*-\s*(\d[\d,]*)\s*kwh', n)
     if m: return 3 if f(m.group(1)) <= q <= f(m.group(2)) else -3
@@ -210,14 +225,17 @@ for q in (900, 600):
     b = [bill(row, q) for _, row in A.iterrows()]
     A[f'bill_{q}'] = [x[0] for x in b]; A[f'why_not_{q}'] = [x[1] for x in b]
     A[f'price_{q}'] = 100 * A[f'bill_{q}'] / q
-PLAUS = (4, 80)                                       # cents per kWh at 900 kWh; outside = unit error, missing adjustment or zero rate
+# Plausible range in cents per kWh at 900 kWh. Prices outside it come from unit errors, missing adjustments or
+# zero rates.
+PLAUS = (4, 80)
 A['computable'] = A.bill_900.notna() & A.price_900.between(*PLAUS)
 A['score'] = (2 * hits(A.name, r'residen|domestic') + hits(A.name, r'service|standard|general|regular|basic|single[- ]phase')
               + A.servicetype.isin(['Bundled', 'Delivery with Standard Offer'])).astype(int) + A.name.fillna('').map(bin_fit)
 A['name_len'] = A.name.fillna('').str.len()
 A['standard'] = A.computable & ~A.delivery_only & ((A.is_default == True) | (~A.optional_name & ~A.tou & ~A.has_demand))  # noqa: E712
 
-# one record per schedule in force in 2022 (utility, name, service type): the record in force the most days of 2022
+# Keep one record for each schedule in force in 2022 (same utility, name and service type): the one in force
+# on the most days of 2022.
 S = A[A.dist_2022 == 0].sort_values(['eiaid', 'nname', 'servicetype', 'days_2022', 'startdate'], ascending=[True, True, True, False, False])
 S = S.drop_duplicates(['eiaid', 'utility', 'nname', 'servicetype']).copy()
 pd.DataFrame([
@@ -229,13 +247,21 @@ pd.DataFrame([
     {'what': 'utilities with a schedule in force in 2022', 'n': S.eiaid.nunique()},
 ]).to_csv(os.path.join(OUT, 'urdb_counts.csv'), index=False)
 
-# ---- 4. the standard schedule of each utility x state of the tracts ----
-# 1. plausible bill, not delivery-only (unless nothing else)  2. a schedule marked is_default, else
-# 3. not optional by name, no time-of-use periods, no demand charge  4. highest score (residential, standard, bundled, kWh range), most days in 2022
-# main sample = 2 or 3 found. Else the nearest standard version within two years of 2022 (extended sample)
+# 4. The standard schedule of each utility in each state.
+# The schedule is chosen in this order:
+# 1. Keep schedules with a plausible bill that are not delivery-only. Delivery-only schedules are used if
+# there are no others.
+# 2. Take the schedules marked is_default, if there are any.
+# 3. Otherwise, take the schedules that are not optional by name and have no time-of-use periods and no demand
+# charge.
+# 4. Among these, take the highest score (residential, standard, bundled, kWh range), then the most days in
+# force in 2022.
+# The main sample contains the utilities for which step 2 or step 3 finds a schedule. For the others, the
+# extended sample uses the nearest standard version within two years of 2022.
 
 
 def pick(g):
+    """Choose the standard schedule from the schedules of one utility. Return the schedule and the rule that selected it."""
     c = g[g.computable]
     if c.empty: return None, 'no plausible schedule'
     d = c[~c.delivery_only]; flag = ''
@@ -251,7 +277,7 @@ def pick(g):
 
 
 def restrict(g, st, multi):
-    """schedules of the state, if the utility works in several states"""
+    """If the utility works in several states, keep only the schedules of state st."""
     if not multi: return g, 'utility in one state'
     gs = g[g.sched_state == st]
     if len(gs): return gs, 'state named'
@@ -291,7 +317,7 @@ B['price_900_main'] = B.price_900.where(B.main); B['price_600_main'] = B.price_6
 B['price_900_ext'] = B.price_900_main.fillna(B.near_price_900)
 B.to_csv(os.path.join(OUT, 'urdb_standard_bill_2022.csv'), index=False)
 
-# ---- 5. tracts: households covered ----
+# 5. Tracts: share of households covered.
 BB = pd.read_parquet(os.path.join(PROC, 'tract_block_bands.parquet')).set_index('geoid')
 cen = band(t.d25).astype(str)
 for k in BAND_LABEL: t['s_' + k] = t.geoid.map(BB[f'd25_{k}']).fillna((cen == k).astype(float))
@@ -312,18 +338,19 @@ for grp, d in [('all', t)] + [(k, t[t.kind == k]) for k in ['iou', 'coop', 'publ
                     'tracts_main': int(d.matched.sum()), 'utilities_main': d.utility_id_eia[d.matched].nunique()})
 pd.DataFrame(cov).to_csv(os.path.join(OUT, 'urdb_coverage.csv'), index=False)
 
-# ---- 6. tariff price vs EIA-861 average price ----
+# 6. Tariff price compared with the EIA-861 average price.
 UY = pd.read_csv(os.path.join(PROC, 'utility_year.csv'))
 UY = UY[UY.year == 2022][['utility_id_eia', 'state', 'res_price', 'res_customers', 'res_use', 'kind', 'choice_share']]
 E = B.merge(UY, on=['utility_id_eia', 'state'], how='left')
 E['ratio_900'] = E.price_900 / E.res_price
-E['use_month_kwh'] = 1000 * E.res_use / 12                 # res_use = MWh per customer and year
+E['use_month_kwh'] = 1000 * E.res_use / 12                 # res_use is in MWh per customer per year
 Ai = A.set_index('label')
 E['price_at_use'] = [100 * bill(Ai.loc[l.replace(URI, '')], q)[0] / q if m and pd.notna(q) and q > 0 else np.nan
                      for l, q, m in zip(E.uri.fillna(''), E.use_month_kwh, E.main)]
 
 
 def compare(d, tag):
+    """Compare the tariff price with the EIA-861 price for one sample of utilities."""
     w = d.res_customers.fillna(0)
     return {'sample': tag, 'pairs': len(d), 'customers_m': w.sum() / 1e6, 'pearson_logs': np.log(d.price_900).corr(np.log(d.res_price)),
             'spearman': d.price_900.corr(d.res_price, method='spearman'), 'median_ratio': d.ratio_900.median(),
@@ -338,7 +365,7 @@ CMP += [compare(okm[okm.start_year >= 2019], 'main sample; schedule started 2019
         compare(okm[okm.start_year < 2016], 'main sample; schedule started before 2016')]
 pd.DataFrame(CMP).to_csv(os.path.join(OUT, 'urdb_vs_eia861.csv'), index=False)
 
-# ---- 7. price by distance on the tracts with a standard schedule ----
+# 7. Price by distance, on the tracts with a standard schedule.
 t['price_at_use'] = E.set_index(['utility_id_eia', 'state']).price_at_use.reindex(idx).to_numpy()
 t['lp'] = np.log(t.res_price); t['ltar'] = np.log(t.price_900_main); t['ltar6'] = np.log(t.price_600_main)
 t['ltarx'] = np.log(t.price_900_ext); t['luse'] = np.log(t.price_at_use); t['gap'] = t.ltar - t.lp
@@ -347,10 +374,11 @@ NEAR = BAND_LABEL[:-1]; XS = ['s_' + k for k in NEAR] + ['ld', 'li']
 Y = {'ltar': 'tariff price at 900 kWh', 'lp': 'EIA-861 average price', 'gap': 'tariff minus EIA-861 price', 'ltar6': 'tariff price at 600 kWh',
      'luse': 'tariff price at the utility average use', 'ltarx': 'tariff price at 900 kWh, nearest version where none in force'}
 GR = []
-TWO_NY = [4226, 13573]                   # Consolidated Edison, Niagara Mohawk (EIA utility numbers)
+TWO_NY = [4226, 13573]                   # EIA utility numbers of Consolidated Edison and Niagara Mohawk
 
 
 def grad(d, y, fe, sample, cluster='state_fips'):
+    """Regress a price on the band shares and the controls, and store the result for each band."""
     d = d.dropna(subset=[y, 'hh', fe] + XS)
     r = fe_ols(d, y, XS, fe=[fe], w='hh', cluster=cluster)
     for k in NEAR:
@@ -367,8 +395,9 @@ for fe in ['state_fips', 'county_fips']:
     for sub, lab in [(M.start_year >= 2019, 'schedule started 2019 or later'), (M.rule == 'is_default', 'is_default schedules'),
                      (M.state != 'NY', 'without New York'), ((M.price_900_main / M.res_price).between(0.75, 1 / 0.75), 'tariff within 0.75-1.33 of EIA price')]:
         for y in ['ltar', 'lp']: grad(M[sub], y, fe, 'main; ' + lab)
-    # the gap without New York, and without its two largest utilities, whose standard schedules in the database lie about two fifths
-    # below their average price and which serve many households near plants
+    # Estimates of the gap without New York and without its two largest utilities. In the database, the
+    # standard schedules of these two utilities are about two fifths below their average price, and the
+    # utilities serve many households near plants.
     for sub, lab in [(M.state != 'NY', 'without New York'), (~M.utility_id_eia.isin(TWO_NY), 'without Consolidated Edison and Niagara Mohawk')]:
         for y in (['gap'] if lab == 'without New York' else ['ltar', 'lp', 'gap']): grad(M[sub], y, fe, 'main; ' + lab)
     for k in ['iou', 'coop', 'public']:
@@ -377,8 +406,9 @@ for y in ['ltar', 'lp']:
     for fe in ['state_fips', 'county_fips']: grad(M, y, fe, 'main sample', cluster='utility_id_eia')
 pd.DataFrame(GR).to_csv(os.path.join(OUT, 'urdb_gradients.csv'), index=False)
 
-# ---- 8. within counties: all standard schedules vs schedules started 2019 or later ----
-# a county estimate comes from counties with 2+ utilities among the tracts used. Same counties, both samples, both prices
+# 8. Within counties: all standard schedules compared with the schedules that started in 2019 or later.
+# A county estimate comes only from counties with two or more utilities among the tracts used. The same
+# counties are compared in both samples and with both prices.
 C = M[M.start_year >= 2019]
 nu = lambda d: d.groupby('county_fips').utility_id_eia.nunique()
 multi_c = set(nu(C)[nu(C) >= 2].index)
@@ -386,6 +416,7 @@ CO = []
 
 
 def comp(d, y, sample):
+    """Estimate the county model for one sample, and store the coefficient and the make-up of the sample."""
     d = d.dropna(subset=[y, 'hh', 'county_fips'] + XS)
     r = fe_ols(d, y, XS, fe=['county_fips'], w='hh', cluster='state_fips')
     w2 = d.hh * d['s_0-2 km']; sh = w2.groupby(d.kind).sum() / w2.sum()
@@ -403,7 +434,7 @@ for y in ['ltar', 'lp']:
     comp(M[~M.county_fips.isin(multi_c)], y, 'all standard schedules; other counties')
 pd.DataFrame(CO).assign(counties_identifying_2019_on=len(multi_c)).to_csv(os.path.join(OUT, 'urdb_composition.csv'), index=False)
 
-# ---- 9. tariff sample, within states, each state left out ----
+# 9. Tariff sample within states, with each state left out.
 LO = []
 for y in ['ltar', 'lp']:
     for drop in [None] + sorted(M.state.unique()):
@@ -413,7 +444,7 @@ for y in ['ltar', 'lp']:
                    'n': r.attrs['n']})
 pd.DataFrame(LO).to_csv(os.path.join(OUT, 'urdb_loso.csv'), index=False)
 
-# ---- 10. utilities whose concurrent standard schedules name places (zones, baseline regions, cities) ----
+# 10. Utilities with several standard schedules in force that name places (zones, baseline regions or cities).
 Z = []
 for (eid, st), sd in std_sets.items():
     if len(sd) < 2 or sd.geo_in_name.sum() < 2: continue

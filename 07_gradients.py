@@ -1,31 +1,36 @@
 #!/usr/bin/env python3
 """
-Prices, bills and burden by distance from a plant
+Estimate how electricity prices, bills and energy burden change with distance to a power plant.
 
-Distance: share of each tract's residents in each band (0-2, 2-5, 5-10, 10-25, >25 km), from 2020 census blocks (06c_block_bands.py)
-    plant = 25 MW or more unless said, reference = residents beyond 25 km. Tract centres kept as a second measure
-Log outcomes in log points (100 x the log difference), burden in percentage points
-Household weights (bills: bill-paying households), standard errors clustered by state
-mde_80 = smallest difference detected at 5% four times in five (2.8 s.e.)
+Distance is measured by the share of each tract's residents in each band (0-2, 2-5, 5-10, 10-25 and more than 25 km),
+from the 2020 census blocks (06c_block_bands.py). Unless stated otherwise, a plant is one of 25 MW or more, and the
+reference group is residents beyond 25 km. Distance from the tract centre is kept as a second measure.
+Differences in log outcomes are in log points (100 times the log difference). Differences in burden are in percentage points.
+Estimates are weighted by households, and for bills by the households that pay a bill. Standard errors are clustered by state.
+mde_80 is the smallest difference that a test at the 5% level would detect in 80% of samples (2.8 standard errors).
 
-Output: results/band_profile.csv          who lives in each band and what they pay, 13 definitions of a plant
-        results/price_gradient.csv        log price on bands, by specification and definition of a plant
-        results/price_inference.csv       main price estimates: intervals by state and by utility, wild bootstrap (interval; p with the null imposed), equivalence margin, Conley s.e.
-        results/county_price_spread.csv   counties where tract prices differ (used by the county specs)
-        results/band_share_distribution.csv  tracts with none, part or all of their residents in each band
-        results/bill_gradient.csv         log bill (ACS B25132), utility bill and use on bands
-        results/bill_decomposition.csv    what moves the bill difference when housing and climate are held constant (Gelbach 2016)
-        results/burden_gradient.csv       burden (ACS, LEAD all, LEAD low income) on bands
-        results/burden_by_income.csv      LEAD bill and burden by income band and distance band
-        results/gap_decomposition.csv     raw near / far price gap: between states, between owner types, within
-        results/state_gradient.csv        price within 5 km vs beyond 25 km, by state
-        results/own_utility_gradient.csv  price by distance to the nearest plant of the tract's own utility
-        results/gradient_by_year.csv      near / far price gap every year from 2001, plants of that year (tract centres)
-        results/gradient_by_year_groups.csv  the same by owner type and retail choice
-        results/gradient_periods.csv      the same pooled over 2001-10, 2011-20 and 2021-24
-        results/poverty_near_plants.csv   income and poverty within 5 km of a plant + host counties vs rest of state
-        results/poverty_by_state.csv      the same by state + share of capacity in the poorer counties of the state
-        results/choice_variance.csv       spread of tract price within states with and without the imputed energy price
+Output:
+    results/band_profile.csv             who lives in each band and what they pay, for 13 definitions of a plant
+    results/band_profile_centres.csv     the same for the main definition, with distance from tract centres
+    results/price_gradient.csv           differences in log price between bands, by specification and definition of a plant
+    results/price_inference.csv          for the main price estimates: intervals clustered by state and by utility, wild bootstrap intervals
+                                         and p-values (also with the null hypothesis imposed), equivalence margins and Conley standard errors
+    results/county_price_spread.csv      counties where tract prices differ, which are the ones that the county specifications use
+    results/band_share_distribution.csv  number of tracts with none, some or all of their residents in each band
+    results/bill_gradient.csv            differences between bands in the log bill (ACS B25132), the utility's average bill and average use
+    results/bill_decomposition.csv       contribution of each control to the change in the bill difference (Gelbach 2016)
+    results/burden_gradient.csv          differences in burden between bands (ACS, LEAD for all households, LEAD for low-income households)
+    results/burden_by_income.csv         LEAD bill and burden by income band and distance band
+    results/gap_decomposition.csv        raw price gap between near and far households, split into parts between states, between owner types and within both
+    results/state_gradient.csv           price, bill and burden within 5 km and beyond 25 km in each state (beyond 10 km in states with
+                                         less than 2% of households beyond 25 km)
+    results/own_utility_gradient.csv     price by distance to the nearest plant of the tract's own utility
+    results/gradient_by_year.csv         price gap between near and far households in each year from 2001, with the plants of that year (tract centres)
+    results/gradient_by_year_groups.csv  the same by owner type and by retail choice
+    results/gradient_periods.csv         the same pooled over 2001-2010, 2011-2020, 2021-2024, 2001-2020 and 2001-2024
+    results/poverty_near_plants.csv      income and poverty within 5 km of a plant, and in host counties, compared with the rest of the state
+    results/poverty_by_state.csv         the same by state, with the share of capacity in the poorer counties of the state
+    results/choice_variance.csv          spread of tract prices within states, with and without the estimated energy price of retail suppliers
 """
 import numpy as np, pandas as pd
 from scipy import stats
@@ -35,9 +40,11 @@ import inference
 t = pd.read_parquet(os.path.join(PROC, 'tracts.parquet'))
 t = t[t.res_price.notna() & (t.hh > 0)].copy()
 t['state'] = t.state_fips
-for c in ['burden_acs_pct', 'lead_elec_burden_pct', 'lead_low_elec_burden_pct']: t[c] = t[c].where(t[c].between(0, 50))   # a few tracts with almost no income
+# Drop burdens above 50% of income. They occur in a few tracts with almost no income.
+for c in ['burden_acs_pct', 'lead_elec_burden_pct', 'lead_low_elec_burden_pct']: t[c] = t[c].where(t[c].between(0, 50))
 Zp = pd.read_csv(os.path.join(PROC, 'tract_price_zip.csv'), dtype={'geoid': str}).set_index('geoid')
 t['res_price_zip'] = t.geoid.map(Zp.res_price_zip)
+# Logs of the outcomes and of the main controls.
 t['lp'] = np.log(t.res_price); t['lcp'] = np.log(t.county_res_price); t['lpb'] = np.log(t.res_price_bundled)
 t['ld'] = np.log(t.pop_density_km2.clip(lower=0.1)); t['li'] = np.log(t.med_hh_income)
 t['lb'] = np.log(t.bill_acs.where(t.bill_acs > 0)); t['lub'] = np.log(t.res_bill); t['lu'] = np.log(t.res_use)
@@ -48,10 +55,12 @@ DEFS = {'d25': '25 MW or more', 'd1': '1 MW or more', 'd100': '100 MW or more', 
         'd_gas': 'gas', 'd_nuclear': 'nuclear', 'd_hydro': 'hydro', 'd_wind': 'wind', 'd_solar': 'solar', 'd_utility': 'operated by a utility',
         'd_ipp': 'operated by an independent producer'}
 NEAR = BAND_LABEL[:-1]
+# Control variables: density and income, and then housing and climate.
 CTRL = ['ld', 'li']
 HOUSE = ['elec_heat_share', 'detached_share', 'mobile_home_share', 'multi5_share', 'built_pre1980_share', 'renter_share', 'med_rooms', 'hh_size', 'hdd', 'cdd']
 
-# share of residents in each band: blocks, and the tract centre (1 for the band of the centre) for tracts with no block match
+# Share of residents in each band, from blocks. The columns with |c| use the tract centre instead: 1 for the
+# band of the centre and 0 for the others. Tracts without a block match also use the tract centre.
 BB = pd.read_parquet(os.path.join(PROC, 'tract_block_bands.parquet')).set_index('geoid')
 new = {}
 for col in DEFS:
@@ -64,18 +73,20 @@ print('tracts', len(t), '| with block shares', int(t.geoid.isin(BB.index[BB.bloc
 
 
 def shares(d, col='d25', centre=False):
-    """Share of the residents of each tract in each band"""
+    """Return the share of each tract's residents in each distance band."""
     return pd.DataFrame({k: d[f'{col}|c|{k}' if centre else f'{col}|{k}'] for k in BAND_LABEL}, index=d.index)
 
 
 def fit(d, y, col='d25', fe=(), x=(), w='hh', cluster='state', centre=False, bands=NEAR, keep=False):
+    """Regress y on the band shares, the controls x and the fixed effects fe."""
     D = shares(d, col, centre)[list(bands)].add_prefix('b_'); xs = list(D.columns) + list(x)
     d = pd.concat([d[list(dict.fromkeys([y, w, cluster] + list(x) + list(fe)))], D], axis=1).dropna()
     return fe_ols(d, y, xs, fe=list(fe), w=w, cluster=cluster, arrays=keep)
 
 
 def gradient(d, y, col='d25', fe=(), x=(), w='hh', cluster='state', scale=100.0, centre=False, bands=NEAR, **tag):
-    """Band coefficients of y vs the band left out (>25 km unless `bands` says otherwise), one row per band"""
+    """Return the coefficient of each band relative to the band left out, with one row for each band.
+    The band left out is >25 km unless `bands` is changed."""
     r = fit(d, y, col, fe, x, w, cluster, centre, bands)
     o = pd.DataFrame({'band': list(bands), 'coef': [scale * r.loc['b_' + k, 'coef'] for k in bands], 'se': [scale * r.loc['b_' + k, 'se'] for k in bands],
                       'p': [r.loc['b_' + k, 'p'] for k in bands], 'n': r.attrs['n'], 'clusters': r.attrs['clusters']})
@@ -84,7 +95,7 @@ def gradient(d, y, col='d25', fe=(), x=(), w='hh', cluster='state', scale=100.0,
     return o
 
 
-# ---- 1. who lives in each band and what they pay ----
+# 1. Who lives in each band and what they pay.
 MEANS_POP = ['med_hh_income', 'poverty_rate', 'nonwhite_share', 'nh_black_share', 'hispanic_share', 'ba_plus_share']
 MEANS_HH = ['res_price', 'county_res_price', 'res_bill', 'res_use', 'bill_acs', 'burden_acs_pct', 'lead_elec_per_hh', 'lead_elec_burden_pct',
             'lead_low_elec_burden_pct', 'lead_low_income_share', 'renter_share', 'elec_heat_share', 'detached_share', 'mobile_home_share',
@@ -93,6 +104,7 @@ MEANS_HH = ['res_price', 'county_res_price', 'res_bill', 'res_use', 'bill_acs', 
 
 
 def profile(centre=False):
+    """Return the average characteristics of residents and households in each band, for each definition of a plant."""
     rows = []
     for col, lab in DEFS.items():
         S = shares(t, col, centre); S['all'] = 1.0
@@ -101,15 +113,15 @@ def profile(centre=False):
             rows.append({'plants': lab, 'band': k, 'tracts': S[k].sum(), 'people': wp.sum(), 'households': wh.sum(), 'people_share': wp.sum() / t['pop'].sum(),
                          'density_median': wmedian(t.pop_density_km2, wp), 'tract_area_median_km2': wmedian(t.aland_km2, wh),
                          **{c: wmean(t[c], wp) for c in MEANS_POP}, **{c: wmean(t[c], wh) for c in MEANS_HH}})
-        if centre: break                                           # tract centres: main definition only
+        if centre: break                                           # tract centres are used only for the main definition
     return pd.DataFrame(rows)
 
 
 profile().to_csv(os.path.join(OUT, 'band_profile.csv'), index=False)
 profile(centre=True).to_csv(os.path.join(OUT, 'band_profile_centres.csv'), index=False)
 
-# ---- 2. price ----
-t['sk'] = t.state.astype(str) + '_' + t.kind.astype(str)          # one effect per state and owner type
+# 2. Price.
+t['sk'] = t.state.astype(str) + '_' + t.kind.astype(str)          # one fixed effect for each combination of state and owner type
 t['ck'] = t.county_fips + '_' + t.kind.astype(str)
 M = dict(plants=DEFS['d25'], outcome='price')
 ST, CO = 'state, density and income', 'county, density and income'
@@ -122,10 +134,12 @@ for s, fe in [(ST, ('state',)), (CO, ('county_fips',))]:
     G.append(gradient(t, 'lp', fe=fe, x=CTRL, centre=True, spec=s + '; distance from tract centres', **M))
 G.append(gradient(t, 'lp', fe=('state',), x=CTRL, w='pop', spec=ST + '; weighted by people', **M))
 G.append(gradient(t, 'lcp', fe=('state',), x=CTRL, spec=ST + '; county mean price', **M))
-# residents within 10 km only: 0-2 and 2-5 km vs 5-10 km, inside the state and inside the county
+# Residents within 10 km only: 0-2 km and 2-5 km compared with 5-10 km, within the state and within the
+# county.
 ring = t[t['d25|10-25 km'] + t['d25|>25 km'] <= 0.01]
 for s, fe in [(ST, ('state',)), (CO, ('county_fips',))]:
     G.append(gradient(ring, 'lp', fe=fe, x=CTRL, bands=NEAR[:2], spec=s + '; residents within 10 km, reference 5-10 km', **M))
+# Prices from the two other allocation rules in 05_territories.py.
 for c, lab in [('res_price_list', 'county lists alone'), ('res_price_map', 'mapped territories taken as exact')]:
     t['lpa'] = np.log(t[c])
     G.append(gradient(t, 'lpa', fe=('state',), x=CTRL, spec=ST + '; utility assigned by ' + lab, **M))
@@ -140,21 +154,24 @@ G.append(gradient(t[t.rep_share < 0.5], 'lp', fe=('state',), x=CTRL, spec=ST + '
 for k in ['iou', 'coop', 'public']:
     G.append(gradient(t[t.kind == k], 'lp', fe=('state',), x=CTRL, spec=ST + '; ' + KIND_LABEL.get(k, k), **M))
     G.append(gradient(t[t.kind == k], 'lp', fe=('state',), x=CTRL, cluster='utility_id_eia', spec=ST + '; clustered by utility; ' + KIND_LABEL.get(k, k), **M))
-# retail choice states (suppliers sell 5%+ of residential power, + Texas) vs the rest
+# Retail-choice states (suppliers sell at least 5% of residential electricity, or the state is Texas) and all
+# other states.
 for v, lab in [(1, 'retail-choice states'), (0, 'states without retail choice')]:
     d = t[t.choice_state == v]
     G.append(gradient(d, 'lp', fe=('state',), x=CTRL, spec=ST + '; ' + lab, **M))
     G.append(gradient(d, 'lp', fe=('county_fips',), x=CTRL, spec=CO + '; ' + lab, **M))
-# bundled customers only (default / standard offer service), no imputed energy price
+# Customers with bundled service only (default or standard offer service), so that no energy price has to be
+# estimated.
 for d, lab in [(t, ''), (t[t.choice_state == 1], '; retail-choice states')]:
     G.append(gradient(d, 'lpb', fe=('state',), x=CTRL, spec=ST + '; bundled customers only' + lab, **M))
     G.append(gradient(d, 'lpb', fe=('county_fips',), x=CTRL, spec=CO + '; bundled customers only' + lab, **M))
-# other allocation runs + price from the ZIP list (06b_territory_check.py)
+# Prices from the other allocation runs, and the price from the ZIP list (06b_territory_check.py).
 for c, lab in [('res_price_off_map_0.25', 'cost outside mapped territories halved'), ('res_price_off_map_2', 'cost outside mapped territories quadrupled'),
                ('res_price_ties_reversed', 'tie-break reversed'), ('res_price_zip', 'utilities listed for the ZIP codes of the tract')]:
     t['lpa'] = np.log(t[c])
     G.append(gradient(t, 'lpa', fe=('state',), x=CTRL, spec=ST + '; allocation: ' + lab, **M))
     G.append(gradient(t, 'lpa', fe=('county_fips',), x=CTRL, spec=CO + '; allocation: ' + lab, **M))
+# The main specifications for the other definitions of a plant.
 for col, lab in DEFS.items():
     if col == 'd25': continue
     G.append(gradient(t, 'lp', col=col, fe=('state',), x=CTRL, spec=ST, plants=lab, outcome='price'))
@@ -162,7 +179,8 @@ for col, lab in DEFS.items():
     G.append(gradient(t, 'lp', col=col, fe=('county_fips',), x=CTRL, spec=CO, plants=lab, outcome='price'))
 P = pd.concat(G, ignore_index=True); P.to_csv(os.path.join(OUT, 'price_gradient.csv'), index=False)
 
-# how sure the main estimates are: clusters by state and by utility, wild bootstrap, equivalence margin, Conley
+# Uncertainty of the main estimates: clusters by state and by utility, wild bootstrap, equivalence margin and
+# Conley standard error.
 tu = t.dropna(subset=['utility_id_eia'])
 ns, hs = inference.effective(t.hh, t.state); nu, hu = inference.effective(tu.hh, tu.utility_id_eia)
 rows = []
@@ -179,7 +197,7 @@ for s, fe in [(ST, ('state',)), (CO, ('county_fips',))]:
                      'effective_states': ns, 'states_with_half_of_households': hs, 'effective_utilities': nu, 'utilities_with_half_of_households': hu})
 I = pd.DataFrame(rows); I.to_csv(os.path.join(OUT, 'price_inference.csv'), index=False)
 
-# counties where price differs between tracts = what the county specs compare
+# Counties where the price differs between tracts. Only these counties inform the county specifications.
 t['in2'] = t['d25|0-2 km']
 c = t.groupby('county_fips').agg(lo=('res_price', 'min'), hi=('res_price', 'max'), hh=('hh', 'sum'), smin=('in2', 'min'), smax=('in2', 'max'))
 c['differs'] = c.hi / c.lo > 1.01; c['both'] = c.smax - c.smin > 0.1
@@ -187,13 +205,13 @@ pd.DataFrame([{'counties_group': k, 'counties': len(x), 'households_share': x.hh
               [('all counties', c), ('tract prices differ by more than 1%', c[c.differs]), ('share of residents within 2 km of a plant differs between tracts', c[c.both]),
                ('both conditions', c[c.differs & c.both]), ('share of residents within 2 km of a plant differs at all', c[c.smax > c.smin])]]) \
   .to_csv(os.path.join(OUT, 'county_price_spread.csv'), index=False)
-# how the band shares are spread: tracts with none, some or all residents in each band
+# Distribution of the band shares: tracts with none, some or all of their residents in each band.
 pd.DataFrame([{'band': k, 'tracts': len(t), 'tracts_share_zero': int((t['d25|' + k] == 0).sum()), 'tracts_share_one': int((t['d25|' + k] == 1).sum()),
                'tracts_share_between': int(t['d25|' + k].between(0, 1, inclusive='neither').sum()), 'households_in_band': (t.hh * t['d25|' + k]).sum(),
                'households_in_band_from_tracts_all_in_band': (t.hh * t['d25|' + k])[t['d25|' + k] == 1].sum()} for k in BAND_LABEL]) \
   .to_csv(os.path.join(OUT, 'band_share_distribution.csv'), index=False)
 
-# ---- 3. bills and use ----
+# 3. Bills and electricity use.
 AC = 'bill households report (ACS)'; HC = 'state, density, income, housing and climate'
 t['lb300'] = np.log(12 * (t.elec_cost_month + t.elec_cost_ge250_share * (300 - 325))); t['lb400'] = np.log(12 * (t.elec_cost_month + t.elec_cost_ge250_share * (400 - 325)))
 B = [gradient(t, 'lb', fe=fe, x=x, w='wb', spec=s, plants=DEFS['d25'], outcome=AC)
@@ -203,11 +221,12 @@ B.append(gradient(t, 'lb', fe=('state',), x=CTRL + HOUSE, w='wb', centre=True, s
 B.append(gradient(t[t.aland_km2 <= 10], 'lb', fe=('state',), x=CTRL + HOUSE, w='wb', spec=HC + '; tracts of 10 km2 or less', plants=DEFS['d25'], outcome=AC))
 B.append(gradient(ring, 'lb', fe=('county_fips',), x=CTRL + HOUSE, w='wb', bands=NEAR[:2], spec='county, density, income, housing and climate; residents within 10 km, reference 5-10 km',
                   plants=DEFS['d25'], outcome=AC))
-# the top band of the ACS bill is open (250 USD a month or more), valued at 325: the same at 300 and 400
+# The top band of the ACS bill is open (250 USD per month or more) and is set to 325. These rows set it to 300
+# and to 400 instead.
 for y, v in [('lb300', 300), ('lb400', 400)]:
     for s, fe, x in [('state', ('state',), ()), (HC, ('state',), CTRL + HOUSE)]:
         B.append(gradient(t, y, fe=fe, x=x, w='wb', spec=f'{s}; top band at {v} USD a month', plants=DEFS['d25'], outcome=AC))
-# share of paying households in the lowest and top bands (points)
+# Share of households in the lowest band, in the top band and not charged for electricity (percentage points).
 for y, lab in [('elec_cost_lt100_share', 'share of paying households billed under 100 USD a month'), ('elec_cost_ge250_share', 'share of paying households billed 250 USD a month or more'),
                ('elec_not_charged_share', 'share of households with electricity in the rent or not charged')]:
     for s, fe, x in [(ST, ('state',), CTRL), (HC, ('state',), CTRL + HOUSE)]:
@@ -219,8 +238,9 @@ for col, lab in DEFS.items():
     if col != 'd25': B.append(gradient(t, 'lb', col=col, fe=('state',), x=CTRL + HOUSE, w='wb', spec=HC, plants=lab, outcome=AC))
 B = pd.concat(B, ignore_index=True); B.to_csv(os.path.join(OUT, 'bill_gradient.csv'), index=False)
 
-# what moves the bill difference between 'state' and 'state + controls' (Gelbach 2016): for each control,
-# its difference across bands x its coefficient in the full model. The parts add up to the change in the band coefficient
+# Decomposition of the change in the bill difference between 'state' and 'state + controls' (Gelbach 2016).
+# The part of each control is its difference across bands multiplied by its coefficient in the full model. The
+# parts add up to the change in the band coefficient.
 GROUPS_Z = {'density': ['ld'], 'income': ['li'], 'type and size of home': ['detached_share', 'mobile_home_share', 'multi5_share', 'med_rooms', 'built_pre1980_share', 'hh_size'],
             'renting': ['renter_share'], 'electric heating': ['elec_heat_share'], 'climate': ['hdd', 'cdd']}
 Zs = [z for g in GROUPS_Z.values() for z in g]; XB = ['b_' + k for k in NEAR]
@@ -235,7 +255,7 @@ for k in NEAR:
     rows.append({'band': k, 'part': 'difference with all of them held constant', 'log_points_x100': 100 * full.loc['b_' + k, 'coef']})
 BD = pd.DataFrame(rows); BD.to_csv(os.path.join(OUT, 'bill_decomposition.csv'), index=False)
 
-# ---- 4. burden (percentage points) ----
+# 4. Burden, in percentage points.
 Q = []
 for y, lab, w in [('burden_acs_pct', 'ACS bill over median income', 'wb'), ('lead_elec_burden_pct', 'LEAD, all households', 'lead_households'),
                   ('lead_low_elec_burden_pct', 'LEAD, households at or below 80% of area median income', 'lead_low_households')]:
@@ -245,7 +265,7 @@ for y, lab, w in [('burden_acs_pct', 'ACS bill over median income', 'wb'), ('lea
         Q.append(gradient(d, y, fe=fe, x=x, w=w, scale=1.0, spec=s, plants=DEFS['d25'], outcome=lab))
 pd.concat(Q, ignore_index=True).to_csv(os.path.join(OUT, 'burden_gradient.csv'), index=False)
 
-# LEAD cells: bill and burden by income band and distance band
+# Bill and burden by income band and distance band, from the LEAD cells.
 C = pd.read_parquet(os.path.join(PROC, 'lead_tract_cells.parquet'))
 S5 = shares(t).set_index(t.geoid); S5b = shares(t[t.geoid_2020.notna()]).set_index(t.geoid_2020.dropna())
 S5 = pd.concat([S5, S5b[~S5b.index.isin(S5.index)]])
@@ -261,16 +281,18 @@ g['elec_burden_pct'] = 100 * g.elep_x_units / g.hincp_x_units
 g['energy_burden_pct'] = 100 * (g.elep_x_units + g.gasp_x_units + g.fulp_x_units) / g.hincp_x_units
 g[['ami', 'band', 'households', 'income_per_hh', 'elec_per_hh', 'elec_burden_pct', 'energy_burden_pct']].to_csv(os.path.join(OUT, 'burden_by_income.csv'), index=False)
 
-# ---- 5. where the raw gap comes from ----
-# each household gets the mean price of its state, then of its state x owner type
-# near (<5 km) - far (>25 km) gap of those means = part between states, part between owner types
-t['near5'] = t['d25|0-2 km'] + t['d25|2-5 km']; t['far25'] = t['d25|>25 km']         # share of residents within 5 km, beyond 25 km
+# 5. Sources of the raw price gap.
+# Each household is given the mean price of its state, and then the mean price of its state and owner type.
+# The gap in these means between near households (<5 km) and far households (>25 km) gives the part between
+# states and the part between owner types.
+# Share of residents within 5 km and share beyond 25 km.
+t['near5'] = t['d25|0-2 km'] + t['d25|2-5 km']; t['far25'] = t['d25|>25 km']
 ps = t.groupby('state').apply(lambda d: wmean(d.res_price, d.hh), include_groups=False)
 pk = t.groupby(['state', 'kind']).apply(lambda d: wmean(d.res_price, d.hh), include_groups=False)
 t['p_state'] = t.state.map(ps); t['p_state_kind'] = pd.MultiIndex.from_frame(t[['state', 'kind']]).map(pk)
 gap = lambda c: wmean(t[c], t.hh * t.near5) - wmean(t[c], t.hh * t.far25)
 raw, bs, bk = gap('res_price'), gap('p_state'), gap('p_state_kind')
-# same split, other order: owner types first, then states within owner types
+# The same split in the other order: owner types first, then states within owner types.
 pn = t.groupby('kind').apply(lambda d: wmean(d.res_price, d.hh), include_groups=False); t['p_kind'] = t.kind.map(pn)
 bn = gap('p_kind')
 D = pd.DataFrame({'order': ['states first'] * 4 + ['owner types first'] * 4,
@@ -280,8 +302,9 @@ D = pd.DataFrame({'order': ['states first'] * 4 + ['owner types first'] * 4,
 D['price_near'] = wmean(t.res_price, t.hh * t.near5); D['price_far'] = wmean(t.res_price, t.hh * t.far25)
 D.to_csv(os.path.join(OUT, 'gap_decomposition.csv'), index=False)
 
-# how much of the within-state spread of tract price the imputed energy price removes:
-# household-weighted sd of log price around the state mean, all-customer vs bundled price, tracts with both
+# How much of the spread of tract prices within states comes from the estimated energy price.
+# This is the household-weighted standard deviation of the log price around the state mean, for all customers
+# and for bundled customers, on tracts that have both prices.
 rows = []
 for v, lab in [(1, 'retail-choice states'), (0, 'states without retail choice')]:
     d = t[(t.choice_state == v) & t.lpb.notna()].copy()
@@ -291,11 +314,12 @@ for v, lab in [(1, 'retail-choice states'), (0, 'states without retail choice')]
                  'households_within_5km_share': (d.hh * d.near5).sum() / d.hh.sum(), 'supplier_share_mean': wmean(d.supplier_share_state, d.hh)})
 pd.DataFrame(rows).to_csv(os.path.join(OUT, 'choice_variance.csv'), index=False)
 
-# ---- 6. state by state ----
+# 6. Results for each state.
 rows = []
 for s, d in t.groupby('state'):
     n, f = d.near5, d.far25; far_ok = (d.hh * f).sum() >= 0.02 * d.hh.sum()
-    if not far_ok: f = d['d25|10-25 km'] + d['d25|>25 km']                # states with almost nobody beyond 25 km -> beyond 10 km
+    # In states with almost no households beyond 25 km, use the households beyond 10 km.
+    if not far_ok: f = d['d25|10-25 km'] + d['d25|>25 km']
     rows.append({'state_fips': s, 'households': d.hh.sum(), 'share_within_5km': (d.hh * n).sum() / d.hh.sum(), 'far_is': '>25 km' if far_ok else '>10 km',
                  'price_near': wmean(d.res_price, d.hh * n), 'price_far': wmean(d.res_price, d.hh * f), 'bill_near': wmean(d.bill_acs, d.wb * n),
                  'bill_far': wmean(d.bill_acs, d.wb * f), 'burden_near': wmean(d.burden_acs_pct, d.wb * n), 'burden_far': wmean(d.burden_acs_pct, d.wb * f),
@@ -303,7 +327,7 @@ for s, d in t.groupby('state'):
 S = pd.DataFrame(rows); S['price_gap_pct'] = 100 * (S.price_near / S.price_far - 1); S['bill_gap_pct'] = 100 * (S.bill_near / S.bill_far - 1)
 S.to_csv(os.path.join(OUT, 'state_gradient.csv'), index=False)
 
-# ---- 7. the tract's own utility (distance from the tract centre to the nearest plant the utility runs) ----
+# 7. Distance from the tract centre to the nearest plant that the tract's own utility runs.
 t['own_band'] = np.where(t.d_own.isna(), 'runs no plant', band(t.d_own.fillna(0)).astype(str))
 for k in BAND_LABEL: t['o_' + k] = (t.own_band == k).astype(float)
 ox = ['o_' + k for k in BAND_LABEL]
@@ -314,7 +338,8 @@ for s, fe, x in [('state', ['state'], []), (ST, ['state'], CTRL), ('state by own
     for k in BAND_LABEL:
         rows.append({'spec': s, 'own_plant_distance': k, 'coef': 100 * r.loc['o_' + k, 'coef'], 'se': 100 * r.loc['o_' + k, 'se'], 'p': r.loc['o_' + k, 'p'],
                      'households_share': d.hh[d.own_band == k].sum() / d.hh.sum(), 'n': r.attrs['n']})
-    # households within 5 km: is the plant on their utility, does their utility run it
+    # Among households within 5 km of a plant: whether the plant is in the territory of their utility, and
+    # whether their utility runs it.
     d5 = d[d.d25 <= 5]
     r = fe_ols(d5, 'lp', ['near_same_utility', 'near_run_by_own_utility'] + x, fe=fe, w='hh', cluster='state')
     for k in ['near_same_utility', 'near_run_by_own_utility']:
@@ -322,7 +347,8 @@ for s, fe, x in [('state', ['state'], []), (ST, ['state'], CTRL), ('state by own
                      'households_share': wmean(d5[k], d5.hh), 'n': r.attrs['n']})
 pd.DataFrame(rows).to_csv(os.path.join(OUT, 'own_utility_gradient.csv'), index=False)
 
-# ---- 8. every year since 2001: plants and prices of that year, tract-utility shares of YEAR, distance from tract centres ----
+# 8. Every year since 2001, with the plants and prices of that year, the tract-utility shares of YEAR, and
+# distance from tract centres.
 X = pd.read_parquet(os.path.join(PROC, 'tract_utility_shares.parquet'), columns=['geoid', 'utility_id_eia', 'state', 'share'])
 UY = pd.read_csv(os.path.join(PROC, 'utility_year.csv'), usecols=['utility_id_eia', 'state', 'year', 'res_price'])
 PY = pd.read_parquet(os.path.join(PROC, 'plant_year.parquet'), columns=['plant_id', 'year', 'lat', 'lon', 'cap_mw'])
@@ -331,7 +357,8 @@ GRP = {'all': slice(None), 'investor-owned': t.kind == 'iou', 'cooperative': t.k
 
 
 def centre_bands(d, fe, x=CTRL, cluster='state'):
-    """0-2 and 2-5 km coefficients of the log price of the year, distance of the year from tract centres"""
+    """Return the coefficients and standard errors of the 0-2 km and 2-5 km bands for the log price of one year.
+    Distance is measured from tract centres to the plants of that year."""
     b = band(d.dy).astype(str); D = pd.DataFrame({'b_' + k: (b == k).astype(float) for k in NEAR}, index=d.index)
     r = fe_ols(pd.concat([d, D], axis=1), 'lpy', list(D.columns) + list(x), fe=list(fe), w='hh', cluster=cluster)
     return [100 * r.loc['b_' + NEAR[0], 'coef'], 100 * r.loc['b_' + NEAR[0], 'se'], 100 * r.loc['b_' + NEAR[1], 'coef'], 100 * r.loc['b_' + NEAR[1], 'se']]
@@ -358,7 +385,8 @@ for y in YEARS:
 Yr = pd.DataFrame(rows); Yr['raw_gap_pct'] = 100 * (Yr.price_near / Yr.price_far - 1)
 Yr.to_csv(os.path.join(OUT, 'gradient_by_year.csv'), index=False)
 pd.DataFrame(grp).to_csv(os.path.join(OUT, 'gradient_by_year_groups.csv'), index=False)
-# pooled over periods: state-by-year effects, controls with a slope for each year, clustered by state
+# Pooled periods, with state-by-year effects, a separate slope of the controls in each year, and clusters by
+# state.
 Sk = pd.concat(stack, ignore_index=True); Sk['sy'] = Sk.state + '_' + Sk.year.astype(str)
 kind = t.set_index('geoid').kind; choice = t.set_index('geoid').choice_state
 rows = []
@@ -386,9 +414,9 @@ print(Yr[Yr.year.isin([2001, 2005, 2010, 2015, 2020, 2022, 2024])][['year', 'hou
 print(Pd.round(2).to_string(index=False))
 print('states where households within 5 km pay less than far ones:', int((S.price_gap_pct < 0).sum()), 'of', int(S.price_gap_pct.notna().sum()))
 
-# ---- 9. income and poverty near plants, within states ----
-# tracts: share of residents within 5 km of a 25 MW+ plant, vs other residents of the state
-# counties: counties with a 25 MW+ plant vs other counties of the state
+# 9. Income and poverty near plants, within states.
+# For tracts, compare residents within 5 km of a plant of 25 MW or more with the other residents of the state.
+# For counties, compare counties that have a plant of 25 MW or more with the other counties of the state.
 t['pov'] = 100 * t.poverty_rate
 Pl = pd.read_csv(os.path.join(PROC, 'plants.csv'), dtype={'county_fips': str}); Pl = Pl[Pl.cap_mw >= 25]
 g = t.groupby('county_fips_2020')
@@ -415,7 +443,7 @@ for s, d in t.groupby('state'):
                  'poverty_near': wmean(d.poverty_rate, wn), 'poverty_rest': wmean(d.poverty_rate, wf),
                  'income_near': wmean(d.med_hh_income, wn), 'income_rest': wmean(d.med_hh_income, wf),
                  'counties': len(k), 'host_counties': len(h), 'capacity_gw': k.cap_mw.sum() / 1e3,
-                 'host_income_over_state': wmean(h.income, h.cap_mw) / wmean(k.income, k.households) if len(h) else np.nan,   # capacity-weighted
+                 'host_income_over_state': wmean(h.income, h.cap_mw) / wmean(k.income, k.households) if len(h) else np.nan,   # weighted by capacity
                  'capacity_share_below_median_county': k.cap_mw[k.income < k.income.median()].sum() / k.cap_mw.sum() if k.cap_mw.sum() > 0 else np.nan,
                  'capacity_share_below_county_of_median_household': k.cap_mw[k.income < wmedian(k.income, k.households)].sum() / k.cap_mw.sum() if k.cap_mw.sum() > 0 else np.nan})
 V = pd.DataFrame(rows); V['poverty_gap_points'] = 100 * (V.poverty_near - V.poverty_rest); V['income_gap_pct'] = 100 * (V.income_near / V.income_rest - 1)

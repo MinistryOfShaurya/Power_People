@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
-Price near plants: one state left out, operator of the nearest plant, New York
+Further estimates of the price near plants: with each state left out, by operator of the nearest plant, and in New York.
 
-Same model as 07_gradients.py (Eq. 1): log price on the share of residents in each band
-    (0-2, 2-5, 5-10, 10-25 km from a plant of 25 MW or more, >25 km left out), log density, log income,
-    state or county effects, household weights, s.e. clustered by state
-Owner groups: all, investor-owned, public power, cooperative
+The model is the same as in 07_gradients.py (Eq. 1). The log price is regressed on the share of residents in each band
+(0-2, 2-5, 5-10 and 10-25 km from a plant of 25 MW or more, with >25 km as the reference), log density and log income,
+with state or county effects and household weights. Standard errors are clustered by state.
+The owner groups are all utilities, investor-owned utilities, public power and cooperatives.
 
-Output: results/loso_price_gradient.csv     0-2 and 2-5 km, all states and each state left out
-        results/price_own_plant.csv         0-2 km split by whether the tract's utility operates the nearest plant
-        results/gradient_periods_ny.csv     pooled 2001-2024 series (07 section 8) with and without New York
-        results/host_utility_prices.csv     EIA-861 2022 price of public utilities in host areas (mid-Columbia PUDs, Massena)
-        results/new_york_near_plants.csv    New York households within 2 km by utility, with the 2022 price
+Output:
+    results/loso_price_gradient.csv     estimates for 0-2 and 2-5 km with all states and with each state left out
+    results/price_own_plant.csv         estimate for 0-2 km, split by whether the tract's utility operates the nearest plant
+    results/gradient_periods_ny.csv     pooled series for 2001-2024 (section 8 of 07_gradients.py) with and without New York
+    results/host_utility_prices.csv     EIA-861 price in 2022 of public utilities in host areas (mid-Columbia PUDs and Massena)
+    results/new_york_near_plants.csv    New York households within 2 km of a plant by utility, with the 2022 price
 """
 import numpy as np, pandas as pd
 from scipy import stats
@@ -23,7 +24,8 @@ t['state'] = t.state_fips; t['st'] = t.state_fips.map(STATE_FIPS)
 t['lp'] = np.log(t.res_price)
 t['ld'] = np.log(t.pop_density_km2.clip(lower=0.1)); t['li'] = np.log(t.med_hh_income)
 
-# share of residents in each band: blocks, tract centre where no block match (as in 07)
+# Share of residents in each band, from blocks. Tracts without a block match use the tract centre (as in
+# 07_gradients.py).
 BB = pd.read_parquet(os.path.join(PROC, 'tract_block_bands.parquet')).set_index('geoid')
 cen = band(t.d25).astype(str)
 for k in BAND_LABEL: t['b_' + k] = t.geoid.map(BB[f'd25_{k}']).fillna((cen == k).astype(float))
@@ -32,7 +34,7 @@ XS = ['b_' + k for k in NEAR] + CTRL
 GROUPS = {'all': None, 'investor-owned': 'iou', 'public power': 'public', 'cooperative': 'coop'}
 FE = {'state': 'state', 'county': 'county_fips'}
 
-# ---- 1. one state left out ----
+# 1. Leave out one state at a time.
 rows = []
 for g, kind in GROUPS.items():
     d0 = t if kind is None else t[t.kind == kind]
@@ -51,8 +53,9 @@ for (g, fl), d in L.groupby(['group', 'fixed_effects'], sort=False):
     print(f'{g:15s} {fl:7s} all {b.coef_0_2:6.2f} ({b.se_0_2:.2f}) | NY out {ny.coef_0_2.iloc[0]:6.2f} ({ny.se_0_2.iloc[0]:.2f})'
           f' | others {o[o.state_left_out != "NY"].coef_0_2.min():.2f} to {o[o.state_left_out != "NY"].coef_0_2.max():.2f}')
 
-# ---- 2. who operates the nearest plant ----
-# each band share split in two: nearest plant operated by the tract's utility (06_tracts.py) or by another operator
+# 2. Operator of the nearest plant.
+# Split each band share in two: the nearest plant is operated by the tract's utility (06_tracts.py) or by
+# another operator.
 t['own'] = t.near_run_by_own_utility
 for k in NEAR:
     t['own_' + k] = t['b_' + k] * (t.own == 1); t['oth_' + k] = t['b_' + k] * (t.own == 0)
@@ -64,6 +67,7 @@ for g, kind in GROUPS.items():
             d = (t if kind is None else t[t.kind == kind]).dropna(subset=['own'])
             if drop: d = d[d.st != drop]
             r = fe_ols(d, 'lp', XO, fe=[fe], w='hh', cluster='state', arrays=True)
+            # Difference between the two coefficients, and its standard error.
             V = r.attrs['V']; i, j = XO.index('own_0-2 km'), XO.index('oth_0-2 km')
             diff = r.coef.iloc[i] - r.coef.iloc[j]; sd = np.sqrt(V[i, i] + V[j, j] - 2 * V[i, j])
             u = d.loc[r.attrs['rows']]; w2 = u.hh * u['b_0-2 km']
@@ -77,9 +81,10 @@ for g, kind in GROUPS.items():
 O = pd.DataFrame(rows); O.to_csv(os.path.join(OUT, 'price_own_plant.csv'), index=False)
 print(O[O.group == 'public power'].round(2).to_string(index=False))
 
-# ---- 3. pooled 2001-2024 series with and without New York ----
-# as 07 section 8: yearly price of each tract from its utility shares, distance to the plants of that year (tract centres),
-# state-by-year effects, year-specific control slopes
+# 3. Pooled series for 2001-2024 with and without New York.
+# As in section 8 of 07_gradients.py: the yearly price of each tract comes from its utility shares, distance
+# is measured from the tract centre to the plants of that year, and the model has state-by-year effects and
+# separate slopes of the controls in each year.
 X = pd.read_parquet(os.path.join(PROC, 'tract_utility_shares.parquet'), columns=['geoid', 'utility_id_eia', 'state', 'share'])
 UY = pd.read_csv(os.path.join(PROC, 'utility_year.csv'), usecols=['utility_id_eia', 'state', 'year', 'res_price'])
 PY = pd.read_parquet(os.path.join(PROC, 'plant_year.parquet'), columns=['plant_id', 'year', 'lat', 'lon', 'cap_mw'])
@@ -109,8 +114,9 @@ for a, b in [(2001, 2010), (2011, 2020), (2021, 2024), (2001, 2024)]:
 P = pd.DataFrame(rows); P.to_csv(os.path.join(OUT, 'gradient_periods_ny.csv'), index=False)
 print(P.round(2).to_string(index=False))
 
-# ---- 4. public utilities in host areas ----
-# mid-Columbia PUDs own the dams of their counties; Massena hosts the St. Lawrence-FDR project (operated by NYPA)
+# 4. Public utilities in host areas.
+# The mid-Columbia PUDs own the dams in their counties. Massena hosts the St. Lawrence-FDR project, which NYPA
+# operates.
 HOSTS = {3413: 'Chelan County PUD', 5326: 'Douglas County PUD', 14624: 'Grant County PUD', 11811: 'Massena Electric'}
 u22 = pd.read_csv(os.path.join(PROC, 'utility_year.csv'))
 u22 = u22[(u22.year == 2022) & u22.utility_id_eia.isin(HOSTS)][['utility_id_eia', 'state', 'name', 'kind', 'res_price', 'res_customers', 'own_gen_share']]
@@ -121,7 +127,7 @@ u22['own_plant_share_0_2'] = u22.utility_id_eia.map(((t.hh * t['b_0-2 km']) * (t
 u22.to_csv(os.path.join(OUT, 'host_utility_prices.csv'), index=False)
 print(u22.round(2).to_string(index=False))
 
-# ---- 5. New York: households within 2 km by utility ----
+# 5. New York households within 2 km of a plant, by utility.
 ny = t[t.st == 'NY'].assign(w=lambda d: d.hh * d['b_0-2 km'], wp=lambda d: d.hh * d.res_price)
 g = ny.groupby('utility_id_eia')
 N = pd.DataFrame({'hh_0_2': g.w.sum(), 'res_price': g.wp.sum() / g.hh.sum()}).sort_values('hh_0_2', ascending=False, kind='stable')
